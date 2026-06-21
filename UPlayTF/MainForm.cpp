@@ -338,14 +338,9 @@ namespace UPlayTF {
 		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesPorTexto(filtro);
 		poblarTablaCanciones(this->dataGridViewBuscar, resultados);
 
-		if (resultados.contar() > 0)
-		{
-			actualizarEstadoBusqueda(L"Resultados de busqueda");
-		}
-		else
-		{
-			actualizarEstadoBusqueda(L"No se encontraron canciones para esa busqueda.");
-		}
+		String^ textoBuscado = convertirAStringClr(filtro);
+		String^ cantidadTexto = resultados.contar() == 1 ? L"1 cancion" : System::Convert::ToString(resultados.contar()) + L" canciones";
+		actualizarEstadoBusqueda(L"Resultados para: \"" + textoBuscado + L"\" (" + cantidadTexto + L")");
 	}
 
 	void MainForm::cargarFavoritosEnTabla()
@@ -536,29 +531,29 @@ namespace UPlayTF {
 	{
 		Panel^ tarjeta = gcnew Panel();
 		tarjeta->BackColor = activa ? Color::FromArgb(18, 37, 34) : Color::FromArgb(24, 32, 32);
-		tarjeta->Margin = System::Windows::Forms::Padding(0, 0, 18, 18);
-		tarjeta->Padding = System::Windows::Forms::Padding(18, 16, 18, 16);
-		tarjeta->Size = System::Drawing::Size(220, 110);
+		tarjeta->Margin = System::Windows::Forms::Padding(0, 0, 14, 12);
+		tarjeta->Padding = System::Windows::Forms::Padding(16, 12, 16, 12);
+		tarjeta->Size = System::Drawing::Size(198, 88);
 
 		Label^ labelTitulo = gcnew Label();
 		labelTitulo->AutoSize = true;
-		labelTitulo->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 13);
+		labelTitulo->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 12);
 		labelTitulo->ForeColor = activa ? Color::FromArgb(0, 245, 200) : Color::White;
 		labelTitulo->Location = System::Drawing::Point(0, 0);
 		labelTitulo->Text = titulo;
 
 		Label^ labelDescripcion = gcnew Label();
 		labelDescripcion->AutoSize = false;
-		labelDescripcion->Font = gcnew Drawing::Font(L"Segoe UI", 9);
+		labelDescripcion->Font = gcnew Drawing::Font(L"Segoe UI", 8.5f);
 		labelDescripcion->ForeColor = Color::FromArgb(188, 196, 196);
-		labelDescripcion->Location = System::Drawing::Point(0, 34);
-		labelDescripcion->Size = System::Drawing::Size(176, 42);
+		labelDescripcion->Location = System::Drawing::Point(0, 28);
+		labelDescripcion->Size = System::Drawing::Size(162, 32);
 		labelDescripcion->Text = descripcion;
 
 		Panel^ barra = gcnew Panel();
 		barra->BackColor = activa ? Color::FromArgb(0, 245, 200) : Color::FromArgb(62, 76, 76);
-		barra->Location = System::Drawing::Point(0, 80);
-		barra->Size = System::Drawing::Size(70, 4);
+		barra->Location = System::Drawing::Point(0, 64);
+		barra->Size = System::Drawing::Size(58, 4);
 
 		tarjeta->Controls->Add(barra);
 		tarjeta->Controls->Add(labelDescripcion);
@@ -637,40 +632,41 @@ namespace UPlayTF {
 			L"Buscar",
 			L"Encuentra canciones, artistas, albumes o playlists dentro de UPlay."
 		);
+		encabezado->Height = 86;
 
 		Panel^ panelHero = gcnew Panel();
 		panelHero->BackColor = Color::FromArgb(18, 27, 27);
 		panelHero->BorderStyle = BorderStyle::FixedSingle;
 		panelHero->Dock = DockStyle::Top;
-		panelHero->Height = 118;
-		panelHero->Padding = System::Windows::Forms::Padding(22, 18, 22, 18);
+		panelHero->Height = 96;
+		panelHero->Padding = System::Windows::Forms::Padding(20, 14, 20, 14);
 
 		Label^ labelHero = gcnew Label();
 		labelHero->AutoSize = true;
-		labelHero->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 14);
+		labelHero->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 13);
 		labelHero->ForeColor = Color::White;
 		labelHero->Location = System::Drawing::Point(0, 0);
 		labelHero->Text = L"Encuentra algo para reproducir";
 
 		Label^ labelAyuda = gcnew Label();
 		labelAyuda->AutoSize = true;
-		labelAyuda->Font = gcnew Drawing::Font(L"Segoe UI", 10);
+		labelAyuda->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
 		labelAyuda->ForeColor = Color::FromArgb(190, 198, 198);
-		labelAyuda->Location = System::Drawing::Point(0, 30);
+		labelAyuda->Location = System::Drawing::Point(0, 26);
 		labelAyuda->Text = L"Escribe una idea general y revisa resultados en canciones.";
 
 		this->textBoxBusquedaGeneral = crearCajaTextoBase();
-		this->textBoxBusquedaGeneral->Font = gcnew Drawing::Font(L"Segoe UI", 14);
-		this->textBoxBusquedaGeneral->Location = System::Drawing::Point(0, 58);
-		this->textBoxBusquedaGeneral->Size = System::Drawing::Size(360, 40);
+		this->textBoxBusquedaGeneral->Font = gcnew Drawing::Font(L"Segoe UI", 13);
+		this->textBoxBusquedaGeneral->Location = System::Drawing::Point(0, 50);
+		this->textBoxBusquedaGeneral->Size = System::Drawing::Size(360, 36);
 		this->buttonBuscarGeneral = crearBotonAccion(L"Buscar", gcnew System::EventHandler(this, &MainForm::buttonBuscarGeneral_Click), true);
-		this->buttonBuscarGeneral->Location = System::Drawing::Point(380, 60);
+		this->buttonBuscarGeneral->Location = System::Drawing::Point(380, 50);
 		this->buttonBuscarGeneral->Size = System::Drawing::Size(124, 36);
 		this->buttonLimpiarGeneral = crearBotonAccion(L"Limpiar", gcnew System::EventHandler(this, &MainForm::buttonLimpiarGeneral_Click), false);
-		this->buttonLimpiarGeneral->Location = System::Drawing::Point(516, 60);
+		this->buttonLimpiarGeneral->Location = System::Drawing::Point(516, 50);
 		this->buttonLimpiarGeneral->Size = System::Drawing::Size(124, 36);
 		this->buttonReproducirBusqueda = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirBusqueda_Click), false);
-		this->buttonReproducirBusqueda->Location = System::Drawing::Point(652, 60);
+		this->buttonReproducirBusqueda->Location = System::Drawing::Point(652, 50);
 		this->buttonReproducirBusqueda->Size = System::Drawing::Size(140, 36);
 
 		panelHero->Controls->Add(labelHero);
@@ -685,7 +681,7 @@ namespace UPlayTF {
 		panelCategorias->AutoSize = true;
 		panelCategorias->AutoSizeMode = System::Windows::Forms::AutoSizeMode::GrowAndShrink;
 		panelCategorias->BackColor = Color::Transparent;
-		panelCategorias->Padding = System::Windows::Forms::Padding(0, 18, 0, 10);
+		panelCategorias->Padding = System::Windows::Forms::Padding(0, 12, 0, 6);
 		panelCategorias->WrapContents = true;
 		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Canciones", L"Resultados reales conectados al gestor actual.", true));
 		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Artistas", L"Reservado para exploracion por artista.", false));
@@ -694,24 +690,16 @@ namespace UPlayTF {
 
 		Panel^ panelResultados = gcnew Panel();
 		panelResultados->Dock = DockStyle::Top;
-		panelResultados->Height = 58;
-
-		Label^ labelResultadosTitulo = gcnew Label();
-		labelResultadosTitulo->AutoSize = true;
-		labelResultadosTitulo->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 13);
-		labelResultadosTitulo->ForeColor = Color::White;
-		labelResultadosTitulo->Location = System::Drawing::Point(0, 0);
-		labelResultadosTitulo->Text = L"Resultados de busqueda";
+		panelResultados->Height = 34;
 
 		this->labelEstadoBusqueda = gcnew Label();
 		this->labelEstadoBusqueda->AutoSize = true;
 		this->labelEstadoBusqueda->Font = gcnew Drawing::Font(L"Segoe UI", 10);
 		this->labelEstadoBusqueda->ForeColor = Color::FromArgb(190, 198, 198);
-		this->labelEstadoBusqueda->Location = System::Drawing::Point(0, 28);
+		this->labelEstadoBusqueda->Location = System::Drawing::Point(0, 6);
 		this->labelEstadoBusqueda->Text = L"Escribe algo para comenzar a buscar.";
 
 		panelResultados->Controls->Add(this->labelEstadoBusqueda);
-		panelResultados->Controls->Add(labelResultadosTitulo);
 
 		Panel^ panelTabla = gcnew Panel();
 		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
