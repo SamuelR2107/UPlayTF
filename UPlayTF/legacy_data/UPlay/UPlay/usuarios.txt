@@ -1,0 +1,2 @@
+U001|Samuel Rodriguez|samuel@gmail.com|samuel_dev
+U002|Miguel Torres|miguel@gmail.com|miguel_music

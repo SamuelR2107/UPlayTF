@@ -1,0 +1,4 @@
+C002|Blinding Lights|The Weeknd|Pop|After Hours|200|15|Canciones/blinding.mp3
+C003|Save Your Tears|The Weeknd|Pop|After Hours|215|4|Canciones/save.mp3
+C004|Adventure of a Lifetime|Coldplay|Pop Rock|A Head Full of Dreams|263|11|Canciones/adventure.mp3
+C001|Yellow|Coldplay|Rock|Parachutes|266|10|Canciones/yellow.mp3

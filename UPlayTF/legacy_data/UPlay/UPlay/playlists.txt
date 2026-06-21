@@ -1,0 +1,2 @@
+PL001|Para programar|Canciones para concentrarse|U001|3
+PL002|Favoritas|Canciones favoritas del usuario|U002|0

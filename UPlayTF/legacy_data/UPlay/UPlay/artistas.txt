@@ -1,0 +1,2 @@
+A001|The Weeknd|Canada|Pop|50000000
+A002|Coldplay|Reino Unido|Rock|45000000

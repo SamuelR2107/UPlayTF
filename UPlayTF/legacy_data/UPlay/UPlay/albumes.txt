@@ -1,0 +1,2 @@
+AL001|After Hours|A001|The Weeknd|659|Pop|2
+AL002|Parachutes|A002|Coldplay|32761|Rock|1
