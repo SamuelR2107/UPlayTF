@@ -1,10 +1,25 @@
 #include "MainForm.h"
 
+#include <msclr/marshal_cppstd.h>
+
 namespace UPlayTF {
 
 	using namespace System;
 	using namespace System::Drawing;
 	using namespace System::Windows::Forms;
+
+	void MainForm::inicializarGestor()
+	{
+		if (this->gestor != nullptr)
+		{
+			delete this->gestor;
+			this->gestor = nullptr;
+		}
+
+		this->gestor = new GestorMusical();
+		this->gestor->cargarDatosIniciales();
+		this->labelUsuario->Text = convertirAStringClr(this->gestor->obtenerUsuarioActivo().getNombreVisible());
+	}
 
 	void MainForm::configurarEstiloBase()
 	{
@@ -28,6 +43,311 @@ namespace UPlayTF {
 		}
 	}
 
+	void MainForm::actualizarBotonActivo(Button^ botonActivo)
+	{
+		for each (Button ^ boton in this->botonesSidebar)
+		{
+			const bool esActivo = boton == botonActivo;
+			boton->BackColor = esActivo ? Color::FromArgb(24, 32, 32) : Color::FromArgb(6, 10, 10);
+			boton->ForeColor = esActivo ? Color::FromArgb(0, 245, 200) : Color::FromArgb(220, 227, 227);
+		}
+	}
+
+	void MainForm::actualizarEstadoReproductor()
+	{
+		if (this->gestor != nullptr && this->gestor->existeCancionActual())
+		{
+			const Cancion cancion = this->gestor->obtenerCancionActual();
+			this->labelEstadoReproductor->Text = convertirAStringClr(cancion.getTitulo() + " - " + cancion.getArtista());
+			this->buttonPlayPause->Text = this->reproduccionActiva ? L"Pausa" : L"Play";
+		}
+		else
+		{
+			this->labelEstadoReproductor->Text = L"No hay cancion reproduciendose";
+			this->buttonPlayPause->Text = L"Play";
+			this->progressBarReproduccion->Value = 0;
+		}
+	}
+
+	void MainForm::actualizarPantallasCanciones()
+	{
+		if (this->dataGridViewCatalogo != nullptr)
+		{
+			cargarCatalogoEnTabla(obtenerTextoSeguro(this->textBoxBusquedaCatalogo));
+		}
+
+		if (this->dataGridViewBuscar != nullptr)
+		{
+			cargarBusquedaEnTabla(obtenerTextoSeguro(this->textBoxBusquedaGeneral));
+		}
+
+		if (this->dataGridViewFavoritos != nullptr)
+		{
+			cargarFavoritosEnTabla();
+		}
+
+		actualizarEstadoReproductor();
+	}
+
+	void MainForm::reiniciarControlesDinamicos()
+	{
+		this->textBoxBusquedaCatalogo = nullptr;
+		this->buttonBuscarCatalogo = nullptr;
+		this->buttonLimpiarCatalogo = nullptr;
+		this->buttonReproducirCatalogo = nullptr;
+		this->buttonFavoritoCatalogo = nullptr;
+		this->dataGridViewCatalogo = nullptr;
+		this->textBoxBusquedaGeneral = nullptr;
+		this->buttonBuscarGeneral = nullptr;
+		this->buttonReproducirBusqueda = nullptr;
+		this->dataGridViewBuscar = nullptr;
+		this->buttonReproducirFavorito = nullptr;
+		this->dataGridViewFavoritos = nullptr;
+	}
+
+	String^ MainForm::convertirAStringClr(const std::string& texto)
+	{
+		return msclr::interop::marshal_as<String^>(texto);
+	}
+
+	std::string MainForm::convertirAStdString(String^ texto)
+	{
+		if (texto == nullptr)
+		{
+			return std::string();
+		}
+
+		return msclr::interop::marshal_as<std::string>(texto);
+	}
+
+	std::string MainForm::obtenerTextoSeguro(TextBox^ cuadroTexto)
+	{
+		if (cuadroTexto == nullptr)
+		{
+			return std::string();
+		}
+
+		return convertirAStdString(cuadroTexto->Text->Trim());
+	}
+
+	std::string MainForm::obtenerCodigoSeleccionado(DataGridView^ tabla)
+	{
+		if (tabla == nullptr || tabla->SelectedRows->Count == 0)
+		{
+			return std::string();
+		}
+
+		Object^ valor = tabla->SelectedRows[0]->Cells[L"colCodigo"]->Value;
+		if (valor == nullptr)
+		{
+			return std::string();
+		}
+
+		return convertirAStdString(valor->ToString());
+	}
+
+	void MainForm::configurarTablaCanciones(DataGridView^ tabla)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		tabla->AllowUserToAddRows = false;
+		tabla->AllowUserToDeleteRows = false;
+		tabla->AllowUserToResizeRows = false;
+		tabla->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
+		tabla->BackgroundColor = Color::FromArgb(24, 32, 32);
+		tabla->BorderStyle = BorderStyle::None;
+		tabla->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
+		tabla->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(11, 15, 16);
+		tabla->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
+		tabla->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(11, 15, 16);
+		tabla->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->ColumnHeadersHeight = 42;
+		tabla->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
+		tabla->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 32);
+		tabla->DefaultCellStyle->ForeColor = Color::FromArgb(220, 227, 227);
+		tabla->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 120, 102);
+		tabla->DefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->Dock = DockStyle::Fill;
+		tabla->EnableHeadersVisualStyles = false;
+		tabla->GridColor = Color::FromArgb(44, 60, 60);
+		tabla->MultiSelect = false;
+		tabla->ReadOnly = true;
+		tabla->RowHeadersVisible = false;
+		tabla->RowTemplate->Height = 34;
+		tabla->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		tabla->Columns->Clear();
+
+		tabla->Columns->Add(L"colCodigo", L"Codigo");
+		tabla->Columns[L"colCodigo"]->Visible = false;
+		tabla->Columns->Add(L"colTitulo", L"Titulo");
+		tabla->Columns->Add(L"colArtista", L"Artista");
+		tabla->Columns->Add(L"colAlbum", L"Album");
+		tabla->Columns->Add(L"colGenero", L"Genero");
+		tabla->Columns->Add(L"colDuracion", L"Duracion");
+		tabla->Columns->Add(L"colReproducciones", L"Reproducciones");
+		tabla->Columns->Add(L"colFavorito", L"Favorito");
+	}
+
+	void MainForm::agregarCancionATabla(DataGridView^ tabla, const ::Cancion& cancion)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		const int indiceFila = tabla->Rows->Add();
+		DataGridViewRow^ fila = tabla->Rows[indiceFila];
+		fila->Cells[L"colCodigo"]->Value = convertirAStringClr(cancion.getCodigo());
+		fila->Cells[L"colTitulo"]->Value = convertirAStringClr(cancion.getTitulo());
+		fila->Cells[L"colArtista"]->Value = convertirAStringClr(cancion.getArtista());
+		fila->Cells[L"colAlbum"]->Value = convertirAStringClr(cancion.getAlbum());
+		fila->Cells[L"colGenero"]->Value = convertirAStringClr(cancion.getGenero());
+		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancion.convertirDuracionTexto());
+		fila->Cells[L"colReproducciones"]->Value = System::Convert::ToString(cancion.getReproducciones());
+		fila->Cells[L"colFavorito"]->Value = cancion.getEsFavorita() ? L"Si" : L"No";
+	}
+
+	void MainForm::poblarTablaCanciones(DataGridView^ tabla, ListaSimple<::Cancion>& lista)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		tabla->Rows->Clear();
+
+		for (int indice = 0; indice < lista.contar(); ++indice)
+		{
+			::Cancion* cancion = lista.obtenerPorPosicion(indice);
+			if (cancion != nullptr)
+			{
+				agregarCancionATabla(tabla, *cancion);
+			}
+		}
+	}
+
+	void MainForm::cargarCatalogoEnTabla(const std::string& filtro)
+	{
+		if (this->gestor == nullptr || this->dataGridViewCatalogo == nullptr)
+		{
+			return;
+		}
+
+		if (filtro.empty())
+		{
+			ListaSimple<::Cancion>& canciones = this->gestor->obtenerCanciones();
+			poblarTablaCanciones(this->dataGridViewCatalogo, canciones);
+			return;
+		}
+
+		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesPorTexto(filtro);
+		poblarTablaCanciones(this->dataGridViewCatalogo, resultados);
+	}
+
+	void MainForm::cargarBusquedaEnTabla(const std::string& filtro)
+	{
+		if (this->gestor == nullptr || this->dataGridViewBuscar == nullptr)
+		{
+			return;
+		}
+
+		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesPorTexto(filtro);
+		poblarTablaCanciones(this->dataGridViewBuscar, resultados);
+	}
+
+	void MainForm::cargarFavoritosEnTabla()
+	{
+		if (this->gestor == nullptr || this->dataGridViewFavoritos == nullptr)
+		{
+			return;
+		}
+
+		ListaSimple<::Cancion>& listaFavoritos = this->gestor->obtenerFavoritos();
+		poblarTablaCanciones(this->dataGridViewFavoritos, listaFavoritos);
+	}
+
+	void MainForm::reproducirCancionSeleccionada(DataGridView^ tabla)
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		const std::string codigo = obtenerCodigoSeleccionado(tabla);
+		if (codigo.empty())
+		{
+			MessageBox::Show(L"Selecciona una cancion primero.", L"UPlay");
+			return;
+		}
+
+		if (this->gestor->reproducirCancionPorCodigo(codigo))
+		{
+			this->reproduccionActiva = true;
+			this->buttonPlayPause->Text = L"Pausa";
+			this->progressBarReproduccion->Value = 12;
+			actualizarPantallasCanciones();
+		}
+	}
+
+	void MainForm::alternarFavoritoSeleccionado(DataGridView^ tabla)
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		const std::string codigo = obtenerCodigoSeleccionado(tabla);
+		if (codigo.empty())
+		{
+			MessageBox::Show(L"Selecciona una cancion primero.", L"UPlay");
+			return;
+		}
+
+		if (this->gestor->alternarFavoritoPorCodigo(codigo))
+		{
+			actualizarPantallasCanciones();
+		}
+	}
+
+	void MainForm::limpiarPanelContenido()
+	{
+		reiniciarControlesDinamicos();
+		this->panelContenido->SuspendLayout();
+		this->panelContenido->Controls->Clear();
+		this->panelContenido->ResumeLayout();
+	}
+
+	void MainForm::mostrarPantallaSimple(String^ titulo, String^ descripcion, String^ textoPlaceholder)
+	{
+		limpiarPanelContenido();
+
+		Panel^ encabezado = crearEncabezadoPantalla(titulo, descripcion);
+		this->panelContenido->Controls->Add(encabezado);
+
+		Panel^ placeholder = gcnew Panel();
+		placeholder->BackColor = Color::FromArgb(24, 32, 32);
+		placeholder->BorderStyle = BorderStyle::FixedSingle;
+		placeholder->Dock = DockStyle::Top;
+		placeholder->Height = 280;
+		placeholder->Padding = System::Windows::Forms::Padding(28);
+
+		Label^ labelContenido = gcnew Label();
+		labelContenido->Dock = DockStyle::Fill;
+		labelContenido->Font = gcnew Drawing::Font(L"Segoe UI", 12);
+		labelContenido->ForeColor = Color::FromArgb(210, 218, 218);
+		labelContenido->Text = textoPlaceholder;
+		labelContenido->TextAlign = ContentAlignment::MiddleCenter;
+
+		placeholder->Controls->Add(labelContenido);
+		this->panelContenido->Controls->Add(placeholder);
+
+		placeholder->BringToFront();
+		encabezado->BringToFront();
+	}
+
 	Button^ MainForm::crearBotonSidebar(String^ texto, EventHandler^ controlador)
 	{
 		Button^ boton = gcnew Button();
@@ -45,6 +365,21 @@ namespace UPlayTF {
 		boton->TabStop = false;
 		boton->Text = texto;
 		boton->TextAlign = ContentAlignment::MiddleLeft;
+		boton->UseVisualStyleBackColor = false;
+		boton->Click += controlador;
+		return boton;
+	}
+
+	Button^ MainForm::crearBotonAccion(String^ texto, EventHandler^ controlador, bool usarAcento)
+	{
+		Button^ boton = gcnew Button();
+		boton->BackColor = usarAcento ? Color::FromArgb(0, 245, 200) : Color::FromArgb(24, 32, 32);
+		boton->FlatAppearance->BorderSize = 0;
+		boton->FlatStyle = FlatStyle::Flat;
+		boton->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 10);
+		boton->ForeColor = usarAcento ? Color::Black : Color::White;
+		boton->Size = System::Drawing::Size(150, 34);
+		boton->Text = texto;
 		boton->UseVisualStyleBackColor = false;
 		boton->Click += controlador;
 		return boton;
@@ -109,49 +444,15 @@ namespace UPlayTF {
 		return tarjeta;
 	}
 
-	void MainForm::actualizarBotonActivo(Button^ botonActivo)
+	TextBox^ MainForm::crearCajaTextoBase()
 	{
-		for each (Button ^ boton in this->botonesSidebar)
-		{
-			bool esActivo = boton == botonActivo;
-			boton->BackColor = esActivo ? Color::FromArgb(24, 32, 32) : Color::FromArgb(6, 10, 10);
-			boton->ForeColor = esActivo ? Color::FromArgb(0, 245, 200) : Color::FromArgb(220, 227, 227);
-		}
-	}
-
-	void MainForm::limpiarPanelContenido()
-	{
-		this->panelContenido->SuspendLayout();
-		this->panelContenido->Controls->Clear();
-		this->panelContenido->ResumeLayout();
-	}
-
-	void MainForm::mostrarPantallaSimple(String^ titulo, String^ descripcion, String^ textoPlaceholder)
-	{
-		limpiarPanelContenido();
-
-		Panel^ encabezado = crearEncabezadoPantalla(titulo, descripcion);
-		this->panelContenido->Controls->Add(encabezado);
-
-		Panel^ placeholder = gcnew Panel();
-		placeholder->BackColor = Color::FromArgb(24, 32, 32);
-		placeholder->BorderStyle = BorderStyle::FixedSingle;
-		placeholder->Dock = DockStyle::Top;
-		placeholder->Height = 280;
-		placeholder->Padding = System::Windows::Forms::Padding(28);
-
-		Label^ labelContenido = gcnew Label();
-		labelContenido->Dock = DockStyle::Fill;
-		labelContenido->Font = gcnew Drawing::Font(L"Segoe UI", 12);
-		labelContenido->ForeColor = Color::FromArgb(210, 218, 218);
-		labelContenido->Text = textoPlaceholder;
-		labelContenido->TextAlign = ContentAlignment::MiddleCenter;
-
-		placeholder->Controls->Add(labelContenido);
-		this->panelContenido->Controls->Add(placeholder);
-
-		placeholder->BringToFront();
-		encabezado->BringToFront();
+		TextBox^ cuadro = gcnew TextBox();
+		cuadro->BackColor = Color::FromArgb(24, 32, 32);
+		cuadro->BorderStyle = BorderStyle::FixedSingle;
+		cuadro->ForeColor = Color::White;
+		cuadro->Font = gcnew Drawing::Font(L"Segoe UI", 11);
+		cuadro->Size = System::Drawing::Size(260, 32);
+		return cuadro;
 	}
 
 	void MainForm::mostrarInicio()
@@ -159,8 +460,14 @@ namespace UPlayTF {
 		actualizarBotonActivo(this->buttonInicio);
 		limpiarPanelContenido();
 
+		String^ nombre = L"Samuel Rodriguez";
+		if (this->gestor != nullptr)
+		{
+			nombre = convertirAStringClr(this->gestor->obtenerUsuarioActivo().getNombreVisible());
+		}
+
 		Panel^ encabezado = crearEncabezadoPantalla(
-			L"Bienvenido, Samuel Rodriguez",
+			L"Bienvenido, " + nombre,
 			L"Tu espacio musical visual ya esta listo para empezar a crecer."
 		);
 		this->panelContenido->Controls->Add(encabezado);
@@ -199,11 +506,48 @@ namespace UPlayTF {
 	void MainForm::mostrarBuscar()
 	{
 		actualizarBotonActivo(this->buttonBuscar);
-		mostrarPantallaSimple(
+		limpiarPanelContenido();
+
+		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Buscar",
-			L"Prepara el espacio donde luego viviran la busqueda, filtros y resultados.",
-			L"Placeholder de busqueda.\n\nAqui se mostraran el cuadro de busqueda, sugerencias y resultados del catalogo."
+			L"Busca por titulo, artista, album o genero usando el gestor musical actual."
 		);
+		this->panelContenido->Controls->Add(encabezado);
+
+		Panel^ panelAcciones = gcnew Panel();
+		panelAcciones->Dock = DockStyle::Top;
+		panelAcciones->Height = 64;
+
+		this->textBoxBusquedaGeneral = crearCajaTextoBase();
+		this->textBoxBusquedaGeneral->Location = System::Drawing::Point(0, 12);
+		this->buttonBuscarGeneral = crearBotonAccion(L"Buscar", gcnew System::EventHandler(this, &MainForm::buttonBuscarGeneral_Click), true);
+		this->buttonBuscarGeneral->Location = System::Drawing::Point(280, 10);
+		this->buttonReproducirBusqueda = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirBusqueda_Click), false);
+		this->buttonReproducirBusqueda->Location = System::Drawing::Point(440, 10);
+
+		panelAcciones->Controls->Add(this->textBoxBusquedaGeneral);
+		panelAcciones->Controls->Add(this->buttonBuscarGeneral);
+		panelAcciones->Controls->Add(this->buttonReproducirBusqueda);
+
+		Panel^ panelTabla = gcnew Panel();
+		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
+		panelTabla->BorderStyle = BorderStyle::FixedSingle;
+		panelTabla->Dock = DockStyle::Top;
+		panelTabla->Height = 420;
+		panelTabla->Padding = System::Windows::Forms::Padding(18);
+
+		this->dataGridViewBuscar = gcnew DataGridView();
+		configurarTablaCanciones(this->dataGridViewBuscar);
+		panelTabla->Controls->Add(this->dataGridViewBuscar);
+
+		this->panelContenido->Controls->Add(panelTabla);
+		this->panelContenido->Controls->Add(panelAcciones);
+
+		cargarBusquedaEnTabla(std::string());
+
+		panelTabla->BringToFront();
+		panelAcciones->BringToFront();
+		encabezado->BringToFront();
 	}
 
 	void MainForm::mostrarCatalogo()
@@ -213,58 +557,51 @@ namespace UPlayTF {
 
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Catalogo",
-			L"Vista base para las canciones que luego se cargaran automaticamente desde el dataset interno."
+			L"Canciones reales de prueba cargadas desde el gestor musical interno."
 		);
 		this->panelContenido->Controls->Add(encabezado);
 
-		Panel^ contenedorTabla = gcnew Panel();
-		contenedorTabla->BackColor = Color::FromArgb(24, 32, 32);
-		contenedorTabla->BorderStyle = BorderStyle::FixedSingle;
-		contenedorTabla->Dock = DockStyle::Top;
-		contenedorTabla->Height = 380;
-		contenedorTabla->Padding = System::Windows::Forms::Padding(18);
+		Panel^ panelAcciones = gcnew Panel();
+		panelAcciones->Dock = DockStyle::Top;
+		panelAcciones->Height = 96;
 
-		DataGridView^ tablaCatalogo = gcnew DataGridView();
-		tablaCatalogo->AllowUserToAddRows = false;
-		tablaCatalogo->AllowUserToDeleteRows = false;
-		tablaCatalogo->AllowUserToResizeRows = false;
-		tablaCatalogo->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
-		tablaCatalogo->BackgroundColor = Color::FromArgb(24, 32, 32);
-		tablaCatalogo->BorderStyle = BorderStyle::None;
-		tablaCatalogo->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
-		tablaCatalogo->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(11, 15, 16);
-		tablaCatalogo->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
-		tablaCatalogo->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(11, 15, 16);
-		tablaCatalogo->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
-		tablaCatalogo->ColumnHeadersHeight = 42;
-		tablaCatalogo->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
-		tablaCatalogo->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 32);
-		tablaCatalogo->DefaultCellStyle->ForeColor = Color::FromArgb(220, 227, 227);
-		tablaCatalogo->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 120, 102);
-		tablaCatalogo->DefaultCellStyle->SelectionForeColor = Color::White;
-		tablaCatalogo->Dock = DockStyle::Fill;
-		tablaCatalogo->EnableHeadersVisualStyles = false;
-		tablaCatalogo->GridColor = Color::FromArgb(44, 60, 60);
-		tablaCatalogo->MultiSelect = false;
-		tablaCatalogo->ReadOnly = true;
-		tablaCatalogo->RowHeadersVisible = false;
-		tablaCatalogo->RowTemplate->Height = 34;
-		tablaCatalogo->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		this->textBoxBusquedaCatalogo = crearCajaTextoBase();
+		this->textBoxBusquedaCatalogo->Location = System::Drawing::Point(0, 12);
+		this->buttonBuscarCatalogo = crearBotonAccion(L"Buscar", gcnew System::EventHandler(this, &MainForm::buttonBuscarCatalogo_Click), true);
+		this->buttonBuscarCatalogo->Location = System::Drawing::Point(280, 10);
+		this->buttonLimpiarCatalogo = crearBotonAccion(L"Limpiar", gcnew System::EventHandler(this, &MainForm::buttonLimpiarCatalogo_Click), false);
+		this->buttonLimpiarCatalogo->Location = System::Drawing::Point(440, 10);
+		this->buttonReproducirCatalogo = crearBotonAccion(L"Reproducir seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirCatalogo_Click), false);
+		this->buttonReproducirCatalogo->Location = System::Drawing::Point(0, 50);
+		this->buttonReproducirCatalogo->Size = System::Drawing::Size(220, 34);
+		this->buttonFavoritoCatalogo = crearBotonAccion(L"Agregar/Quitar favorito", gcnew System::EventHandler(this, &MainForm::buttonFavoritoCatalogo_Click), false);
+		this->buttonFavoritoCatalogo->Location = System::Drawing::Point(236, 50);
+		this->buttonFavoritoCatalogo->Size = System::Drawing::Size(220, 34);
 
-		tablaCatalogo->Columns->Add(L"colTitulo", L"Titulo");
-		tablaCatalogo->Columns->Add(L"colArtista", L"Artista");
-		tablaCatalogo->Columns->Add(L"colAlbum", L"Album");
-		tablaCatalogo->Columns->Add(L"colDuracion", L"Duracion");
-		tablaCatalogo->Columns->Add(L"colEstado", L"Estado");
+		panelAcciones->Controls->Add(this->textBoxBusquedaCatalogo);
+		panelAcciones->Controls->Add(this->buttonBuscarCatalogo);
+		panelAcciones->Controls->Add(this->buttonLimpiarCatalogo);
+		panelAcciones->Controls->Add(this->buttonReproducirCatalogo);
+		panelAcciones->Controls->Add(this->buttonFavoritoCatalogo);
 
-		tablaCatalogo->Rows->Add(L"Placeholder 01", L"Artista demo", L"Album demo", L"03:25", L"Lista");
-		tablaCatalogo->Rows->Add(L"Placeholder 02", L"Artista demo", L"Album demo", L"02:58", L"Listo para usar");
-		tablaCatalogo->Rows->Add(L"Placeholder 03", L"Artista demo", L"Album demo", L"04:10", L"Vista preliminar");
+		Panel^ panelTabla = gcnew Panel();
+		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
+		panelTabla->BorderStyle = BorderStyle::FixedSingle;
+		panelTabla->Dock = DockStyle::Top;
+		panelTabla->Height = 440;
+		panelTabla->Padding = System::Windows::Forms::Padding(18);
 
-		contenedorTabla->Controls->Add(tablaCatalogo);
-		this->panelContenido->Controls->Add(contenedorTabla);
+		this->dataGridViewCatalogo = gcnew DataGridView();
+		configurarTablaCanciones(this->dataGridViewCatalogo);
+		panelTabla->Controls->Add(this->dataGridViewCatalogo);
 
-		contenedorTabla->BringToFront();
+		this->panelContenido->Controls->Add(panelTabla);
+		this->panelContenido->Controls->Add(panelAcciones);
+
+		cargarCatalogoEnTabla(std::string());
+
+		panelTabla->BringToFront();
+		panelAcciones->BringToFront();
 		encabezado->BringToFront();
 	}
 
@@ -291,11 +628,42 @@ namespace UPlayTF {
 	void MainForm::mostrarFavoritos()
 	{
 		actualizarBotonActivo(this->buttonFavoritos);
-		mostrarPantallaSimple(
+		limpiarPanelContenido();
+
+		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Favoritos",
-			L"Seccion reservada para canciones, albumes o playlists marcados como favoritos.",
-			L"Placeholder de favoritos.\n\nEste panel reunira el contenido que marques como preferido."
+			L"Lista actual de canciones marcadas como favoritas desde el catalogo."
 		);
+		this->panelContenido->Controls->Add(encabezado);
+
+		Panel^ panelAcciones = gcnew Panel();
+		panelAcciones->Dock = DockStyle::Top;
+		panelAcciones->Height = 56;
+
+		this->buttonReproducirFavorito = crearBotonAccion(L"Reproducir favorita seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirFavorito_Click), false);
+		this->buttonReproducirFavorito->Location = System::Drawing::Point(0, 10);
+		this->buttonReproducirFavorito->Size = System::Drawing::Size(260, 34);
+		panelAcciones->Controls->Add(this->buttonReproducirFavorito);
+
+		Panel^ panelTabla = gcnew Panel();
+		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
+		panelTabla->BorderStyle = BorderStyle::FixedSingle;
+		panelTabla->Dock = DockStyle::Top;
+		panelTabla->Height = 420;
+		panelTabla->Padding = System::Windows::Forms::Padding(18);
+
+		this->dataGridViewFavoritos = gcnew DataGridView();
+		configurarTablaCanciones(this->dataGridViewFavoritos);
+		panelTabla->Controls->Add(this->dataGridViewFavoritos);
+
+		this->panelContenido->Controls->Add(panelTabla);
+		this->panelContenido->Controls->Add(panelAcciones);
+
+		cargarFavoritosEnTabla();
+
+		panelTabla->BringToFront();
+		panelAcciones->BringToFront();
+		encabezado->BringToFront();
 	}
 
 	void MainForm::mostrarRanking()
@@ -375,6 +743,11 @@ namespace UPlayTF {
 
 	System::Void MainForm::buttonPlayPause_Click(System::Object^ sender, System::EventArgs^ e)
 	{
+		if (this->gestor == nullptr || !this->gestor->existeCancionActual())
+		{
+			return;
+		}
+
 		this->reproduccionActiva = !this->reproduccionActiva;
 		this->buttonPlayPause->Text = this->reproduccionActiva ? L"Pausa" : L"Play";
 
@@ -386,7 +759,52 @@ namespace UPlayTF {
 
 	System::Void MainForm::buttonSiguiente_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		int nuevoValor = this->progressBarReproduccion->Value + 20;
+		if (this->gestor == nullptr || !this->gestor->existeCancionActual())
+		{
+			return;
+		}
+
+		int nuevoValor = this->progressBarReproduccion->Value + 18;
 		this->progressBarReproduccion->Value = nuevoValor > 100 ? 0 : nuevoValor;
+	}
+
+	System::Void MainForm::buttonBuscarCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		cargarCatalogoEnTabla(obtenerTextoSeguro(this->textBoxBusquedaCatalogo));
+	}
+
+	System::Void MainForm::buttonLimpiarCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->textBoxBusquedaCatalogo != nullptr)
+		{
+			this->textBoxBusquedaCatalogo->Text = String::Empty;
+		}
+
+		cargarCatalogoEnTabla(std::string());
+	}
+
+	System::Void MainForm::buttonReproducirCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		reproducirCancionSeleccionada(this->dataGridViewCatalogo);
+	}
+
+	System::Void MainForm::buttonFavoritoCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		alternarFavoritoSeleccionado(this->dataGridViewCatalogo);
+	}
+
+	System::Void MainForm::buttonBuscarGeneral_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		cargarBusquedaEnTabla(obtenerTextoSeguro(this->textBoxBusquedaGeneral));
+	}
+
+	System::Void MainForm::buttonReproducirBusqueda_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		reproducirCancionSeleccionada(this->dataGridViewBuscar);
+	}
+
+	System::Void MainForm::buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		reproducirCancionSeleccionada(this->dataGridViewFavoritos);
 	}
 }

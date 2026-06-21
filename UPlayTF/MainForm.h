@@ -1,5 +1,7 @@
 #pragma once
 
+#include "Gestores/GestorMusical.h"
+
 namespace UPlayTF {
 
 	using namespace System;
@@ -17,10 +19,26 @@ namespace UPlayTF {
 	public:
 		MainForm(void)
 		{
+			this->gestor = nullptr;
 			this->reproduccionActiva = false;
 			this->botonesSidebar = gcnew List<Button^>();
+			this->textBoxBusquedaCatalogo = nullptr;
+			this->buttonBuscarCatalogo = nullptr;
+			this->buttonLimpiarCatalogo = nullptr;
+			this->buttonReproducirCatalogo = nullptr;
+			this->buttonFavoritoCatalogo = nullptr;
+			this->dataGridViewCatalogo = nullptr;
+			this->textBoxBusquedaGeneral = nullptr;
+			this->buttonBuscarGeneral = nullptr;
+			this->buttonReproducirBusqueda = nullptr;
+			this->dataGridViewBuscar = nullptr;
+			this->buttonReproducirFavorito = nullptr;
+			this->dataGridViewFavoritos = nullptr;
+
 			InitializeComponent();
+			inicializarGestor();
 			configurarEstiloBase();
+			actualizarEstadoReproductor();
 			mostrarInicio();
 		}
 
@@ -30,9 +48,20 @@ namespace UPlayTF {
 		/// </summary>
 		~MainForm()
 		{
+			this->!MainForm();
+
 			if (components)
 			{
 				delete components;
+			}
+		}
+
+		!MainForm()
+		{
+			if (this->gestor != nullptr)
+			{
+				delete this->gestor;
+				this->gestor = nullptr;
 			}
 		}
 
@@ -57,16 +86,54 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonSiguiente;
 		System::Windows::Forms::ProgressBar^ progressBarReproduccion;
 		System::Collections::Generic::List<System::Windows::Forms::Button^>^ botonesSidebar;
+
+		System::Windows::Forms::TextBox^ textBoxBusquedaCatalogo;
+		System::Windows::Forms::Button^ buttonBuscarCatalogo;
+		System::Windows::Forms::Button^ buttonLimpiarCatalogo;
+		System::Windows::Forms::Button^ buttonReproducirCatalogo;
+		System::Windows::Forms::Button^ buttonFavoritoCatalogo;
+		System::Windows::Forms::DataGridView^ dataGridViewCatalogo;
+
+		System::Windows::Forms::TextBox^ textBoxBusquedaGeneral;
+		System::Windows::Forms::Button^ buttonBuscarGeneral;
+		System::Windows::Forms::Button^ buttonReproducirBusqueda;
+		System::Windows::Forms::DataGridView^ dataGridViewBuscar;
+
+		System::Windows::Forms::Button^ buttonReproducirFavorito;
+		System::Windows::Forms::DataGridView^ dataGridViewFavoritos;
+
+		GestorMusical* gestor;
 		bool reproduccionActiva;
 
+		void inicializarGestor();
 		void configurarEstiloBase();
 		void actualizarBotonActivo(System::Windows::Forms::Button^ botonActivo);
-		void mostrarPantallaSimple(String^ titulo, String^ descripcion, String^ textoPlaceholder);
-		System::Windows::Forms::Button^ crearBotonSidebar(String^ texto, System::EventHandler^ controlador);
-		System::Windows::Forms::Panel^ crearEncabezadoPantalla(String^ titulo, String^ descripcion);
-		System::Windows::Forms::Panel^ crearTarjetaPlaceholder(String^ titulo, String^ descripcion);
+		void actualizarEstadoReproductor();
+		void actualizarPantallasCanciones();
+		void reiniciarControlesDinamicos();
+
+		System::String^ convertirAStringClr(const std::string& texto);
+		std::string convertirAStdString(System::String^ texto);
+		std::string obtenerTextoSeguro(System::Windows::Forms::TextBox^ cuadroTexto);
+		std::string obtenerCodigoSeleccionado(System::Windows::Forms::DataGridView^ tabla);
+
+		void configurarTablaCanciones(System::Windows::Forms::DataGridView^ tabla);
+		void agregarCancionATabla(System::Windows::Forms::DataGridView^ tabla, const ::Cancion& cancion);
+		void poblarTablaCanciones(System::Windows::Forms::DataGridView^ tabla, ListaSimple<::Cancion>& lista);
+		void cargarCatalogoEnTabla(const std::string& filtro);
+		void cargarBusquedaEnTabla(const std::string& filtro);
+		void cargarFavoritosEnTabla();
+		void reproducirCancionSeleccionada(System::Windows::Forms::DataGridView^ tabla);
+		void alternarFavoritoSeleccionado(System::Windows::Forms::DataGridView^ tabla);
 
 		void limpiarPanelContenido();
+		void mostrarPantallaSimple(String^ titulo, String^ descripcion, String^ textoPlaceholder);
+		System::Windows::Forms::Button^ crearBotonSidebar(String^ texto, System::EventHandler^ controlador);
+		System::Windows::Forms::Button^ crearBotonAccion(String^ texto, System::EventHandler^ controlador, bool usarAcento);
+		System::Windows::Forms::Panel^ crearEncabezadoPantalla(String^ titulo, String^ descripcion);
+		System::Windows::Forms::Panel^ crearTarjetaPlaceholder(String^ titulo, String^ descripcion);
+		System::Windows::Forms::TextBox^ crearCajaTextoBase();
+
 		void mostrarInicio();
 		void mostrarBuscar();
 		void mostrarCatalogo();
@@ -88,6 +155,14 @@ namespace UPlayTF {
 		System::Void buttonConfiguracion_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonPlayPause_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonSiguiente_Click(System::Object^ sender, System::EventArgs^ e);
+
+		System::Void buttonBuscarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonLimpiarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonReproducirCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonFavoritoCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonBuscarGeneral_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonReproducirBusqueda_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e);
 
 #pragma region Windows Form Designer generated code
 		/// <summary>
@@ -143,8 +218,8 @@ namespace UPlayTF {
 			// 
 			// labelUsuario
 			// 
-			this->labelUsuario->AutoSize = true;
 			this->labelUsuario->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left);
+			this->labelUsuario->AutoSize = true;
 			this->labelUsuario->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(180)),
 				static_cast<System::Int32>(static_cast<System::Byte>(188)),
 				static_cast<System::Int32>(static_cast<System::Byte>(188)));
@@ -242,7 +317,7 @@ namespace UPlayTF {
 			this->progressBarReproduccion->Size = System::Drawing::Size(698, 12);
 			this->progressBarReproduccion->Style = System::Windows::Forms::ProgressBarStyle::Continuous;
 			this->progressBarReproduccion->TabIndex = 3;
-			this->progressBarReproduccion->Value = 18;
+			this->progressBarReproduccion->Value = 0;
 			// 
 			// buttonSiguiente
 			// 
@@ -307,7 +382,6 @@ namespace UPlayTF {
 			this->panelReproductor->ResumeLayout(false);
 			this->panelReproductor->PerformLayout();
 			this->ResumeLayout(false);
-
 		}
 #pragma endregion
 	};

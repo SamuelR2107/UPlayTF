@@ -120,11 +120,20 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Gestores\GestorMusical.cpp" />
     <ClCompile Include="MainForm.cpp" />
     <ClCompile Include="Program.cpp" />
     <ClCompile Include="SplashForm.cpp" />
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Entidades\Album.h" />
+    <ClInclude Include="Entidades\Artista.h" />
+    <ClInclude Include="Entidades\Cancion.h" />
+    <ClInclude Include="Entidades\PerfilUsuario.h" />
+    <ClInclude Include="Entidades\Playlist.h" />
+    <ClInclude Include="Entidades\Reproduccion.h" />
+    <ClInclude Include="Estructuras\ListaSimple.h" />
+    <ClInclude Include="Gestores\GestorMusical.h" />
     <ClInclude Include="MainForm.h">
       <FileType>CppForm</FileType>
     </ClInclude>

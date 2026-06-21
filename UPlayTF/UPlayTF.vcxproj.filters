@@ -13,8 +13,23 @@
       <UniqueIdentifier>{67DA6AB6-F800-4c08-8B7A-83BB121AAD01}</UniqueIdentifier>
       <Extensions>rc;ico;cur;bmp;dlg;rc2;rct;bin;rgs;gif;jpg;jpeg;jpe;resx;tiff;tif;png;wav;mfcribbon-ms</Extensions>
     </Filter>
+    <Filter Include="Header Files\Entidades">
+      <UniqueIdentifier>{6B9B338A-68BD-402E-9FBA-35227EB8EEC7}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Estructuras">
+      <UniqueIdentifier>{0915EF25-4BDA-47C1-B0C0-9DE7B7BE9D9C}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Header Files\Gestores">
+      <UniqueIdentifier>{FBAA93A4-7C66-40A5-9DDB-231433D6A688}</UniqueIdentifier>
+    </Filter>
+    <Filter Include="Source Files\Gestores">
+      <UniqueIdentifier>{66E69359-6032-4206-AE79-D3757D1B35DE}</UniqueIdentifier>
+    </Filter>
   </ItemGroup>
   <ItemGroup>
+    <ClCompile Include="Gestores\GestorMusical.cpp">
+      <Filter>Source Files\Gestores</Filter>
+    </ClCompile>
     <ClCompile Include="MainForm.cpp">
       <Filter>Source Files</Filter>
     </ClCompile>
@@ -26,6 +41,30 @@
     </ClCompile>
   </ItemGroup>
   <ItemGroup>
+    <ClInclude Include="Entidades\Album.h">
+      <Filter>Header Files\Entidades</Filter>
+    </ClInclude>
+    <ClInclude Include="Entidades\Artista.h">
+      <Filter>Header Files\Entidades</Filter>
+    </ClInclude>
+    <ClInclude Include="Entidades\Cancion.h">
+      <Filter>Header Files\Entidades</Filter>
+    </ClInclude>
+    <ClInclude Include="Entidades\PerfilUsuario.h">
+      <Filter>Header Files\Entidades</Filter>
+    </ClInclude>
+    <ClInclude Include="Entidades\Playlist.h">
+      <Filter>Header Files\Entidades</Filter>
+    </ClInclude>
+    <ClInclude Include="Entidades\Reproduccion.h">
+      <Filter>Header Files\Entidades</Filter>
+    </ClInclude>
+    <ClInclude Include="Estructuras\ListaSimple.h">
+      <Filter>Header Files\Estructuras</Filter>
+    </ClInclude>
+    <ClInclude Include="Gestores\GestorMusical.h">
+      <Filter>Header Files\Gestores</Filter>
+    </ClInclude>
     <ClInclude Include="MainForm.h">
       <Filter>Header Files</Filter>
     </ClInclude>
