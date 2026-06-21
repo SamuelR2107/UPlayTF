@@ -55,11 +55,11 @@ namespace UPlayTF {
 			// 
 			// button1
 			// 
-			this->button1->Location = System::Drawing::Point(97, 70);
+			this->button1->Location = System::Drawing::Point(32, 92);
 			this->button1->Name = L"button1";
-			this->button1->Size = System::Drawing::Size(75, 23);
+			this->button1->Size = System::Drawing::Size(240, 40);
 			this->button1->TabIndex = 0;
-			this->button1->Text = L"button1";
+			this->button1->Text = L"Continuar como Samuel Rodriguez";
 			this->button1->UseVisualStyleBackColor = true;
 			this->button1->Click += gcnew System::EventHandler(this, &SplashForm::button1_Click);
 			// 
@@ -67,10 +67,11 @@ namespace UPlayTF {
 			// 
 			this->AutoScaleDimensions = System::Drawing::SizeF(6, 13);
 			this->AutoScaleMode = System::Windows::Forms::AutoScaleMode::Font;
-			this->ClientSize = System::Drawing::Size(284, 261);
+			this->ClientSize = System::Drawing::Size(304, 226);
 			this->Controls->Add(this->button1);
 			this->Name = L"SplashForm";
-			this->Text = L"SplashForm";
+			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
+			this->Text = L"UPlay";
 			this->ResumeLayout(false);
 
 		}
