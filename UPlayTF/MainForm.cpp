@@ -104,6 +104,7 @@ namespace UPlayTF {
 		this->buttonBuscarGeneral = nullptr;
 		this->buttonLimpiarGeneral = nullptr;
 		this->buttonReproducirBusqueda = nullptr;
+		this->labelEstadoBusqueda = nullptr;
 		this->dataGridViewBuscar = nullptr;
 		this->buttonReproducirFavorito = nullptr;
 		this->dataGridViewFavoritos = nullptr;
@@ -147,6 +148,12 @@ namespace UPlayTF {
 			return;
 		}
 
+		if (this->progresoActual >= this->duracionActual && this->duracionActual > 0)
+		{
+			this->progresoActual = 0;
+			this->progressBarReproduccion->Value = 0;
+		}
+
 		this->reproduciendo = true;
 		this->timerReproduccion->Start();
 		this->buttonPlayPause->Text = L"Pausa";
@@ -161,6 +168,14 @@ namespace UPlayTF {
 		{
 			this->progresoActual = this->duracionActual;
 			this->progressBarReproduccion->Value = this->duracionActual;
+		}
+	}
+
+	void MainForm::actualizarEstadoBusqueda(String^ mensaje)
+	{
+		if (this->labelEstadoBusqueda != nullptr)
+		{
+			this->labelEstadoBusqueda->Text = mensaje;
 		}
 	}
 
@@ -313,8 +328,24 @@ namespace UPlayTF {
 			return;
 		}
 
+		if (filtro.empty())
+		{
+			this->dataGridViewBuscar->Rows->Clear();
+			actualizarEstadoBusqueda(L"Escribe algo para comenzar a buscar.");
+			return;
+		}
+
 		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesPorTexto(filtro);
 		poblarTablaCanciones(this->dataGridViewBuscar, resultados);
+
+		if (resultados.contar() > 0)
+		{
+			actualizarEstadoBusqueda(L"Resultados de busqueda");
+		}
+		else
+		{
+			actualizarEstadoBusqueda(L"No se encontraron canciones para esa busqueda.");
+		}
 	}
 
 	void MainForm::cargarFavoritosEnTabla()
@@ -599,11 +630,13 @@ namespace UPlayTF {
 		actualizarBotonActivo(this->buttonBuscar);
 		limpiarPanelContenido();
 
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
+
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Buscar",
-			L"Busqueda global para encontrar canciones por titulo, artista, album o genero."
+			L"Encuentra canciones, artistas, albumes o playlists dentro de UPlay."
 		);
-		this->panelContenido->Controls->Add(encabezado);
 
 		Panel^ panelHero = gcnew Panel();
 		panelHero->BackColor = Color::FromArgb(18, 27, 27);
@@ -659,27 +692,46 @@ namespace UPlayTF {
 		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Albumes", L"Reservado para navegar por albumes.", false));
 		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Playlists", L"Reservado para futuras listas.", false));
 
+		Panel^ panelResultados = gcnew Panel();
+		panelResultados->Dock = DockStyle::Top;
+		panelResultados->Height = 58;
+
+		Label^ labelResultadosTitulo = gcnew Label();
+		labelResultadosTitulo->AutoSize = true;
+		labelResultadosTitulo->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 13);
+		labelResultadosTitulo->ForeColor = Color::White;
+		labelResultadosTitulo->Location = System::Drawing::Point(0, 0);
+		labelResultadosTitulo->Text = L"Resultados de busqueda";
+
+		this->labelEstadoBusqueda = gcnew Label();
+		this->labelEstadoBusqueda->AutoSize = true;
+		this->labelEstadoBusqueda->Font = gcnew Drawing::Font(L"Segoe UI", 10);
+		this->labelEstadoBusqueda->ForeColor = Color::FromArgb(190, 198, 198);
+		this->labelEstadoBusqueda->Location = System::Drawing::Point(0, 28);
+		this->labelEstadoBusqueda->Text = L"Escribe algo para comenzar a buscar.";
+
+		panelResultados->Controls->Add(this->labelEstadoBusqueda);
+		panelResultados->Controls->Add(labelResultadosTitulo);
+
 		Panel^ panelTabla = gcnew Panel();
 		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
 		panelTabla->BorderStyle = BorderStyle::FixedSingle;
-		panelTabla->Dock = DockStyle::Top;
-		panelTabla->Height = 420;
+		panelTabla->Dock = DockStyle::Fill;
 		panelTabla->Padding = System::Windows::Forms::Padding(18);
 
 		this->dataGridViewBuscar = gcnew DataGridView();
 		configurarTablaCanciones(this->dataGridViewBuscar);
+		this->dataGridViewBuscar->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellDoubleClick);
 		panelTabla->Controls->Add(this->dataGridViewBuscar);
 
-		this->panelContenido->Controls->Add(panelTabla);
-		this->panelContenido->Controls->Add(panelCategorias);
-		this->panelContenido->Controls->Add(panelHero);
+		raiz->Controls->Add(panelTabla);
+		raiz->Controls->Add(panelResultados);
+		raiz->Controls->Add(panelCategorias);
+		raiz->Controls->Add(panelHero);
+		raiz->Controls->Add(encabezado);
+		this->panelContenido->Controls->Add(raiz);
 
 		cargarBusquedaEnTabla(std::string());
-
-		panelTabla->BringToFront();
-		panelCategorias->BringToFront();
-		panelHero->BringToFront();
-		encabezado->BringToFront();
 	}
 
 	void MainForm::mostrarCatalogo()
@@ -687,54 +739,61 @@ namespace UPlayTF {
 		actualizarBotonActivo(this->buttonCatalogo);
 		limpiarPanelContenido();
 
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
+
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Catalogo",
 			L"Biblioteca completa de canciones disponibles para filtrar, reproducir y marcar como favoritas."
 		);
-		this->panelContenido->Controls->Add(encabezado);
 
-		Panel^ panelAcciones = gcnew Panel();
-		panelAcciones->Dock = DockStyle::Top;
-		panelAcciones->Height = 96;
+		Panel^ panelFiltro = gcnew Panel();
+		panelFiltro->Dock = DockStyle::Top;
+		panelFiltro->Height = 56;
 
 		this->textBoxBusquedaCatalogo = crearCajaTextoBase();
 		this->textBoxBusquedaCatalogo->Location = System::Drawing::Point(0, 12);
-		this->buttonBuscarCatalogo = crearBotonAccion(L"Buscar", gcnew System::EventHandler(this, &MainForm::buttonBuscarCatalogo_Click), true);
+		this->buttonBuscarCatalogo = crearBotonAccion(L"Filtrar", gcnew System::EventHandler(this, &MainForm::buttonBuscarCatalogo_Click), true);
 		this->buttonBuscarCatalogo->Location = System::Drawing::Point(280, 10);
 		this->buttonLimpiarCatalogo = crearBotonAccion(L"Limpiar", gcnew System::EventHandler(this, &MainForm::buttonLimpiarCatalogo_Click), false);
 		this->buttonLimpiarCatalogo->Location = System::Drawing::Point(440, 10);
+
+		panelFiltro->Controls->Add(this->textBoxBusquedaCatalogo);
+		panelFiltro->Controls->Add(this->buttonBuscarCatalogo);
+		panelFiltro->Controls->Add(this->buttonLimpiarCatalogo);
+
+		Panel^ panelAcciones = gcnew Panel();
+		panelAcciones->Dock = DockStyle::Bottom;
+		panelAcciones->Height = 56;
+
 		this->buttonReproducirCatalogo = crearBotonAccion(L"Reproducir seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirCatalogo_Click), false);
-		this->buttonReproducirCatalogo->Location = System::Drawing::Point(0, 50);
+		this->buttonReproducirCatalogo->Location = System::Drawing::Point(0, 10);
 		this->buttonReproducirCatalogo->Size = System::Drawing::Size(220, 34);
 		this->buttonFavoritoCatalogo = crearBotonAccion(L"Agregar/Quitar favorito", gcnew System::EventHandler(this, &MainForm::buttonFavoritoCatalogo_Click), false);
-		this->buttonFavoritoCatalogo->Location = System::Drawing::Point(236, 50);
+		this->buttonFavoritoCatalogo->Location = System::Drawing::Point(236, 10);
 		this->buttonFavoritoCatalogo->Size = System::Drawing::Size(220, 34);
 
-		panelAcciones->Controls->Add(this->textBoxBusquedaCatalogo);
-		panelAcciones->Controls->Add(this->buttonBuscarCatalogo);
-		panelAcciones->Controls->Add(this->buttonLimpiarCatalogo);
 		panelAcciones->Controls->Add(this->buttonReproducirCatalogo);
 		panelAcciones->Controls->Add(this->buttonFavoritoCatalogo);
 
 		Panel^ panelTabla = gcnew Panel();
 		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
 		panelTabla->BorderStyle = BorderStyle::FixedSingle;
-		panelTabla->Dock = DockStyle::Top;
-		panelTabla->Height = 440;
+		panelTabla->Dock = DockStyle::Fill;
 		panelTabla->Padding = System::Windows::Forms::Padding(18);
 
 		this->dataGridViewCatalogo = gcnew DataGridView();
 		configurarTablaCanciones(this->dataGridViewCatalogo);
+		this->dataGridViewCatalogo->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellDoubleClick);
 		panelTabla->Controls->Add(this->dataGridViewCatalogo);
 
-		this->panelContenido->Controls->Add(panelTabla);
-		this->panelContenido->Controls->Add(panelAcciones);
+		raiz->Controls->Add(panelTabla);
+		raiz->Controls->Add(panelAcciones);
+		raiz->Controls->Add(panelFiltro);
+		raiz->Controls->Add(encabezado);
+		this->panelContenido->Controls->Add(raiz);
 
 		cargarCatalogoEnTabla(std::string());
-
-		panelTabla->BringToFront();
-		panelAcciones->BringToFront();
-		encabezado->BringToFront();
 	}
 
 	void MainForm::mostrarBiblioteca()
@@ -762,11 +821,13 @@ namespace UPlayTF {
 		actualizarBotonActivo(this->buttonFavoritos);
 		limpiarPanelContenido();
 
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
+
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Favoritos",
 			L"Lista actual de canciones marcadas como favoritas desde el catalogo."
 		);
-		this->panelContenido->Controls->Add(encabezado);
 
 		Panel^ panelAcciones = gcnew Panel();
 		panelAcciones->Dock = DockStyle::Top;
@@ -780,22 +841,20 @@ namespace UPlayTF {
 		Panel^ panelTabla = gcnew Panel();
 		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
 		panelTabla->BorderStyle = BorderStyle::FixedSingle;
-		panelTabla->Dock = DockStyle::Top;
-		panelTabla->Height = 420;
+		panelTabla->Dock = DockStyle::Fill;
 		panelTabla->Padding = System::Windows::Forms::Padding(18);
 
 		this->dataGridViewFavoritos = gcnew DataGridView();
 		configurarTablaCanciones(this->dataGridViewFavoritos);
+		this->dataGridViewFavoritos->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellDoubleClick);
 		panelTabla->Controls->Add(this->dataGridViewFavoritos);
 
-		this->panelContenido->Controls->Add(panelTabla);
-		this->panelContenido->Controls->Add(panelAcciones);
+		raiz->Controls->Add(panelTabla);
+		raiz->Controls->Add(panelAcciones);
+		raiz->Controls->Add(encabezado);
+		this->panelContenido->Controls->Add(raiz);
 
 		cargarFavoritosEnTabla();
-
-		panelTabla->BringToFront();
-		panelAcciones->BringToFront();
-		encabezado->BringToFront();
 	}
 
 	void MainForm::mostrarRanking()
@@ -965,5 +1024,21 @@ namespace UPlayTF {
 		{
 			detenerReproduccion();
 		}
+	}
+
+	System::Void MainForm::dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e)
+	{
+		if (e == nullptr || e->RowIndex < 0)
+		{
+			return;
+		}
+
+		DataGridView^ tabla = dynamic_cast<DataGridView^>(sender);
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		reproducirCancionSeleccionada(tabla);
 	}
 }

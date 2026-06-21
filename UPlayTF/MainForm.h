@@ -31,6 +31,7 @@ namespace UPlayTF {
 			this->buttonBuscarGeneral = nullptr;
 			this->buttonLimpiarGeneral = nullptr;
 			this->buttonReproducirBusqueda = nullptr;
+			this->labelEstadoBusqueda = nullptr;
 			this->dataGridViewBuscar = nullptr;
 			this->buttonReproducirFavorito = nullptr;
 			this->dataGridViewFavoritos = nullptr;
@@ -102,6 +103,7 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonBuscarGeneral;
 		System::Windows::Forms::Button^ buttonLimpiarGeneral;
 		System::Windows::Forms::Button^ buttonReproducirBusqueda;
+		System::Windows::Forms::Label^ labelEstadoBusqueda;
 		System::Windows::Forms::DataGridView^ dataGridViewBuscar;
 
 		System::Windows::Forms::Button^ buttonReproducirFavorito;
@@ -122,6 +124,7 @@ namespace UPlayTF {
 		void pausarReproduccion();
 		void reanudarReproduccion();
 		void detenerReproduccion();
+		void actualizarEstadoBusqueda(System::String^ mensaje);
 
 		System::String^ convertirAStringClr(const std::string& texto);
 		std::string convertirAStdString(System::String^ texto);
@@ -177,6 +180,7 @@ namespace UPlayTF {
 		System::Void buttonReproducirBusqueda_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e);
+		System::Void dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 
 #pragma region Windows Form Designer generated code
 		/// <summary>
@@ -296,7 +300,7 @@ namespace UPlayTF {
 			// 
 			// panelContenido
 			// 
-			this->panelContenido->AutoScroll = true;
+			this->panelContenido->AutoScroll = false;
 			this->panelContenido->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(11)),
 				static_cast<System::Int32>(static_cast<System::Byte>(15)),
 				static_cast<System::Int32>(static_cast<System::Byte>(16)));
