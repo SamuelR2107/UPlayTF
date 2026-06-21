@@ -7,26 +7,28 @@
 #include <string>
 #include <vector>
 
+using namespace std;
+
 class Cancion
 {
 private:
-	std::string codigo;
-	std::string titulo;
-	std::string artista;
-	std::string album;
-	std::string genero;
+	string codigo;
+	string titulo;
+	string artista;
+	string album;
+	string genero;
 	int duracionSegundos;
 	int anio;
 	int reproducciones;
-	std::string rutaPortada;
-	std::string rutaAudio;
+	string rutaPortada;
+	string rutaAudio;
 	bool esFavorita;
 
-	static std::string convertirMinusculas(const std::string& texto)
+	static string convertirMinusculas(const string& texto)
 	{
-		std::string resultado = texto;
-		std::transform(resultado.begin(), resultado.end(), resultado.begin(),
-			[](unsigned char caracter) { return static_cast<char>(std::tolower(caracter)); });
+		string resultado = texto;
+		transform(resultado.begin(), resultado.end(), resultado.begin(),
+			[](unsigned char caracter) { return static_cast<char>(tolower(caracter)); });
 		return resultado;
 	}
 
@@ -37,16 +39,16 @@ public:
 	}
 
 	Cancion(
-		const std::string& codigoValor,
-		const std::string& tituloValor,
-		const std::string& artistaValor,
-		const std::string& albumValor,
-		const std::string& generoValor,
+		const string& codigoValor,
+		const string& tituloValor,
+		const string& artistaValor,
+		const string& albumValor,
+		const string& generoValor,
 		int duracionSegundosValor,
 		int anioValor,
 		int reproduccionesValor,
-		const std::string& rutaPortadaValor,
-		const std::string& rutaAudioValor,
+		const string& rutaPortadaValor,
+		const string& rutaAudioValor,
 		bool esFavoritaValor = false)
 		: codigo(codigoValor),
 		titulo(tituloValor),
@@ -62,28 +64,28 @@ public:
 	{
 	}
 
-	const std::string& getCodigo() const { return codigo; }
-	const std::string& getTitulo() const { return titulo; }
-	const std::string& getArtista() const { return artista; }
-	const std::string& getAlbum() const { return album; }
-	const std::string& getGenero() const { return genero; }
+	const string& getCodigo() const { return codigo; }
+	const string& getTitulo() const { return titulo; }
+	const string& getArtista() const { return artista; }
+	const string& getAlbum() const { return album; }
+	const string& getGenero() const { return genero; }
 	int getDuracionSegundos() const { return duracionSegundos; }
 	int getAnio() const { return anio; }
 	int getReproducciones() const { return reproducciones; }
-	const std::string& getRutaPortada() const { return rutaPortada; }
-	const std::string& getRutaAudio() const { return rutaAudio; }
+	const string& getRutaPortada() const { return rutaPortada; }
+	const string& getRutaAudio() const { return rutaAudio; }
 	bool getEsFavorita() const { return esFavorita; }
 
-	void setCodigo(const std::string& valor) { codigo = valor; }
-	void setTitulo(const std::string& valor) { titulo = valor; }
-	void setArtista(const std::string& valor) { artista = valor; }
-	void setAlbum(const std::string& valor) { album = valor; }
-	void setGenero(const std::string& valor) { genero = valor; }
+	void setCodigo(const string& valor) { codigo = valor; }
+	void setTitulo(const string& valor) { titulo = valor; }
+	void setArtista(const string& valor) { artista = valor; }
+	void setAlbum(const string& valor) { album = valor; }
+	void setGenero(const string& valor) { genero = valor; }
 	void setDuracionSegundos(int valor) { duracionSegundos = valor; }
 	void setAnio(int valor) { anio = valor; }
 	void setReproducciones(int valor) { reproducciones = valor; }
-	void setRutaPortada(const std::string& valor) { rutaPortada = valor; }
-	void setRutaAudio(const std::string& valor) { rutaAudio = valor; }
+	void setRutaPortada(const string& valor) { rutaPortada = valor; }
+	void setRutaAudio(const string& valor) { rutaAudio = valor; }
 	void setEsFavorita(bool valor) { esFavorita = valor; }
 
 	void aumentarReproduccion()
@@ -96,40 +98,40 @@ public:
 		esFavorita = !esFavorita;
 	}
 
-	std::string convertirDuracionTexto() const
+	string convertirDuracionTexto() const
 	{
 		const int minutos = duracionSegundos / 60;
 		const int segundos = duracionSegundos % 60;
 
-		std::ostringstream salida;
-		salida << std::setw(2) << std::setfill('0') << minutos
+		ostringstream salida;
+		salida << setw(2) << setfill('0') << minutos
 			<< ":"
-			<< std::setw(2) << std::setfill('0') << segundos;
+			<< setw(2) << setfill('0') << segundos;
 		return salida.str();
 	}
 
-	bool coincideConTexto(std::string texto) const
+	bool coincideConTexto(string texto) const
 	{
 		if (texto.empty())
 		{
 			return true;
 		}
 
-		const std::string consulta = convertirMinusculas(texto);
-		const std::string tituloNormalizado = convertirMinusculas(titulo);
-		const std::string artistaNormalizado = convertirMinusculas(artista);
-		const std::string albumNormalizado = convertirMinusculas(album);
-		const std::string generoNormalizado = convertirMinusculas(genero);
+		const string consulta = convertirMinusculas(texto);
+		const string tituloNormalizado = convertirMinusculas(titulo);
+		const string artistaNormalizado = convertirMinusculas(artista);
+		const string albumNormalizado = convertirMinusculas(album);
+		const string generoNormalizado = convertirMinusculas(genero);
 
-		return tituloNormalizado.find(consulta) != std::string::npos
-			|| artistaNormalizado.find(consulta) != std::string::npos
-			|| albumNormalizado.find(consulta) != std::string::npos
-			|| generoNormalizado.find(consulta) != std::string::npos;
+		return tituloNormalizado.find(consulta) != string::npos
+			|| artistaNormalizado.find(consulta) != string::npos
+			|| albumNormalizado.find(consulta) != string::npos
+			|| generoNormalizado.find(consulta) != string::npos;
 	}
 
-	std::string convertirARegistro() const
+	string convertirARegistro() const
 	{
-		std::ostringstream salida;
+		ostringstream salida;
 		salida
 			<< codigo << "|"
 			<< titulo << "|"
@@ -145,13 +147,13 @@ public:
 		return salida.str();
 	}
 
-	void cargarDesdeRegistro(const std::string& registro)
+	void cargarDesdeRegistro(const string& registro)
 	{
-		std::stringstream origen(registro);
-		std::string campo;
-		std::vector<std::string> campos;
+		stringstream origen(registro);
+		string campo;
+		vector<string> campos;
 
-		while (std::getline(origen, campo, '|'))
+		while (getline(origen, campo, '|'))
 		{
 			campos.push_back(campo);
 		}
@@ -166,9 +168,9 @@ public:
 		artista = campos[2];
 		album = campos[3];
 		genero = campos[4];
-		duracionSegundos = std::stoi(campos[5]);
-		anio = std::stoi(campos[6]);
-		reproducciones = std::stoi(campos[7]);
+		duracionSegundos = stoi(campos[5]);
+		anio = stoi(campos[6]);
+		reproducciones = stoi(campos[7]);
 		rutaPortada = campos[8];
 		rutaAudio = campos[9];
 		esFavorita = campos[10] == "1";

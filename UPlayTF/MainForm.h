@@ -20,7 +20,6 @@ namespace UPlayTF {
 		MainForm(void)
 		{
 			this->gestor = nullptr;
-			this->reproduccionActiva = false;
 			this->botonesSidebar = gcnew List<Button^>();
 			this->textBoxBusquedaCatalogo = nullptr;
 			this->buttonBuscarCatalogo = nullptr;
@@ -30,10 +29,14 @@ namespace UPlayTF {
 			this->dataGridViewCatalogo = nullptr;
 			this->textBoxBusquedaGeneral = nullptr;
 			this->buttonBuscarGeneral = nullptr;
+			this->buttonLimpiarGeneral = nullptr;
 			this->buttonReproducirBusqueda = nullptr;
 			this->dataGridViewBuscar = nullptr;
 			this->buttonReproducirFavorito = nullptr;
 			this->dataGridViewFavoritos = nullptr;
+			this->progresoActual = 0;
+			this->duracionActual = 0;
+			this->reproduciendo = false;
 
 			InitializeComponent();
 			inicializarGestor();
@@ -85,6 +88,7 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonPlayPause;
 		System::Windows::Forms::Button^ buttonSiguiente;
 		System::Windows::Forms::ProgressBar^ progressBarReproduccion;
+		System::Windows::Forms::Timer^ timerReproduccion;
 		System::Collections::Generic::List<System::Windows::Forms::Button^>^ botonesSidebar;
 
 		System::Windows::Forms::TextBox^ textBoxBusquedaCatalogo;
@@ -96,6 +100,7 @@ namespace UPlayTF {
 
 		System::Windows::Forms::TextBox^ textBoxBusquedaGeneral;
 		System::Windows::Forms::Button^ buttonBuscarGeneral;
+		System::Windows::Forms::Button^ buttonLimpiarGeneral;
 		System::Windows::Forms::Button^ buttonReproducirBusqueda;
 		System::Windows::Forms::DataGridView^ dataGridViewBuscar;
 
@@ -103,7 +108,9 @@ namespace UPlayTF {
 		System::Windows::Forms::DataGridView^ dataGridViewFavoritos;
 
 		GestorMusical* gestor;
-		bool reproduccionActiva;
+		int progresoActual;
+		int duracionActual;
+		bool reproduciendo;
 
 		void inicializarGestor();
 		void configurarEstiloBase();
@@ -111,6 +118,10 @@ namespace UPlayTF {
 		void actualizarEstadoReproductor();
 		void actualizarPantallasCanciones();
 		void reiniciarControlesDinamicos();
+		void iniciarReproduccionActual();
+		void pausarReproduccion();
+		void reanudarReproduccion();
+		void detenerReproduccion();
 
 		System::String^ convertirAStringClr(const std::string& texto);
 		std::string convertirAStdString(System::String^ texto);
@@ -132,6 +143,7 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ crearBotonAccion(String^ texto, System::EventHandler^ controlador, bool usarAcento);
 		System::Windows::Forms::Panel^ crearEncabezadoPantalla(String^ titulo, String^ descripcion);
 		System::Windows::Forms::Panel^ crearTarjetaPlaceholder(String^ titulo, String^ descripcion);
+		System::Windows::Forms::Panel^ crearTarjetaCategoriaBusqueda(String^ titulo, String^ descripcion, bool activa);
 		System::Windows::Forms::TextBox^ crearCajaTextoBase();
 
 		void mostrarInicio();
@@ -161,8 +173,10 @@ namespace UPlayTF {
 		System::Void buttonReproducirCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonFavoritoCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonBuscarGeneral_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonLimpiarGeneral_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirBusqueda_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e);
 
 #pragma region Windows Form Designer generated code
 		/// <summary>
@@ -171,6 +185,7 @@ namespace UPlayTF {
 		/// </summary>
 		void InitializeComponent(void)
 		{
+			this->components = (gcnew System::ComponentModel::Container());
 			this->panelSidebar = (gcnew System::Windows::Forms::Panel());
 			this->labelUsuario = (gcnew System::Windows::Forms::Label());
 			this->labelMarca = (gcnew System::Windows::Forms::Label());
@@ -189,6 +204,7 @@ namespace UPlayTF {
 			this->buttonSiguiente = (gcnew System::Windows::Forms::Button());
 			this->buttonPlayPause = (gcnew System::Windows::Forms::Button());
 			this->labelEstadoReproductor = (gcnew System::Windows::Forms::Label());
+			this->timerReproduccion = (gcnew System::Windows::Forms::Timer(this->components));
 			this->panelSidebar->SuspendLayout();
 			this->panelReproductor->SuspendLayout();
 			this->SuspendLayout();
@@ -360,6 +376,11 @@ namespace UPlayTF {
 			this->labelEstadoReproductor->Size = System::Drawing::Size(199, 20);
 			this->labelEstadoReproductor->TabIndex = 0;
 			this->labelEstadoReproductor->Text = L"No hay cancion reproduciendose";
+			// 
+			// timerReproduccion
+			// 
+			this->timerReproduccion->Interval = 1000;
+			this->timerReproduccion->Tick += gcnew System::EventHandler(this, &MainForm::timerReproduccion_Tick);
 			// 
 			// MainForm
 			// 

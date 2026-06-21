@@ -25,16 +25,17 @@ namespace UPlayTF {
 	{
 		this->DoubleBuffered = true;
 
-		array<Button^>^ botones = {
+		cli::array<System::Windows::Forms::Button^>^ botones = gcnew cli::array<System::Windows::Forms::Button^>
+		{
 			this->buttonInicio,
-			this->buttonBuscar,
-			this->buttonCatalogo,
-			this->buttonBiblioteca,
-			this->buttonPlaylists,
-			this->buttonFavoritos,
-			this->buttonRanking,
-			this->buttonRecomendaciones,
-			this->buttonConfiguracion
+				this->buttonBuscar,
+				this->buttonCatalogo,
+				this->buttonBiblioteca,
+				this->buttonPlaylists,
+				this->buttonFavoritos,
+				this->buttonRanking,
+				this->buttonRecomendaciones,
+				this->buttonConfiguracion
 		};
 
 		for each (Button ^ boton in botones)
@@ -59,12 +60,14 @@ namespace UPlayTF {
 		{
 			const Cancion cancion = this->gestor->obtenerCancionActual();
 			this->labelEstadoReproductor->Text = convertirAStringClr(cancion.getTitulo() + " - " + cancion.getArtista());
-			this->buttonPlayPause->Text = this->reproduccionActiva ? L"Pausa" : L"Play";
+			this->buttonPlayPause->Text = this->reproduciendo ? L"Pausa" : L"Play";
 		}
 		else
 		{
 			this->labelEstadoReproductor->Text = L"No hay cancion reproduciendose";
 			this->buttonPlayPause->Text = L"Play";
+			this->progressBarReproduccion->Minimum = 0;
+			this->progressBarReproduccion->Maximum = 100;
 			this->progressBarReproduccion->Value = 0;
 		}
 	}
@@ -99,10 +102,66 @@ namespace UPlayTF {
 		this->dataGridViewCatalogo = nullptr;
 		this->textBoxBusquedaGeneral = nullptr;
 		this->buttonBuscarGeneral = nullptr;
+		this->buttonLimpiarGeneral = nullptr;
 		this->buttonReproducirBusqueda = nullptr;
 		this->dataGridViewBuscar = nullptr;
 		this->buttonReproducirFavorito = nullptr;
 		this->dataGridViewFavoritos = nullptr;
+	}
+
+	void MainForm::iniciarReproduccionActual()
+	{
+		if (this->gestor == nullptr || !this->gestor->existeCancionActual())
+		{
+			return;
+		}
+
+		const Cancion cancionActual = this->gestor->obtenerCancionActual();
+		this->duracionActual = cancionActual.getDuracionSegundos();
+		if (this->duracionActual <= 0)
+		{
+			this->duracionActual = 1;
+		}
+
+		this->progresoActual = 0;
+		this->progressBarReproduccion->Minimum = 0;
+		this->progressBarReproduccion->Maximum = this->duracionActual;
+		this->progressBarReproduccion->Value = 0;
+		this->reproduciendo = true;
+		this->buttonPlayPause->Text = L"Pausa";
+		this->timerReproduccion->Start();
+		actualizarEstadoReproductor();
+	}
+
+	void MainForm::pausarReproduccion()
+	{
+		this->reproduciendo = false;
+		this->timerReproduccion->Stop();
+		this->buttonPlayPause->Text = L"Play";
+	}
+
+	void MainForm::reanudarReproduccion()
+	{
+		if (this->gestor == nullptr || !this->gestor->existeCancionActual())
+		{
+			return;
+		}
+
+		this->reproduciendo = true;
+		this->timerReproduccion->Start();
+		this->buttonPlayPause->Text = L"Pausa";
+	}
+
+	void MainForm::detenerReproduccion()
+	{
+		this->reproduciendo = false;
+		this->timerReproduccion->Stop();
+		this->buttonPlayPause->Text = L"Play";
+		if (this->duracionActual > 0)
+		{
+			this->progresoActual = this->duracionActual;
+			this->progressBarReproduccion->Value = this->duracionActual;
+		}
 	}
 
 	String^ MainForm::convertirAStringClr(const std::string& texto)
@@ -285,9 +344,7 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionPorCodigo(codigo))
 		{
-			this->reproduccionActiva = true;
-			this->buttonPlayPause->Text = L"Pausa";
-			this->progressBarReproduccion->Value = 12;
+			iniciarReproduccionActual();
 			actualizarPantallasCanciones();
 		}
 	}
@@ -444,6 +501,40 @@ namespace UPlayTF {
 		return tarjeta;
 	}
 
+	Panel^ MainForm::crearTarjetaCategoriaBusqueda(String^ titulo, String^ descripcion, bool activa)
+	{
+		Panel^ tarjeta = gcnew Panel();
+		tarjeta->BackColor = activa ? Color::FromArgb(18, 37, 34) : Color::FromArgb(24, 32, 32);
+		tarjeta->Margin = System::Windows::Forms::Padding(0, 0, 18, 18);
+		tarjeta->Padding = System::Windows::Forms::Padding(18, 16, 18, 16);
+		tarjeta->Size = System::Drawing::Size(220, 110);
+
+		Label^ labelTitulo = gcnew Label();
+		labelTitulo->AutoSize = true;
+		labelTitulo->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 13);
+		labelTitulo->ForeColor = activa ? Color::FromArgb(0, 245, 200) : Color::White;
+		labelTitulo->Location = System::Drawing::Point(0, 0);
+		labelTitulo->Text = titulo;
+
+		Label^ labelDescripcion = gcnew Label();
+		labelDescripcion->AutoSize = false;
+		labelDescripcion->Font = gcnew Drawing::Font(L"Segoe UI", 9);
+		labelDescripcion->ForeColor = Color::FromArgb(188, 196, 196);
+		labelDescripcion->Location = System::Drawing::Point(0, 34);
+		labelDescripcion->Size = System::Drawing::Size(176, 42);
+		labelDescripcion->Text = descripcion;
+
+		Panel^ barra = gcnew Panel();
+		barra->BackColor = activa ? Color::FromArgb(0, 245, 200) : Color::FromArgb(62, 76, 76);
+		barra->Location = System::Drawing::Point(0, 80);
+		barra->Size = System::Drawing::Size(70, 4);
+
+		tarjeta->Controls->Add(barra);
+		tarjeta->Controls->Add(labelDescripcion);
+		tarjeta->Controls->Add(labelTitulo);
+		return tarjeta;
+	}
+
 	TextBox^ MainForm::crearCajaTextoBase()
 	{
 		TextBox^ cuadro = gcnew TextBox();
@@ -510,24 +601,63 @@ namespace UPlayTF {
 
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Buscar",
-			L"Busca por titulo, artista, album o genero usando el gestor musical actual."
+			L"Busqueda global para encontrar canciones por titulo, artista, album o genero."
 		);
 		this->panelContenido->Controls->Add(encabezado);
 
-		Panel^ panelAcciones = gcnew Panel();
-		panelAcciones->Dock = DockStyle::Top;
-		panelAcciones->Height = 64;
+		Panel^ panelHero = gcnew Panel();
+		panelHero->BackColor = Color::FromArgb(18, 27, 27);
+		panelHero->BorderStyle = BorderStyle::FixedSingle;
+		panelHero->Dock = DockStyle::Top;
+		panelHero->Height = 118;
+		panelHero->Padding = System::Windows::Forms::Padding(22, 18, 22, 18);
+
+		Label^ labelHero = gcnew Label();
+		labelHero->AutoSize = true;
+		labelHero->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 14);
+		labelHero->ForeColor = Color::White;
+		labelHero->Location = System::Drawing::Point(0, 0);
+		labelHero->Text = L"Encuentra algo para reproducir";
+
+		Label^ labelAyuda = gcnew Label();
+		labelAyuda->AutoSize = true;
+		labelAyuda->Font = gcnew Drawing::Font(L"Segoe UI", 10);
+		labelAyuda->ForeColor = Color::FromArgb(190, 198, 198);
+		labelAyuda->Location = System::Drawing::Point(0, 30);
+		labelAyuda->Text = L"Escribe una idea general y revisa resultados en canciones.";
 
 		this->textBoxBusquedaGeneral = crearCajaTextoBase();
-		this->textBoxBusquedaGeneral->Location = System::Drawing::Point(0, 12);
+		this->textBoxBusquedaGeneral->Font = gcnew Drawing::Font(L"Segoe UI", 14);
+		this->textBoxBusquedaGeneral->Location = System::Drawing::Point(0, 58);
+		this->textBoxBusquedaGeneral->Size = System::Drawing::Size(360, 40);
 		this->buttonBuscarGeneral = crearBotonAccion(L"Buscar", gcnew System::EventHandler(this, &MainForm::buttonBuscarGeneral_Click), true);
-		this->buttonBuscarGeneral->Location = System::Drawing::Point(280, 10);
+		this->buttonBuscarGeneral->Location = System::Drawing::Point(380, 60);
+		this->buttonBuscarGeneral->Size = System::Drawing::Size(124, 36);
+		this->buttonLimpiarGeneral = crearBotonAccion(L"Limpiar", gcnew System::EventHandler(this, &MainForm::buttonLimpiarGeneral_Click), false);
+		this->buttonLimpiarGeneral->Location = System::Drawing::Point(516, 60);
+		this->buttonLimpiarGeneral->Size = System::Drawing::Size(124, 36);
 		this->buttonReproducirBusqueda = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirBusqueda_Click), false);
-		this->buttonReproducirBusqueda->Location = System::Drawing::Point(440, 10);
+		this->buttonReproducirBusqueda->Location = System::Drawing::Point(652, 60);
+		this->buttonReproducirBusqueda->Size = System::Drawing::Size(140, 36);
 
-		panelAcciones->Controls->Add(this->textBoxBusquedaGeneral);
-		panelAcciones->Controls->Add(this->buttonBuscarGeneral);
-		panelAcciones->Controls->Add(this->buttonReproducirBusqueda);
+		panelHero->Controls->Add(labelHero);
+		panelHero->Controls->Add(labelAyuda);
+		panelHero->Controls->Add(this->textBoxBusquedaGeneral);
+		panelHero->Controls->Add(this->buttonBuscarGeneral);
+		panelHero->Controls->Add(this->buttonLimpiarGeneral);
+		panelHero->Controls->Add(this->buttonReproducirBusqueda);
+
+		FlowLayoutPanel^ panelCategorias = gcnew FlowLayoutPanel();
+		panelCategorias->Dock = DockStyle::Top;
+		panelCategorias->AutoSize = true;
+		panelCategorias->AutoSizeMode = System::Windows::Forms::AutoSizeMode::GrowAndShrink;
+		panelCategorias->BackColor = Color::Transparent;
+		panelCategorias->Padding = System::Windows::Forms::Padding(0, 18, 0, 10);
+		panelCategorias->WrapContents = true;
+		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Canciones", L"Resultados reales conectados al gestor actual.", true));
+		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Artistas", L"Reservado para exploracion por artista.", false));
+		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Albumes", L"Reservado para navegar por albumes.", false));
+		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Playlists", L"Reservado para futuras listas.", false));
 
 		Panel^ panelTabla = gcnew Panel();
 		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
@@ -541,12 +671,14 @@ namespace UPlayTF {
 		panelTabla->Controls->Add(this->dataGridViewBuscar);
 
 		this->panelContenido->Controls->Add(panelTabla);
-		this->panelContenido->Controls->Add(panelAcciones);
+		this->panelContenido->Controls->Add(panelCategorias);
+		this->panelContenido->Controls->Add(panelHero);
 
 		cargarBusquedaEnTabla(std::string());
 
 		panelTabla->BringToFront();
-		panelAcciones->BringToFront();
+		panelCategorias->BringToFront();
+		panelHero->BringToFront();
 		encabezado->BringToFront();
 	}
 
@@ -557,7 +689,7 @@ namespace UPlayTF {
 
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Catalogo",
-			L"Canciones reales de prueba cargadas desde el gestor musical interno."
+			L"Biblioteca completa de canciones disponibles para filtrar, reproducir y marcar como favoritas."
 		);
 		this->panelContenido->Controls->Add(encabezado);
 
@@ -748,24 +880,19 @@ namespace UPlayTF {
 			return;
 		}
 
-		this->reproduccionActiva = !this->reproduccionActiva;
-		this->buttonPlayPause->Text = this->reproduccionActiva ? L"Pausa" : L"Play";
-
-		if (this->reproduccionActiva && this->progressBarReproduccion->Value <= 90)
+		if (this->reproduciendo)
 		{
-			this->progressBarReproduccion->Value += 10;
+			pausarReproduccion();
+		}
+		else
+		{
+			reanudarReproduccion();
 		}
 	}
 
 	System::Void MainForm::buttonSiguiente_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		if (this->gestor == nullptr || !this->gestor->existeCancionActual())
-		{
-			return;
-		}
-
-		int nuevoValor = this->progressBarReproduccion->Value + 18;
-		this->progressBarReproduccion->Value = nuevoValor > 100 ? 0 : nuevoValor;
+		MessageBox::Show(L"El boton Siguiente quedara conectado en una fase posterior.", L"UPlay");
 	}
 
 	System::Void MainForm::buttonBuscarCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
@@ -798,6 +925,16 @@ namespace UPlayTF {
 		cargarBusquedaEnTabla(obtenerTextoSeguro(this->textBoxBusquedaGeneral));
 	}
 
+	System::Void MainForm::buttonLimpiarGeneral_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->textBoxBusquedaGeneral != nullptr)
+		{
+			this->textBoxBusquedaGeneral->Text = String::Empty;
+		}
+
+		cargarBusquedaEnTabla(std::string());
+	}
+
 	System::Void MainForm::buttonReproducirBusqueda_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		reproducirCancionSeleccionada(this->dataGridViewBuscar);
@@ -806,5 +943,27 @@ namespace UPlayTF {
 	System::Void MainForm::buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		reproducirCancionSeleccionada(this->dataGridViewFavoritos);
+	}
+
+	System::Void MainForm::timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (!this->reproduciendo || this->duracionActual <= 0)
+		{
+			return;
+		}
+
+		++this->progresoActual;
+
+		if (this->progresoActual > this->duracionActual)
+		{
+			this->progresoActual = this->duracionActual;
+		}
+
+		this->progressBarReproduccion->Value = this->progresoActual;
+
+		if (this->progresoActual >= this->duracionActual)
+		{
+			detenerReproduccion();
+		}
 	}
 }

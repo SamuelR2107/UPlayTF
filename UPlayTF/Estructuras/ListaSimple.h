@@ -2,6 +2,8 @@
 
 #include <functional>
 
+using namespace std;
+
 template <typename T>
 class ListaSimple
 {
@@ -150,7 +152,7 @@ public:
 		return nullptr;
 	}
 
-	void paraCada(std::function<void(T&)> accion)
+	void paraCada(function<void(T&)> accion)
 	{
 		Nodo* actual = cabeza;
 		while (actual != nullptr)
@@ -160,7 +162,7 @@ public:
 		}
 	}
 
-	ListaSimple<T> filtrar(std::function<bool(T&)> condicion)
+	ListaSimple<T> filtrar(function<bool(T&)> condicion)
 	{
 		ListaSimple<T> resultado;
 		Nodo* actual = cabeza;

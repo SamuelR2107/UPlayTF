@@ -2,13 +2,15 @@
 
 #include <string>
 
+using namespace std;
+
 class Reproduccion
 {
 private:
-	std::string codigoCancion;
-	std::string tituloCancion;
-	std::string artista;
-	std::string duracionTexto;
+	string codigoCancion;
+	string tituloCancion;
+	string artista;
+	string duracionTexto;
 	int numeroSesion;
 
 public:
@@ -18,10 +20,10 @@ public:
 	}
 
 	Reproduccion(
-		const std::string& codigoCancionValor,
-		const std::string& tituloCancionValor,
-		const std::string& artistaValor,
-		const std::string& duracionTextoValor,
+		const string& codigoCancionValor,
+		const string& tituloCancionValor,
+		const string& artistaValor,
+		const string& duracionTextoValor,
 		int numeroSesionValor = 0)
 		: codigoCancion(codigoCancionValor),
 		tituloCancion(tituloCancionValor),
@@ -31,15 +33,15 @@ public:
 	{
 	}
 
-	const std::string& getCodigoCancion() const { return codigoCancion; }
-	const std::string& getTituloCancion() const { return tituloCancion; }
-	const std::string& getArtista() const { return artista; }
-	const std::string& getDuracionTexto() const { return duracionTexto; }
+	const string& getCodigoCancion() const { return codigoCancion; }
+	const string& getTituloCancion() const { return tituloCancion; }
+	const string& getArtista() const { return artista; }
+	const string& getDuracionTexto() const { return duracionTexto; }
 	int getNumeroSesion() const { return numeroSesion; }
 
-	void setCodigoCancion(const std::string& valor) { codigoCancion = valor; }
-	void setTituloCancion(const std::string& valor) { tituloCancion = valor; }
-	void setArtista(const std::string& valor) { artista = valor; }
-	void setDuracionTexto(const std::string& valor) { duracionTexto = valor; }
+	void setCodigoCancion(const string& valor) { codigoCancion = valor; }
+	void setTituloCancion(const string& valor) { tituloCancion = valor; }
+	void setArtista(const string& valor) { artista = valor; }
+	void setDuracionTexto(const string& valor) { duracionTexto = valor; }
 	void setNumeroSesion(int valor) { numeroSesion = valor; }
 };

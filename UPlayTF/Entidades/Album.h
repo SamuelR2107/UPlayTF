@@ -2,13 +2,15 @@
 
 #include <string>
 
+using namespace std;
+
 class Album
 {
 private:
-	std::string codigo;
-	std::string titulo;
-	std::string artista;
-	std::string genero;
+	string codigo;
+	string titulo;
+	string artista;
+	string genero;
 	int anio;
 
 public:
@@ -18,10 +20,10 @@ public:
 	}
 
 	Album(
-		const std::string& codigoValor,
-		const std::string& tituloValor,
-		const std::string& artistaValor,
-		const std::string& generoValor,
+		const string& codigoValor,
+		const string& tituloValor,
+		const string& artistaValor,
+		const string& generoValor,
 		int anioValor)
 		: codigo(codigoValor),
 		titulo(tituloValor),
@@ -31,15 +33,15 @@ public:
 	{
 	}
 
-	const std::string& getCodigo() const { return codigo; }
-	const std::string& getTitulo() const { return titulo; }
-	const std::string& getArtista() const { return artista; }
-	const std::string& getGenero() const { return genero; }
+	const string& getCodigo() const { return codigo; }
+	const string& getTitulo() const { return titulo; }
+	const string& getArtista() const { return artista; }
+	const string& getGenero() const { return genero; }
 	int getAnio() const { return anio; }
 
-	void setCodigo(const std::string& valor) { codigo = valor; }
-	void setTitulo(const std::string& valor) { titulo = valor; }
-	void setArtista(const std::string& valor) { artista = valor; }
-	void setGenero(const std::string& valor) { genero = valor; }
+	void setCodigo(const string& valor) { codigo = valor; }
+	void setTitulo(const string& valor) { titulo = valor; }
+	void setArtista(const string& valor) { artista = valor; }
+	void setGenero(const string& valor) { genero = valor; }
 	void setAnio(int valor) { anio = valor; }
 };

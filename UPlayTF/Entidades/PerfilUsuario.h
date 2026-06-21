@@ -2,12 +2,14 @@
 
 #include <string>
 
+using namespace std;
+
 class PerfilUsuario
 {
 private:
-	std::string codigoInterno;
-	std::string nombreCompleto;
-	std::string nombreVisible;
+	string codigoInterno;
+	string nombreCompleto;
+	string nombreVisible;
 
 public:
 	PerfilUsuario()
@@ -18,20 +20,20 @@ public:
 	}
 
 	PerfilUsuario(
-		const std::string& codigoInternoValor,
-		const std::string& nombreCompletoValor,
-		const std::string& nombreVisibleValor)
+		const string& codigoInternoValor,
+		const string& nombreCompletoValor,
+		const string& nombreVisibleValor)
 		: codigoInterno(codigoInternoValor),
 		nombreCompleto(nombreCompletoValor),
 		nombreVisible(nombreVisibleValor)
 	{
 	}
 
-	const std::string& getCodigoInterno() const { return codigoInterno; }
-	const std::string& getNombreCompleto() const { return nombreCompleto; }
-	const std::string& getNombreVisible() const { return nombreVisible; }
+	const string& getCodigoInterno() const { return codigoInterno; }
+	const string& getNombreCompleto() const { return nombreCompleto; }
+	const string& getNombreVisible() const { return nombreVisible; }
 
-	void setCodigoInterno(const std::string& valor) { codigoInterno = valor; }
-	void setNombreCompleto(const std::string& valor) { nombreCompleto = valor; }
-	void setNombreVisible(const std::string& valor) { nombreVisible = valor; }
+	void setCodigoInterno(const string& valor) { codigoInterno = valor; }
+	void setNombreCompleto(const string& valor) { nombreCompleto = valor; }
+	void setNombreVisible(const string& valor) { nombreVisible = valor; }
 };

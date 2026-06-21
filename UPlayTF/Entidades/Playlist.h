@@ -2,12 +2,14 @@
 
 #include <string>
 
+using namespace std;
+
 class Playlist
 {
 private:
-	std::string codigo;
-	std::string nombre;
-	std::string descripcion;
+	string codigo;
+	string nombre;
+	string descripcion;
 	int cantidadCanciones;
 
 public:
@@ -17,9 +19,9 @@ public:
 	}
 
 	Playlist(
-		const std::string& codigoValor,
-		const std::string& nombreValor,
-		const std::string& descripcionValor,
+		const string& codigoValor,
+		const string& nombreValor,
+		const string& descripcionValor,
 		int cantidadCancionesValor = 0)
 		: codigo(codigoValor),
 		nombre(nombreValor),
@@ -28,13 +30,13 @@ public:
 	{
 	}
 
-	const std::string& getCodigo() const { return codigo; }
-	const std::string& getNombre() const { return nombre; }
-	const std::string& getDescripcion() const { return descripcion; }
+	const string& getCodigo() const { return codigo; }
+	const string& getNombre() const { return nombre; }
+	const string& getDescripcion() const { return descripcion; }
 	int getCantidadCanciones() const { return cantidadCanciones; }
 
-	void setCodigo(const std::string& valor) { codigo = valor; }
-	void setNombre(const std::string& valor) { nombre = valor; }
-	void setDescripcion(const std::string& valor) { descripcion = valor; }
+	void setCodigo(const string& valor) { codigo = valor; }
+	void setNombre(const string& valor) { nombre = valor; }
+	void setDescripcion(const string& valor) { descripcion = valor; }
 	void setCantidadCanciones(int valor) { cantidadCanciones = valor; }
 };

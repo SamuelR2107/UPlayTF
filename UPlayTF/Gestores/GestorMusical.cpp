@@ -3,13 +3,15 @@
 #include <algorithm>
 #include <cctype>
 
+using namespace std;
+
 namespace
 {
-	std::string normalizarTexto(const std::string& texto)
+	string normalizarTexto(const string& texto)
 	{
-		std::string resultado = texto;
-		std::transform(resultado.begin(), resultado.end(), resultado.begin(),
-			[](unsigned char caracter) { return static_cast<char>(std::tolower(caracter)); });
+		string resultado = texto;
+		transform(resultado.begin(), resultado.end(), resultado.begin(),
+			[](unsigned char caracter) { return static_cast<char>(tolower(caracter)); });
 		return resultado;
 	}
 }
@@ -20,11 +22,11 @@ GestorMusical::GestorMusical()
 }
 
 void GestorMusical::agregarCancionDemo(
-	const std::string& codigo,
-	const std::string& titulo,
-	const std::string& artista,
-	const std::string& album,
-	const std::string& genero,
+	const string& codigo,
+	const string& titulo,
+	const string& artista,
+	const string& album,
+	const string& genero,
 	int duracionSegundos,
 	int anio,
 	int reproducciones)
@@ -57,7 +59,7 @@ void GestorMusical::actualizarFavoritosInternos()
 	}
 }
 
-Cancion* GestorMusical::buscarCancionPorCodigoInterno(const std::string& codigo)
+Cancion* GestorMusical::buscarCancionPorCodigoInterno(const string& codigo)
 {
 	for (int indice = 0; indice < canciones.contar(); ++indice)
 	{
@@ -71,7 +73,7 @@ Cancion* GestorMusical::buscarCancionPorCodigoInterno(const std::string& codigo)
 	return nullptr;
 }
 
-Cancion* GestorMusical::buscarCancionPorTituloInterno(const std::string& titulo)
+Cancion* GestorMusical::buscarCancionPorTituloInterno(const string& titulo)
 {
 	for (int indice = 0; indice < canciones.contar(); ++indice)
 	{
@@ -98,7 +100,7 @@ void GestorMusical::establecerCancionActual(Cancion* cancion)
 	actualizarFavoritosInternos();
 }
 
-bool GestorMusical::textosIguales(const std::string& textoA, const std::string& textoB)
+bool GestorMusical::textosIguales(const string& textoA, const string& textoB)
 {
 	return normalizarTexto(textoA) == normalizarTexto(textoB);
 }
@@ -139,7 +141,7 @@ ListaSimple<Cancion>& GestorMusical::obtenerCanciones()
 	return canciones;
 }
 
-ListaSimple<Cancion> GestorMusical::buscarCancionesPorTexto(const std::string& texto)
+ListaSimple<Cancion> GestorMusical::buscarCancionesPorTexto(const string& texto)
 {
 	ListaSimple<Cancion> resultados;
 
@@ -160,7 +162,7 @@ ListaSimple<Cancion>& GestorMusical::obtenerFavoritos()
 	return favoritos;
 }
 
-bool GestorMusical::reproducirCancionPorTitulo(const std::string& titulo)
+bool GestorMusical::reproducirCancionPorTitulo(const string& titulo)
 {
 	Cancion* cancion = buscarCancionPorTituloInterno(titulo);
 	if (cancion == nullptr)
@@ -172,7 +174,7 @@ bool GestorMusical::reproducirCancionPorTitulo(const std::string& titulo)
 	return true;
 }
 
-bool GestorMusical::reproducirCancionPorCodigo(const std::string& codigo)
+bool GestorMusical::reproducirCancionPorCodigo(const string& codigo)
 {
 	Cancion* cancion = buscarCancionPorCodigoInterno(codigo);
 	if (cancion == nullptr)
@@ -184,7 +186,7 @@ bool GestorMusical::reproducirCancionPorCodigo(const std::string& codigo)
 	return true;
 }
 
-bool GestorMusical::alternarFavoritoPorTitulo(const std::string& titulo)
+bool GestorMusical::alternarFavoritoPorTitulo(const string& titulo)
 {
 	Cancion* cancion = buscarCancionPorTituloInterno(titulo);
 	if (cancion == nullptr)
@@ -197,7 +199,7 @@ bool GestorMusical::alternarFavoritoPorTitulo(const std::string& titulo)
 	return true;
 }
 
-bool GestorMusical::alternarFavoritoPorCodigo(const std::string& codigo)
+bool GestorMusical::alternarFavoritoPorCodigo(const string& codigo)
 {
 	Cancion* cancion = buscarCancionPorCodigoInterno(codigo);
 	if (cancion == nullptr)
