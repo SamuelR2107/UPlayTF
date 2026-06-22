@@ -89,6 +89,11 @@ namespace UPlayTF {
 			cargarFavoritosEnTabla();
 		}
 
+		if (this->dataGridViewRanking != nullptr)
+		{
+			cargarRankingEnTabla();
+		}
+
 		if (this->dataGridViewHistorialBiblioteca != nullptr)
 		{
 			cargarHistorialEnTabla();
@@ -161,6 +166,10 @@ namespace UPlayTF {
 		this->buttonReproducirFavorito = nullptr;
 		this->buttonAgregarColaFavorito = nullptr;
 		this->dataGridViewFavoritos = nullptr;
+		this->buttonActualizarRanking = nullptr;
+		this->buttonReproducirRanking = nullptr;
+		this->buttonAgregarColaRanking = nullptr;
+		this->dataGridViewRanking = nullptr;
 	}
 
 	void MainForm::iniciarReproduccionActual()
@@ -504,6 +513,27 @@ namespace UPlayTF {
 		tabla->Columns[L"colDuracionCola"]->FillWeight = 10;
 	}
 
+	void MainForm::configurarTablaRanking(DataGridView^ tabla)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		configurarTablaCanciones(tabla);
+		tabla->Columns->Insert(1, gcnew DataGridViewTextBoxColumn());
+		tabla->Columns[1]->Name = L"colPuestoRanking";
+		tabla->Columns[1]->HeaderText = L"Puesto";
+		tabla->Columns[1]->FillWeight = 9;
+		tabla->Columns[L"colTitulo"]->FillWeight = 22;
+		tabla->Columns[L"colArtista"]->FillWeight = 18;
+		tabla->Columns[L"colAlbum"]->FillWeight = 18;
+		tabla->Columns[L"colGenero"]->FillWeight = 11;
+		tabla->Columns[L"colDuracion"]->FillWeight = 10;
+		tabla->Columns[L"colReproducciones"]->FillWeight = 12;
+		tabla->Columns[L"colFavorito"]->FillWeight = 10;
+	}
+
 	void MainForm::agregarCancionATabla(DataGridView^ tabla, const ::Cancion& cancion)
 	{
 		if (tabla == nullptr)
@@ -555,6 +585,26 @@ namespace UPlayTF {
 		fila->Cells[L"colAlbumCola"]->Value = convertirAStringClr(cancion.getAlbum());
 		fila->Cells[L"colGeneroCola"]->Value = convertirAStringClr(cancion.getGenero());
 		fila->Cells[L"colDuracionCola"]->Value = convertirAStringClr(cancion.convertirDuracionTexto());
+	}
+
+	void MainForm::agregarCancionRankingATabla(DataGridView^ tabla, int puesto, const ::Cancion& cancion)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		const int indiceFila = tabla->Rows->Add();
+		DataGridViewRow^ fila = tabla->Rows[indiceFila];
+		fila->Cells[L"colCodigo"]->Value = convertirAStringClr(cancion.getCodigo());
+		fila->Cells[L"colPuestoRanking"]->Value = Convert::ToString(puesto);
+		fila->Cells[L"colTitulo"]->Value = convertirAStringClr(cancion.getTitulo());
+		fila->Cells[L"colArtista"]->Value = convertirAStringClr(cancion.getArtista());
+		fila->Cells[L"colAlbum"]->Value = convertirAStringClr(cancion.getAlbum());
+		fila->Cells[L"colGenero"]->Value = convertirAStringClr(cancion.getGenero());
+		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancion.convertirDuracionTexto());
+		fila->Cells[L"colReproducciones"]->Value = Convert::ToString(cancion.getReproducciones());
+		fila->Cells[L"colFavorito"]->Value = cancion.getEsFavorita() ? L"Si" : L"No";
 	}
 
 	void MainForm::poblarTablaCanciones(DataGridView^ tabla, ListaSimple<::Cancion>& lista)
@@ -633,6 +683,27 @@ namespace UPlayTF {
 		String^ textoBuscado = convertirAStringClr(filtro);
 		String^ cantidadTexto = resultados.contar() == 1 ? L"1 cancion" : System::Convert::ToString(resultados.contar()) + L" canciones";
 		actualizarEstadoBusqueda(L"Resultados para: \"" + textoBuscado + L"\" (" + cantidadTexto + L")");
+	}
+
+	void MainForm::cargarRankingEnTabla()
+	{
+		if (this->gestor == nullptr || this->dataGridViewRanking == nullptr)
+		{
+			return;
+		}
+
+		this->gestor->reconstruirRanking();
+		this->dataGridViewRanking->Rows->Clear();
+		ListaSimple<::Cancion> ranking = this->gestor->obtenerRankingPorReproducciones();
+
+		for (int indice = 0; indice < ranking.contar(); ++indice)
+		{
+			::Cancion* cancion = ranking.obtenerPorPosicion(indice);
+			if (cancion != nullptr)
+			{
+				agregarCancionRankingATabla(this->dataGridViewRanking, indice + 1, *cancion);
+			}
+		}
 	}
 
 	void MainForm::cargarFavoritosEnTabla()
@@ -1988,11 +2059,69 @@ namespace UPlayTF {
 	void MainForm::mostrarRanking()
 	{
 		actualizarBotonActivo(this->buttonRanking);
-		mostrarPantallaSimple(
+		limpiarPanelContenido();
+
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
+
+		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Ranking",
-			L"Vista inicial para mostrar tops personales y clasificaciones simuladas.",
-			L"Placeholder de ranking.\n\nAqui apareceran las canciones y playlists con mayor reproduccion."
+			L"Tus canciones mas reproducidas dentro de UPlay."
 		);
+
+		Panel^ panelResumen = gcnew Panel();
+		panelResumen->Dock = DockStyle::Top;
+		panelResumen->Height = 54;
+		panelResumen->BackColor = Color::FromArgb(24, 32, 32);
+		panelResumen->BorderStyle = BorderStyle::FixedSingle;
+		panelResumen->Padding = System::Windows::Forms::Padding(18, 12, 18, 12);
+
+		Label^ labelResumen = gcnew Label();
+		labelResumen->Dock = DockStyle::Fill;
+		labelResumen->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
+		labelResumen->ForeColor = Color::FromArgb(0, 245, 200);
+		labelResumen->Text = L"Top canciones mas reproducidas";
+		labelResumen->TextAlign = ContentAlignment::MiddleLeft;
+		panelResumen->Controls->Add(labelResumen);
+
+		Panel^ panelAcciones = gcnew Panel();
+		panelAcciones->Dock = DockStyle::Top;
+		panelAcciones->Height = 56;
+
+		this->buttonActualizarRanking = crearBotonAccion(L"Actualizar ranking", gcnew System::EventHandler(this, &MainForm::buttonActualizarRanking_Click), true);
+		this->buttonActualizarRanking->Location = System::Drawing::Point(0, 10);
+		this->buttonActualizarRanking->Size = System::Drawing::Size(180, 34);
+
+		this->buttonReproducirRanking = crearBotonAccion(L"Reproducir seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirRanking_Click), false);
+		this->buttonReproducirRanking->Location = System::Drawing::Point(196, 10);
+		this->buttonReproducirRanking->Size = System::Drawing::Size(220, 34);
+
+		this->buttonAgregarColaRanking = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaRanking_Click), false);
+		this->buttonAgregarColaRanking->Location = System::Drawing::Point(432, 10);
+		this->buttonAgregarColaRanking->Size = System::Drawing::Size(170, 34);
+
+		panelAcciones->Controls->Add(this->buttonActualizarRanking);
+		panelAcciones->Controls->Add(this->buttonReproducirRanking);
+		panelAcciones->Controls->Add(this->buttonAgregarColaRanking);
+
+		Panel^ panelTabla = gcnew Panel();
+		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
+		panelTabla->BorderStyle = BorderStyle::FixedSingle;
+		panelTabla->Dock = DockStyle::Fill;
+		panelTabla->Padding = System::Windows::Forms::Padding(18);
+
+		this->dataGridViewRanking = gcnew DataGridView();
+		configurarTablaRanking(this->dataGridViewRanking);
+		this->dataGridViewRanking->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellDoubleClick);
+		panelTabla->Controls->Add(this->dataGridViewRanking);
+
+		raiz->Controls->Add(panelTabla);
+		raiz->Controls->Add(panelAcciones);
+		raiz->Controls->Add(panelResumen);
+		raiz->Controls->Add(encabezado);
+		this->panelContenido->Controls->Add(raiz);
+
+		cargarRankingEnTabla();
 	}
 
 	void MainForm::mostrarRecomendaciones()
@@ -2227,6 +2356,27 @@ namespace UPlayTF {
 	System::Void MainForm::buttonAgregarColaPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		agregarCancionSeleccionadaACola(this->dataGridViewCancionesPlaylist);
+	}
+
+	System::Void MainForm::buttonActualizarRanking_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		this->gestor->reconstruirRanking();
+		cargarRankingEnTabla();
+	}
+
+	System::Void MainForm::buttonReproducirRanking_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		reproducirCancionSeleccionada(this->dataGridViewRanking);
+	}
+
+	System::Void MainForm::buttonAgregarColaRanking_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		agregarCancionSeleccionadaACola(this->dataGridViewRanking);
 	}
 
 	System::Void MainForm::buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e)

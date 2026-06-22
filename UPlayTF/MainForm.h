@@ -63,6 +63,10 @@ namespace UPlayTF {
 			this->buttonReproducirFavorito = nullptr;
 			this->buttonAgregarColaFavorito = nullptr;
 			this->dataGridViewFavoritos = nullptr;
+			this->buttonActualizarRanking = nullptr;
+			this->buttonReproducirRanking = nullptr;
+			this->buttonAgregarColaRanking = nullptr;
+			this->dataGridViewRanking = nullptr;
 			this->codigoPlaylistActiva = String::Empty;
 			this->progresoActual = 0;
 			this->duracionActual = 0;
@@ -168,6 +172,10 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonReproducirFavorito;
 		System::Windows::Forms::Button^ buttonAgregarColaFavorito;
 		System::Windows::Forms::DataGridView^ dataGridViewFavoritos;
+		System::Windows::Forms::Button^ buttonActualizarRanking;
+		System::Windows::Forms::Button^ buttonReproducirRanking;
+		System::Windows::Forms::Button^ buttonAgregarColaRanking;
+		System::Windows::Forms::DataGridView^ dataGridViewRanking;
 
 		GestorMusical* gestor;
 		System::String^ codigoPlaylistActiva;
@@ -200,13 +208,16 @@ namespace UPlayTF {
 		void configurarTablaPlaylists(System::Windows::Forms::DataGridView^ tabla);
 		void configurarTablaHistorial(System::Windows::Forms::DataGridView^ tabla);
 		void configurarTablaCola(System::Windows::Forms::DataGridView^ tabla);
+		void configurarTablaRanking(System::Windows::Forms::DataGridView^ tabla);
 		void agregarCancionATabla(System::Windows::Forms::DataGridView^ tabla, const ::Cancion& cancion);
 		void agregarReproduccionATabla(System::Windows::Forms::DataGridView^ tabla, const ::Reproduccion& reproduccion);
 		void agregarCancionColaATabla(System::Windows::Forms::DataGridView^ tabla, const ::Cancion& cancion);
+		void agregarCancionRankingATabla(System::Windows::Forms::DataGridView^ tabla, int puesto, const ::Cancion& cancion);
 		void poblarTablaCanciones(System::Windows::Forms::DataGridView^ tabla, ListaSimple<::Cancion>& lista);
 		void poblarTablaCanciones(System::Windows::Forms::DataGridView^ tabla, ListaDoble<::Cancion>& lista);
 		void cargarCatalogoEnTabla(const std::string& filtro);
 		void cargarBusquedaEnTabla(const std::string& filtro);
+		void cargarRankingEnTabla();
 		void cargarPlaylistsEnTabla();
 		void cargarCancionesPlaylistEnTabla(const std::string& codigoPlaylist);
 		void cargarCancionesDisponiblesPlaylistEnTabla(const std::string& filtro);
@@ -278,6 +289,9 @@ namespace UPlayTF {
 		System::Void buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAgregarColaFavorito_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAgregarColaPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonActualizarRanking_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonReproducirRanking_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonAgregarColaRanking_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e);
 		System::Void dataGridViewPlaylists_SelectionChanged(System::Object^ sender, System::EventArgs^ e);
 		System::Void dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);

@@ -74,6 +74,9 @@
     <ClInclude Include="Estructuras\Cola.h">
       <Filter>Header Files\Estructuras</Filter>
     </ClInclude>
+    <ClInclude Include="Estructuras\Heap.h">
+      <Filter>Header Files\Estructuras</Filter>
+    </ClInclude>
     <ClInclude Include="Gestores\GestorMusical.h">
       <Filter>Header Files\Gestores</Filter>
     </ClInclude>

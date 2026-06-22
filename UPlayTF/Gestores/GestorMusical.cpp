@@ -43,7 +43,11 @@ namespace
 }
 
 GestorMusical::GestorMusical()
-	: hayCancionActual(false)
+	: rankingReproducciones([](const Cancion& cancionA, const Cancion& cancionB)
+		{
+			return cancionA.getReproducciones() > cancionB.getReproducciones();
+		}),
+	hayCancionActual(false)
 {
 }
 
@@ -189,6 +193,7 @@ void GestorMusical::establecerCancionActual(Cancion* cancion)
 	registrarReproduccion(*cancion);
 	actualizarFavoritosInternos();
 	sincronizarPlaylistsConCanciones();
+	reconstruirRanking();
 }
 
 void GestorMusical::registrarReproduccion(const Cancion& cancion)
@@ -237,6 +242,7 @@ void GestorMusical::cargarDatosIniciales()
 	actualizarFavoritosInternos();
 	cargarPlaylistsIniciales();
 	sincronizarPlaylistsConCanciones();
+	reconstruirRanking();
 }
 
 void GestorMusical::cargarPlaylistsIniciales()
@@ -332,6 +338,36 @@ int GestorMusical::contarCola() const
 int GestorMusical::contarHistorial() const
 {
 	return historial.contar();
+}
+
+ListaSimple<Cancion> GestorMusical::obtenerRankingPorReproducciones()
+{
+	reconstruirRanking();
+	return rankingReproducciones.heapSort();
+}
+
+ListaSimple<Cancion> GestorMusical::obtenerTopCanciones(int cantidad)
+{
+	ListaSimple<Cancion> resultado;
+	if (cantidad <= 0)
+	{
+		return resultado;
+	}
+
+	reconstruirRanking();
+	Heap<Cancion> copia(rankingReproducciones);
+	while (!copia.estaVacio() && resultado.contar() < cantidad)
+	{
+		resultado.agregarFinal(copia.extraerMax());
+	}
+
+	return resultado;
+}
+
+void GestorMusical::reconstruirRanking()
+{
+	// El ranking se mantiene con un MaxHeap propio y se reconstruye desde el catalogo actual.
+	rankingReproducciones.construirDesdeLista(canciones);
 }
 
 bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcion)

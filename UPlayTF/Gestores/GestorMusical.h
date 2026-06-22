@@ -9,6 +9,7 @@
 #include "../Estructuras/Cola.h"
 #include "../Estructuras/ListaDoble.h"
 #include "../Estructuras/ListaSimple.h"
+#include "../Estructuras/Heap.h"
 #include "../Estructuras/Pila.h"
 
 using namespace std;
@@ -22,6 +23,7 @@ private:
 	ListaSimple<Playlist> playlists;
 	Pila<Reproduccion> historial;
 	Cola<Cancion> colaReproduccion;
+	Heap<Cancion> rankingReproducciones;
 	Cancion cancionActual;
 	bool hayCancionActual;
 
@@ -61,6 +63,9 @@ public:
 	int contarFavoritos() const;
 	int contarCola() const;
 	int contarHistorial() const;
+	ListaSimple<Cancion> obtenerRankingPorReproducciones();
+	ListaSimple<Cancion> obtenerTopCanciones(int cantidad);
+	void reconstruirRanking();
 	bool crearPlaylist(const string& nombre, const string& descripcion);
 	Playlist* buscarPlaylistPorCodigo(const string& codigo);
 	Playlist* buscarPlaylistPorNombre(const string& nombre);
