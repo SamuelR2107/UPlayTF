@@ -565,14 +565,18 @@ namespace UPlayTF {
 
 		configurarTablaCanciones(tabla);
 		tabla->Columns->Add(L"colMotivo", L"Motivo");
-		tabla->Columns[L"colTitulo"]->FillWeight = 18;
+		tabla->Columns[L"colTitulo"]->FillWeight = 19;
 		tabla->Columns[L"colArtista"]->FillWeight = 16;
-		tabla->Columns[L"colAlbum"]->FillWeight = 16;
+		tabla->Columns[L"colAlbum"]->FillWeight = 15;
 		tabla->Columns[L"colGenero"]->FillWeight = 10;
-		tabla->Columns[L"colDuracion"]->FillWeight = 8;
-		tabla->Columns[L"colReproducciones"]->FillWeight = 10;
-		tabla->Columns[L"colFavorito"]->FillWeight = 7;
-		tabla->Columns[L"colMotivo"]->FillWeight = 23;
+		tabla->Columns[L"colDuracion"]->FillWeight = 10;
+		tabla->Columns[L"colReproducciones"]->FillWeight = 13;
+		tabla->Columns[L"colFavorito"]->FillWeight = 9;
+		tabla->Columns[L"colMotivo"]->FillWeight = 24;
+		tabla->Columns[L"colDuracion"]->MinimumWidth = 88;
+		tabla->Columns[L"colReproducciones"]->MinimumWidth = 118;
+		tabla->Columns[L"colFavorito"]->MinimumWidth = 92;
+		tabla->Columns[L"colMotivo"]->MinimumWidth = 170;
 	}
 
 	void MainForm::agregarCancionATabla(DataGridView^ tabla, const ::Cancion& cancion)
@@ -855,47 +859,31 @@ namespace UPlayTF {
 		switch (this->modoRecomendacionesActual)
 		{
 		case 0:
+			if (motivo.find("mismo artista") != std::string::npos)
+			{
+				return L"mismo artista";
+			}
+			if (motivo.find("mismo genero") != std::string::npos)
+			{
+				return L"mismo genero";
+			}
+			if (motivo.find("mismo album") != std::string::npos)
+			{
+				return L"mismo album";
+			}
 			if (motivo.find("playlist") != std::string::npos)
 			{
-				return L"relacionado con tus playlists";
+				return L"playlist";
 			}
 			if (motivo.find("favoritos") != std::string::npos && motivo.find("historial") != std::string::npos)
 			{
-				return L"basado en historial y favoritos";
+				return L"para ti";
 			}
 			if (motivo.find("favoritos") != std::string::npos || motivo.find("historial") != std::string::npos)
 			{
-				return L"basado en tus gustos";
+				return motivo.find("favoritos") != std::string::npos ? L"favoritos" : L"historial";
 			}
 			return L"para ti";
-		case 1:
-			if (motivo.find("mismo artista") != std::string::npos)
-			{
-				return L"mismo artista escuchado";
-			}
-			if (motivo.find("mismo genero") != std::string::npos)
-			{
-				return L"mismo genero escuchado";
-			}
-			if (motivo.find("mismo album") != std::string::npos)
-			{
-				return L"similar a canciones escuchadas";
-			}
-			return L"basado en tu historial";
-		case 2:
-			if (motivo.find("mismo artista") != std::string::npos)
-			{
-				return L"mismo artista que favoritos";
-			}
-			if (motivo.find("mismo genero") != std::string::npos)
-			{
-				return L"mismo genero que favoritos";
-			}
-			if (motivo.find("mismo album") != std::string::npos)
-			{
-				return L"similar a tus favoritos";
-			}
-			return L"basado en tus favoritos";
 		case 3:
 			if (recomendacion.cancion.getReproducciones() <= 5)
 			{
@@ -905,7 +893,7 @@ namespace UPlayTF {
 			{
 				return L"nueva para ti";
 			}
-			return L"recomendacion variada";
+			return L"descubrimiento";
 		default:
 			if (motivo.find("mismo artista") != std::string::npos)
 			{
@@ -932,8 +920,6 @@ namespace UPlayTF {
 		cli::array<Button^>^ botones = gcnew cli::array<Button^>
 		{
 			this->buttonRecomendadasParaMi,
-			this->buttonBasadasHistorial,
-			this->buttonBasadasFavoritos,
 			this->buttonDescubrimientoRecomendacion
 		};
 
@@ -952,13 +938,9 @@ namespace UPlayTF {
 		switch (this->modoRecomendacionesActual)
 		{
 		case 0:
-			activo = this->buttonRecomendadasParaMi;
-			break;
 		case 1:
-			activo = this->buttonBasadasHistorial;
-			break;
 		case 2:
-			activo = this->buttonBasadasFavoritos;
+			activo = this->buttonRecomendadasParaMi;
 			break;
 		case 3:
 			activo = this->buttonDescubrimientoRecomendacion;
@@ -987,52 +969,19 @@ namespace UPlayTF {
 
 		switch (this->modoRecomendacionesActual)
 		{
-		case 4:
-		{
-			String^ codigoBase = this->codigoCancionBaseRecomendaciones;
-			if (this->comboBoxCancionBaseRecomendaciones != nullptr
-				&& this->comboBoxCancionBaseRecomendaciones->SelectedIndex >= 0
-				&& this->comboBoxCancionBaseRecomendaciones->SelectedIndex < this->codigosCancionBaseRecomendaciones->Count)
-			{
-				codigoBase = this->codigosCancionBaseRecomendaciones[this->comboBoxCancionBaseRecomendaciones->SelectedIndex];
-				this->codigoCancionBaseRecomendaciones = codigoBase;
-			}
-
-			if (String::IsNullOrWhiteSpace(codigoBase))
-			{
-				if (this->labelEstadoRecomendaciones != nullptr)
-				{
-					this->labelEstadoRecomendaciones->ForeColor = Color::FromArgb(255, 196, 102);
-					this->labelEstadoRecomendaciones->Text = L"Selecciona una cancion base primero.";
-				}
-
-				this->dataGridViewRecomendaciones->Rows->Clear();
-				return;
-			}
-
-			recomendaciones = this->gestor->obtenerRecomendacionesPorCancion(convertirAStdString(codigoBase));
-			cargarRecomendacionesEnTabla(recomendaciones, L"Similares a la cancion seleccionada");
-			break;
-		}
 		case 0:
+		case 1:
+		case 2:
 			recomendaciones = this->gestor->obtenerRecomendacionesParaTi(limite);
 			cargarRecomendacionesEnTabla(recomendaciones, L"Para ti");
 			break;
-		case 1:
-			recomendaciones = this->gestor->obtenerRecomendacionesPorHistorial(limite);
-			cargarRecomendacionesEnTabla(recomendaciones, L"Basadas en tu historial");
-			break;
-		case 2:
-			recomendaciones = this->gestor->obtenerRecomendacionesPorFavoritos(limite);
-			cargarRecomendacionesEnTabla(recomendaciones, L"Basadas en tus favoritos");
-			break;
 		case 3:
 			recomendaciones = this->gestor->obtenerRecomendacionesDescubrimiento(limite);
-			cargarRecomendacionesEnTabla(recomendaciones, L"Modo descubrimiento");
+			cargarRecomendacionesEnTabla(recomendaciones, L"Descubrimiento");
 			break;
 		default:
-			recomendaciones = this->gestor->obtenerRecomendacionesGenerales(limite);
-			cargarRecomendacionesEnTabla(recomendaciones, L"Recomendaciones generales");
+			recomendaciones = this->gestor->obtenerRecomendacionesParaTi(limite);
+			cargarRecomendacionesEnTabla(recomendaciones, L"Para ti");
 			break;
 		}
 	}
@@ -2545,39 +2494,37 @@ namespace UPlayTF {
 		panelFiltros->Margin = System::Windows::Forms::Padding(0, 0, 0, 14);
 		panelFiltros->Padding = System::Windows::Forms::Padding(14, 10, 14, 10);
 
+		TableLayoutPanel^ layoutFiltros = gcnew TableLayoutPanel();
+		layoutFiltros->Dock = DockStyle::Fill;
+		layoutFiltros->ColumnCount = 2;
+		layoutFiltros->RowCount = 1;
+		layoutFiltros->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
+		layoutFiltros->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 132));
+
 		FlowLayoutPanel^ flujoFiltros = gcnew FlowLayoutPanel();
-		flujoFiltros->Dock = DockStyle::Fill;
+		flujoFiltros->Dock = DockStyle::Left;
 		flujoFiltros->WrapContents = false;
 		flujoFiltros->AutoSize = true;
 		flujoFiltros->Margin = System::Windows::Forms::Padding(0);
 		flujoFiltros->Padding = System::Windows::Forms::Padding(0);
 
 		this->buttonRecomendadasParaMi = crearBotonAccion(L"Para ti", gcnew System::EventHandler(this, &MainForm::buttonRecomendadasParaMi_Click), true);
-		this->buttonRecomendadasParaMi->Size = System::Drawing::Size(110, 34);
+		this->buttonRecomendadasParaMi->Size = System::Drawing::Size(132, 34);
 		this->buttonRecomendadasParaMi->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
-		this->buttonBasadasHistorial = crearBotonAccion(L"Historial", gcnew System::EventHandler(this, &MainForm::buttonBasadasHistorial_Click), false);
-		this->buttonBasadasHistorial->Size = System::Drawing::Size(110, 34);
-		this->buttonBasadasHistorial->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
-
-		this->buttonBasadasFavoritos = crearBotonAccion(L"Favoritos", gcnew System::EventHandler(this, &MainForm::buttonBasadasFavoritos_Click), false);
-		this->buttonBasadasFavoritos->Size = System::Drawing::Size(110, 34);
-		this->buttonBasadasFavoritos->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
-
 		this->buttonDescubrimientoRecomendacion = crearBotonAccion(L"Descubrimiento", gcnew System::EventHandler(this, &MainForm::buttonDescubrimientoRecomendacion_Click), false);
-		this->buttonDescubrimientoRecomendacion->Size = System::Drawing::Size(142, 34);
-		this->buttonDescubrimientoRecomendacion->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+		this->buttonDescubrimientoRecomendacion->Size = System::Drawing::Size(162, 34);
+		this->buttonDescubrimientoRecomendacion->Margin = System::Windows::Forms::Padding(0);
 
 		this->buttonActualizarRecomendaciones = crearBotonAccion(L"Actualizar", gcnew System::EventHandler(this, &MainForm::buttonActualizarRecomendaciones_Click), false);
-		this->buttonActualizarRecomendaciones->Size = System::Drawing::Size(118, 34);
+		this->buttonActualizarRecomendaciones->Dock = DockStyle::Fill;
 		this->buttonActualizarRecomendaciones->Margin = System::Windows::Forms::Padding(0);
 
 		flujoFiltros->Controls->Add(this->buttonRecomendadasParaMi);
-		flujoFiltros->Controls->Add(this->buttonBasadasHistorial);
-		flujoFiltros->Controls->Add(this->buttonBasadasFavoritos);
 		flujoFiltros->Controls->Add(this->buttonDescubrimientoRecomendacion);
-		flujoFiltros->Controls->Add(this->buttonActualizarRecomendaciones);
-		panelFiltros->Controls->Add(flujoFiltros);
+		layoutFiltros->Controls->Add(flujoFiltros, 0, 0);
+		layoutFiltros->Controls->Add(this->buttonActualizarRecomendaciones, 1, 0);
+		panelFiltros->Controls->Add(layoutFiltros);
 
 		Panel^ panelEstado = gcnew Panel();
 		panelEstado->Dock = DockStyle::Fill;
@@ -2600,28 +2547,31 @@ namespace UPlayTF {
 		Panel^ panelAcciones = gcnew Panel();
 		panelAcciones->Dock = DockStyle::Fill;
 
-		FlowLayoutPanel^ flujoAcciones = gcnew FlowLayoutPanel();
-		flujoAcciones->Dock = DockStyle::Left;
-		flujoAcciones->WrapContents = false;
-		flujoAcciones->AutoSize = true;
-		flujoAcciones->Padding = System::Windows::Forms::Padding(0, 10, 0, 0);
+		TableLayoutPanel^ layoutAcciones = gcnew TableLayoutPanel();
+		layoutAcciones->Dock = DockStyle::Fill;
+		layoutAcciones->ColumnCount = 3;
+		layoutAcciones->RowCount = 1;
+		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 170));
+		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 180));
+		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 160));
+		layoutAcciones->Padding = System::Windows::Forms::Padding(0, 10, 0, 0);
 
 		this->buttonReproducirRecomendacion = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirRecomendacion_Click), true);
-		this->buttonReproducirRecomendacion->Size = System::Drawing::Size(140, 34);
+		this->buttonReproducirRecomendacion->Dock = DockStyle::Fill;
 		this->buttonReproducirRecomendacion->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
 		this->buttonAgregarColaRecomendacion = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaRecomendacion_Click), false);
-		this->buttonAgregarColaRecomendacion->Size = System::Drawing::Size(160, 34);
+		this->buttonAgregarColaRecomendacion->Dock = DockStyle::Fill;
 		this->buttonAgregarColaRecomendacion->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
-		this->buttonFavoritoRecomendacion = crearBotonAccion(L"Agregar/Quitar favorito", gcnew System::EventHandler(this, &MainForm::buttonFavoritoRecomendacion_Click), false);
-		this->buttonFavoritoRecomendacion->Size = System::Drawing::Size(210, 34);
+		this->buttonFavoritoRecomendacion = crearBotonAccion(L"Favorito", gcnew System::EventHandler(this, &MainForm::buttonFavoritoRecomendacion_Click), false);
+		this->buttonFavoritoRecomendacion->Dock = DockStyle::Fill;
 		this->buttonFavoritoRecomendacion->Margin = System::Windows::Forms::Padding(0);
 
-		flujoAcciones->Controls->Add(this->buttonReproducirRecomendacion);
-		flujoAcciones->Controls->Add(this->buttonAgregarColaRecomendacion);
-		flujoAcciones->Controls->Add(this->buttonFavoritoRecomendacion);
-		panelAcciones->Controls->Add(flujoAcciones);
+		layoutAcciones->Controls->Add(this->buttonReproducirRecomendacion, 0, 0);
+		layoutAcciones->Controls->Add(this->buttonAgregarColaRecomendacion, 1, 0);
+		layoutAcciones->Controls->Add(this->buttonFavoritoRecomendacion, 2, 0);
+		panelAcciones->Controls->Add(layoutAcciones);
 
 		this->dataGridViewRecomendaciones = gcnew DataGridView();
 		configurarTablaRecomendaciones(this->dataGridViewRecomendaciones);
