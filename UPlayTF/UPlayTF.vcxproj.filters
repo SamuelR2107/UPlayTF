@@ -59,6 +59,12 @@
     <ClInclude Include="Entidades\Reproduccion.h">
       <Filter>Header Files\Entidades</Filter>
     </ClInclude>
+    <ClInclude Include="Estructuras\ArbolBinario.h">
+      <Filter>Header Files\Estructuras</Filter>
+    </ClInclude>
+    <ClInclude Include="Estructuras\AVL.h">
+      <Filter>Header Files\Estructuras</Filter>
+    </ClInclude>
     <ClInclude Include="Estructuras\ListaSimple.h">
       <Filter>Header Files\Estructuras</Filter>
     </ClInclude>

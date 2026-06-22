@@ -74,10 +74,53 @@ namespace
 			agregarTextoUnico(lista, palabra);
 		}
 	}
+
+	ListaSimple<Cancion> invertirListaCanciones(const ListaSimple<Cancion>& lista)
+	{
+		ListaSimple<Cancion> resultado;
+		for (int indice = lista.contar() - 1; indice >= 0; --indice)
+		{
+			const Cancion* cancion = lista.obtenerPorPosicion(indice);
+			if (cancion != nullptr)
+			{
+				resultado.agregarFinal(*cancion);
+			}
+		}
+
+		return resultado;
+	}
 }
 
 GestorMusical::GestorMusical()
 	: indiceBusquedaRapida(211),
+	arbolPorReproducciones([](const Cancion& cancionA, const Cancion& cancionB)
+		{
+			if (cancionA.getReproducciones() != cancionB.getReproducciones())
+			{
+				return cancionA.getReproducciones() < cancionB.getReproducciones();
+			}
+
+			if (cancionA.getTitulo() != cancionB.getTitulo())
+			{
+				return cancionA.getTitulo() < cancionB.getTitulo();
+			}
+
+			return cancionA.getCodigo() < cancionB.getCodigo();
+		}),
+	avlPorTitulo([](const Cancion& cancion)
+		{
+			return cancion.getTitulo();
+		}, [](const Cancion& cancion)
+		{
+			return cancion.getCodigo();
+		}),
+	avlPorArtista([](const Cancion& cancion)
+		{
+			return cancion.getArtista();
+		}, [](const Cancion& cancion)
+		{
+			return cancion.getCodigo();
+		}),
 	rankingReproducciones([](const Cancion& cancionA, const Cancion& cancionB)
 		{
 			return cancionA.getReproducciones() > cancionB.getReproducciones();
@@ -478,6 +521,9 @@ void GestorMusical::cargarDatosIniciales()
 	historial.limpiar();
 	colaReproduccion.limpiar();
 	indiceBusquedaRapida.limpiar();
+	arbolPorReproducciones.limpiar();
+	avlPorTitulo.limpiar();
+	avlPorArtista.limpiar();
 	cancionActual = Cancion();
 	hayCancionActual = false;
 	usuarioActivo = PerfilUsuario("USR001", "Samuel Rodriguez", "Samuel Rodriguez");
@@ -501,6 +547,7 @@ void GestorMusical::cargarDatosIniciales()
 	cargarPlaylistsIniciales();
 	sincronizarPlaylistsConCanciones();
 	reconstruirIndiceBusquedaRapida();
+	reconstruirIndicesArboles();
 	reconstruirRanking();
 	construirGrafoRecomendaciones();
 }
@@ -624,6 +671,88 @@ ListaSimple<Cancion> GestorMusical::buscarCancionesHash(const string& texto)
 	}
 
 	return buscarCancionesPorTexto(texto);
+}
+
+void GestorMusical::construirIndicesArboles()
+{
+	reconstruirIndicesArboles();
+}
+
+void GestorMusical::reconstruirIndicesArboles()
+{
+	// ArbolBinario propio para reproducciones y AVL propios para indices alfabeticos de catalogo.
+	arbolPorReproducciones.limpiar();
+	avlPorTitulo.limpiar();
+	avlPorArtista.limpiar();
+
+	for (int indice = 0; indice < canciones.contar(); ++indice)
+	{
+		Cancion* cancion = canciones.obtenerPorPosicion(indice);
+		if (cancion != nullptr)
+		{
+			arbolPorReproducciones.insertar(*cancion);
+			avlPorTitulo.insertar(*cancion);
+			avlPorArtista.insertar(*cancion);
+		}
+	}
+}
+
+ListaSimple<Cancion> GestorMusical::obtenerCancionesOrdenadasPorReproduccionesArbol()
+{
+	reconstruirIndicesArboles();
+	return invertirListaCanciones(arbolPorReproducciones.recorridoInOrden());
+}
+
+ListaSimple<Cancion> GestorMusical::obtenerCancionesOrdenadasPorTituloAVL()
+{
+	if (avlPorTitulo.estaVacio() && !canciones.estaVacia())
+	{
+		reconstruirIndicesArboles();
+	}
+
+	return avlPorTitulo.recorridoInOrden();
+}
+
+ListaSimple<Cancion> GestorMusical::obtenerCancionesOrdenadasPorArtistaAVL()
+{
+	if (avlPorArtista.estaVacio() && !canciones.estaVacia())
+	{
+		reconstruirIndicesArboles();
+	}
+
+	return avlPorArtista.recorridoInOrden();
+}
+
+ListaSimple<Cancion> GestorMusical::buscarCancionesPorTituloAVL(const string& titulo)
+{
+	if (avlPorTitulo.estaVacio() && !canciones.estaVacia())
+	{
+		reconstruirIndicesArboles();
+	}
+
+	ListaSimple<Cancion> resultados = avlPorTitulo.buscarPorClave(titulo);
+	if (!resultados.estaVacia())
+	{
+		return resultados;
+	}
+
+	return buscarCancionesPorTexto(titulo);
+}
+
+ListaSimple<Cancion> GestorMusical::buscarCancionesPorArtistaAVL(const string& artista)
+{
+	if (avlPorArtista.estaVacio() && !canciones.estaVacia())
+	{
+		reconstruirIndicesArboles();
+	}
+
+	ListaSimple<Cancion> resultados = avlPorArtista.buscarPorClave(artista);
+	if (!resultados.estaVacia())
+	{
+		return resultados;
+	}
+
+	return buscarCancionesPorTexto(artista);
 }
 
 ListaSimple<Cancion>& GestorMusical::obtenerFavoritos()

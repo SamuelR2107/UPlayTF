@@ -6,6 +6,8 @@
 #include "../Entidades/PerfilUsuario.h"
 #include "../Entidades/Playlist.h"
 #include "../Entidades/Reproduccion.h"
+#include "../Estructuras/ArbolBinario.h"
+#include "../Estructuras/AVL.h"
 #include "../Estructuras/Cola.h"
 #include "../Estructuras/HashTable.h"
 #include "../Estructuras/ListaDoble.h"
@@ -43,6 +45,9 @@ private:
 	Pila<Reproduccion> historial;
 	Cola<Cancion> colaReproduccion;
 	HashTable<Cancion> indiceBusquedaRapida;
+	ArbolBinario<Cancion> arbolPorReproducciones;
+	AVL<Cancion> avlPorTitulo;
+	AVL<Cancion> avlPorArtista;
 	Heap<Cancion> rankingReproducciones;
 	Grafo<Cancion> grafoRecomendaciones;
 	Cancion cancionActual;
@@ -92,6 +97,13 @@ public:
 	void construirIndiceBusquedaRapida();
 	void reconstruirIndiceBusquedaRapida();
 	ListaSimple<Cancion> buscarCancionesHash(const string& texto);
+	void construirIndicesArboles();
+	void reconstruirIndicesArboles();
+	ListaSimple<Cancion> obtenerCancionesOrdenadasPorReproduccionesArbol();
+	ListaSimple<Cancion> obtenerCancionesOrdenadasPorTituloAVL();
+	ListaSimple<Cancion> obtenerCancionesOrdenadasPorArtistaAVL();
+	ListaSimple<Cancion> buscarCancionesPorTituloAVL(const string& titulo);
+	ListaSimple<Cancion> buscarCancionesPorArtistaAVL(const string& artista);
 	ListaSimple<Cancion>& obtenerFavoritos();
 	ListaSimple<Playlist>& obtenerPlaylists();
 	Cola<Cancion>& obtenerColaReproduccion();

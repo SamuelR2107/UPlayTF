@@ -136,6 +136,11 @@ namespace UPlayTF {
 		this->buttonReproducirCatalogo = nullptr;
 		this->buttonAgregarColaCatalogo = nullptr;
 		this->buttonFavoritoCatalogo = nullptr;
+		this->labelOrdenCatalogo = nullptr;
+		this->buttonOrdenTituloCatalogo = nullptr;
+		this->buttonOrdenArtistaCatalogo = nullptr;
+		this->buttonOrdenReproduccionesCatalogo = nullptr;
+		this->buttonRestaurarCatalogo = nullptr;
 		this->dataGridViewCatalogo = nullptr;
 		this->textBoxBusquedaGeneral = nullptr;
 		this->buttonBuscarGeneral = nullptr;
@@ -705,6 +710,27 @@ namespace UPlayTF {
 		}
 	}
 
+	ListaSimple<::Cancion> MainForm::obtenerCancionesCatalogoSegunOrdenActual()
+	{
+		ListaSimple<::Cancion> cancionesOrdenadas;
+		if (this->gestor == nullptr)
+		{
+			return cancionesOrdenadas;
+		}
+
+		switch (this->modoOrdenCatalogoActual)
+		{
+		case 1:
+			return this->gestor->obtenerCancionesOrdenadasPorTituloAVL();
+		case 2:
+			return this->gestor->obtenerCancionesOrdenadasPorArtistaAVL();
+		case 3:
+			return this->gestor->obtenerCancionesOrdenadasPorReproduccionesArbol();
+		default:
+			return cancionesOrdenadas;
+		}
+	}
+
 	void MainForm::cargarCatalogoEnTabla(const std::string& filtro)
 	{
 		if (this->gestor == nullptr || this->dataGridViewCatalogo == nullptr)
@@ -712,14 +738,36 @@ namespace UPlayTF {
 			return;
 		}
 
-		if (filtro.empty())
+		if (this->modoOrdenCatalogoActual == 0)
 		{
-			ListaSimple<::Cancion>& canciones = this->gestor->obtenerCanciones();
-			poblarTablaCanciones(this->dataGridViewCatalogo, canciones);
+			if (filtro.empty())
+			{
+				ListaSimple<::Cancion>& canciones = this->gestor->obtenerCanciones();
+				poblarTablaCanciones(this->dataGridViewCatalogo, canciones);
+				return;
+			}
+
+			ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesPorTexto(filtro);
+			poblarTablaCanciones(this->dataGridViewCatalogo, resultados);
 			return;
 		}
 
-		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesPorTexto(filtro);
+		ListaSimple<::Cancion> cancionesOrdenadas = obtenerCancionesCatalogoSegunOrdenActual();
+		if (filtro.empty())
+		{
+			poblarTablaCanciones(this->dataGridViewCatalogo, cancionesOrdenadas);
+			return;
+		}
+
+		ListaSimple<::Cancion> resultados;
+		for (int indice = 0; indice < cancionesOrdenadas.contar(); ++indice)
+		{
+			::Cancion* cancion = cancionesOrdenadas.obtenerPorPosicion(indice);
+			if (cancion != nullptr && cancion->coincideConTexto(filtro))
+			{
+				resultados.agregarFinal(*cancion);
+			}
+		}
 		poblarTablaCanciones(this->dataGridViewCatalogo, resultados);
 	}
 
@@ -1064,6 +1112,29 @@ namespace UPlayTF {
 				+ Convert::ToString(this->gestor->contarCola()) + L" canciones en cola | "
 				+ Convert::ToString(this->gestor->contarHistorial()) + L" reproducciones";
 		}
+	}
+
+	void MainForm::actualizarOrdenCatalogoVisual()
+	{
+		if (this->buttonOrdenTituloCatalogo == nullptr
+			|| this->buttonOrdenArtistaCatalogo == nullptr
+			|| this->buttonOrdenReproduccionesCatalogo == nullptr
+			|| this->buttonRestaurarCatalogo == nullptr)
+		{
+			return;
+		}
+
+		this->buttonOrdenTituloCatalogo->BackColor = this->modoOrdenCatalogoActual == 1 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(24, 32, 32);
+		this->buttonOrdenTituloCatalogo->ForeColor = this->modoOrdenCatalogoActual == 1 ? Color::Black : Color::White;
+
+		this->buttonOrdenArtistaCatalogo->BackColor = this->modoOrdenCatalogoActual == 2 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(24, 32, 32);
+		this->buttonOrdenArtistaCatalogo->ForeColor = this->modoOrdenCatalogoActual == 2 ? Color::Black : Color::White;
+
+		this->buttonOrdenReproduccionesCatalogo->BackColor = this->modoOrdenCatalogoActual == 3 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(24, 32, 32);
+		this->buttonOrdenReproduccionesCatalogo->ForeColor = this->modoOrdenCatalogoActual == 3 ? Color::Black : Color::White;
+
+		this->buttonRestaurarCatalogo->BackColor = this->modoOrdenCatalogoActual == 0 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(36, 46, 46);
+		this->buttonRestaurarCatalogo->ForeColor = this->modoOrdenCatalogoActual == 0 ? Color::Black : Color::White;
 	}
 
 	void MainForm::cargarPlaylistsEnTabla()
@@ -1810,7 +1881,7 @@ namespace UPlayTF {
 
 		Panel^ panelFiltro = gcnew Panel();
 		panelFiltro->Dock = DockStyle::Top;
-		panelFiltro->Height = 56;
+		panelFiltro->Height = 108;
 
 		this->textBoxBusquedaCatalogo = crearCajaTextoBase();
 		this->textBoxBusquedaCatalogo->Location = System::Drawing::Point(0, 12);
@@ -1818,10 +1889,33 @@ namespace UPlayTF {
 		this->buttonBuscarCatalogo->Location = System::Drawing::Point(280, 10);
 		this->buttonLimpiarCatalogo = crearBotonAccion(L"Limpiar", gcnew System::EventHandler(this, &MainForm::buttonLimpiarCatalogo_Click), false);
 		this->buttonLimpiarCatalogo->Location = System::Drawing::Point(440, 10);
+		this->labelOrdenCatalogo = gcnew Label();
+		this->labelOrdenCatalogo->AutoSize = true;
+		this->labelOrdenCatalogo->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.5f);
+		this->labelOrdenCatalogo->ForeColor = Color::FromArgb(190, 198, 198);
+		this->labelOrdenCatalogo->Location = System::Drawing::Point(0, 68);
+		this->labelOrdenCatalogo->Text = L"Ordenar por:";
+		this->buttonOrdenTituloCatalogo = crearBotonAccion(L"Titulo", gcnew System::EventHandler(this, &MainForm::buttonOrdenTituloCatalogo_Click), false);
+		this->buttonOrdenTituloCatalogo->Location = System::Drawing::Point(102, 60);
+		this->buttonOrdenTituloCatalogo->Size = System::Drawing::Size(108, 34);
+		this->buttonOrdenArtistaCatalogo = crearBotonAccion(L"Artista", gcnew System::EventHandler(this, &MainForm::buttonOrdenArtistaCatalogo_Click), false);
+		this->buttonOrdenArtistaCatalogo->Location = System::Drawing::Point(234, 60);
+		this->buttonOrdenArtistaCatalogo->Size = System::Drawing::Size(108, 34);
+		this->buttonOrdenReproduccionesCatalogo = crearBotonAccion(L"Mas reproducidas", gcnew System::EventHandler(this, &MainForm::buttonOrdenReproduccionesCatalogo_Click), false);
+		this->buttonOrdenReproduccionesCatalogo->Location = System::Drawing::Point(370, 60);
+		this->buttonOrdenReproduccionesCatalogo->Size = System::Drawing::Size(164, 34);
+		this->buttonRestaurarCatalogo = crearBotonAccion(L"Restaurar", gcnew System::EventHandler(this, &MainForm::buttonRestaurarCatalogo_Click), false);
+		this->buttonRestaurarCatalogo->Location = System::Drawing::Point(548, 60);
+		this->buttonRestaurarCatalogo->Size = System::Drawing::Size(118, 34);
 
 		panelFiltro->Controls->Add(this->textBoxBusquedaCatalogo);
 		panelFiltro->Controls->Add(this->buttonBuscarCatalogo);
 		panelFiltro->Controls->Add(this->buttonLimpiarCatalogo);
+		panelFiltro->Controls->Add(this->labelOrdenCatalogo);
+		panelFiltro->Controls->Add(this->buttonOrdenTituloCatalogo);
+		panelFiltro->Controls->Add(this->buttonOrdenArtistaCatalogo);
+		panelFiltro->Controls->Add(this->buttonOrdenReproduccionesCatalogo);
+		panelFiltro->Controls->Add(this->buttonRestaurarCatalogo);
 
 		Panel^ panelAcciones = gcnew Panel();
 		panelAcciones->Dock = DockStyle::Bottom;
@@ -1858,6 +1952,7 @@ namespace UPlayTF {
 		raiz->Controls->Add(encabezado);
 		this->panelContenido->Controls->Add(raiz);
 
+		actualizarOrdenCatalogoVisual();
 		cargarCatalogoEnTabla(std::string());
 	}
 
@@ -2693,6 +2788,34 @@ namespace UPlayTF {
 		}
 
 		cargarCatalogoEnTabla(std::string());
+	}
+
+	System::Void MainForm::buttonOrdenTituloCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoOrdenCatalogoActual = 1;
+		actualizarOrdenCatalogoVisual();
+		cargarCatalogoEnTabla(obtenerTextoSeguro(this->textBoxBusquedaCatalogo));
+	}
+
+	System::Void MainForm::buttonOrdenArtistaCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoOrdenCatalogoActual = 2;
+		actualizarOrdenCatalogoVisual();
+		cargarCatalogoEnTabla(obtenerTextoSeguro(this->textBoxBusquedaCatalogo));
+	}
+
+	System::Void MainForm::buttonOrdenReproduccionesCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoOrdenCatalogoActual = 3;
+		actualizarOrdenCatalogoVisual();
+		cargarCatalogoEnTabla(obtenerTextoSeguro(this->textBoxBusquedaCatalogo));
+	}
+
+	System::Void MainForm::buttonRestaurarCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoOrdenCatalogoActual = 0;
+		actualizarOrdenCatalogoVisual();
+		cargarCatalogoEnTabla(obtenerTextoSeguro(this->textBoxBusquedaCatalogo));
 	}
 
 	System::Void MainForm::buttonReproducirCatalogo_Click(System::Object^ sender, System::EventArgs^ e)

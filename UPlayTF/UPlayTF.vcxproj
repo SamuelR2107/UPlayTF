@@ -132,6 +132,8 @@
     <ClInclude Include="Entidades\PerfilUsuario.h" />
     <ClInclude Include="Entidades\Playlist.h" />
     <ClInclude Include="Entidades\Reproduccion.h" />
+    <ClInclude Include="Estructuras\ArbolBinario.h" />
+    <ClInclude Include="Estructuras\AVL.h" />
     <ClInclude Include="Estructuras\Cola.h" />
     <ClInclude Include="Estructuras\Grafo.h" />
     <ClInclude Include="Estructuras\HashTable.h" />

@@ -27,6 +27,11 @@ namespace UPlayTF {
 			this->buttonReproducirCatalogo = nullptr;
 			this->buttonAgregarColaCatalogo = nullptr;
 			this->buttonFavoritoCatalogo = nullptr;
+			this->labelOrdenCatalogo = nullptr;
+			this->buttonOrdenTituloCatalogo = nullptr;
+			this->buttonOrdenArtistaCatalogo = nullptr;
+			this->buttonOrdenReproduccionesCatalogo = nullptr;
+			this->buttonRestaurarCatalogo = nullptr;
 			this->dataGridViewCatalogo = nullptr;
 			this->textBoxBusquedaGeneral = nullptr;
 			this->buttonBuscarGeneral = nullptr;
@@ -87,6 +92,7 @@ namespace UPlayTF {
 			this->duracionActual = 0;
 			this->reproduciendo = false;
 			this->actualizandoPlaylistUI = false;
+			this->modoOrdenCatalogoActual = 0;
 
 			InitializeComponent();
 			inicializarGestor();
@@ -147,6 +153,11 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonReproducirCatalogo;
 		System::Windows::Forms::Button^ buttonAgregarColaCatalogo;
 		System::Windows::Forms::Button^ buttonFavoritoCatalogo;
+		System::Windows::Forms::Label^ labelOrdenCatalogo;
+		System::Windows::Forms::Button^ buttonOrdenTituloCatalogo;
+		System::Windows::Forms::Button^ buttonOrdenArtistaCatalogo;
+		System::Windows::Forms::Button^ buttonOrdenReproduccionesCatalogo;
+		System::Windows::Forms::Button^ buttonRestaurarCatalogo;
 		System::Windows::Forms::DataGridView^ dataGridViewCatalogo;
 
 		System::Windows::Forms::TextBox^ textBoxBusquedaGeneral;
@@ -213,6 +224,7 @@ namespace UPlayTF {
 		int duracionActual;
 		bool reproduciendo;
 		bool actualizandoPlaylistUI;
+		int modoOrdenCatalogoActual;
 
 		void inicializarGestor();
 		void configurarEstiloBase();
@@ -247,6 +259,7 @@ namespace UPlayTF {
 		void agregarRecomendacionATabla(System::Windows::Forms::DataGridView^ tabla, const ::RecomendacionCancion& recomendacion);
 		void poblarTablaCanciones(System::Windows::Forms::DataGridView^ tabla, ListaSimple<::Cancion>& lista);
 		void poblarTablaCanciones(System::Windows::Forms::DataGridView^ tabla, ListaDoble<::Cancion>& lista);
+		ListaSimple<::Cancion> obtenerCancionesCatalogoSegunOrdenActual();
 		void cargarCatalogoEnTabla(const std::string& filtro);
 		void cargarBusquedaEnTabla(const std::string& filtro);
 		void cargarRankingEnTabla();
@@ -262,6 +275,7 @@ namespace UPlayTF {
 		void cargarHistorialEnTabla();
 		void cargarColaEnTabla();
 		void actualizarResumenBiblioteca();
+		void actualizarOrdenCatalogoVisual();
 		void reproducirCancionSeleccionada(System::Windows::Forms::DataGridView^ tabla);
 		void reproducirPlaylistSeleccionada();
 		void reproducirCancionPlaylistSeleccionada();
@@ -306,6 +320,10 @@ namespace UPlayTF {
 
 		System::Void buttonBuscarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonOrdenTituloCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonOrdenArtistaCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonOrdenReproduccionesCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonRestaurarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAgregarColaCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonFavoritoCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
