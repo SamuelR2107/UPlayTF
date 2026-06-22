@@ -3150,6 +3150,14 @@ namespace UPlayTF {
 		}
 	}
 
+	System::Void MainForm::MainForm_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e)
+	{
+		if (this->gestor != nullptr)
+		{
+			this->gestor->guardarDatosEnArchivos();
+		}
+	}
+
 	System::Void MainForm::dataGridViewPlaylists_SelectionChanged(System::Object^ sender, System::EventArgs^ e)
 	{
 		if (this->actualizandoPlaylistUI || this->dataGridViewPlaylists == nullptr || this->dataGridViewPlaylists->SelectedRows->Count == 0)

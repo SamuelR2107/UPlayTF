@@ -3,8 +3,11 @@
 #include <algorithm>
 #include <cctype>
 #include <ctime>
+#include <direct.h>
+#include <fstream>
 #include <iomanip>
 #include <sstream>
+#include <sys/stat.h>
 #include <vector>
 
 using namespace std;
@@ -90,6 +93,26 @@ namespace
 
 		return resultado;
 	}
+
+	bool archivoExiste(const string& ruta)
+	{
+		ifstream archivo(ruta);
+		return archivo.good();
+	}
+
+	vector<string> dividirTexto(const string& texto, char separador)
+	{
+		vector<string> partes;
+		string parte;
+		stringstream origen(texto);
+
+		while (getline(origen, parte, separador))
+		{
+			partes.push_back(parte);
+		}
+
+		return partes;
+	}
 }
 
 GestorMusical::GestorMusical()
@@ -138,7 +161,8 @@ GestorMusical::GestorMusical()
 	rankingListo(false),
 	rankingDesactualizado(false),
 	grafoListo(false),
-	recomendacionesDesactualizadas(false)
+	recomendacionesDesactualizadas(false),
+	guardadoAutomaticoHabilitado(false)
 {
 }
 
@@ -510,6 +534,11 @@ void GestorMusical::establecerCancionActual(Cancion* cancion)
 	rankingDesactualizado = true;
 	arbolReproduccionesDesactualizado = true;
 	recomendacionesDesactualizadas = true;
+	if (guardadoAutomaticoHabilitado)
+	{
+		guardarEstadoCanciones();
+		guardarHistorial();
+	}
 }
 
 void GestorMusical::registrarReproduccion(const Cancion& cancion)
@@ -553,6 +582,266 @@ void GestorMusical::asegurarArbolesActualizados()
 	}
 }
 
+void GestorMusical::asegurarCarpetaData()
+{
+	struct _stat informacion {};
+	if (_stat("data", &informacion) != 0)
+	{
+		_mkdir("data");
+	}
+}
+
+string GestorMusical::obtenerRutaData(const string& nombreArchivo) const
+{
+	return "data/" + nombreArchivo;
+}
+
+void GestorMusical::guardarEstadoCanciones()
+{
+	// Persistencia simple en texto para conservar reproducciones y favoritos del usuario.
+	asegurarCarpetaData();
+	ofstream archivo(obtenerRutaData("estado_canciones.txt"));
+	if (!archivo.is_open())
+	{
+		return;
+	}
+
+	for (int indice = 0; indice < canciones.contar(); ++indice)
+	{
+		Cancion* cancion = canciones.obtenerPorPosicion(indice);
+		if (cancion != nullptr)
+		{
+			archivo
+				<< cancion->getCodigo() << "|"
+				<< cancion->getReproducciones() << "|"
+				<< (cancion->getEsFavorita() ? 1 : 0)
+				<< '\n';
+		}
+	}
+}
+
+void GestorMusical::cargarEstadoCanciones()
+{
+	ifstream archivo(obtenerRutaData("estado_canciones.txt"));
+	if (!archivo.is_open())
+	{
+		return;
+	}
+
+	string linea;
+	while (getline(archivo, linea))
+	{
+		if (linea.empty())
+		{
+			continue;
+		}
+
+		vector<string> campos = dividirTexto(linea, '|');
+		if (campos.size() < 3)
+		{
+			continue;
+		}
+
+		Cancion* cancion = buscarCancionPorCodigoInterno(campos[0]);
+		if (cancion == nullptr)
+		{
+			continue;
+		}
+
+		try
+		{
+			cancion->setReproducciones(stoi(campos[1]));
+			cancion->setEsFavorita(campos[2] == "1");
+		}
+		catch (...)
+		{
+		}
+	}
+
+	actualizarFavoritosInternos();
+}
+
+void GestorMusical::guardarPlaylists()
+{
+	asegurarCarpetaData();
+	ofstream archivo(obtenerRutaData("playlists_usuario.txt"));
+	if (!archivo.is_open())
+	{
+		return;
+	}
+
+	for (int indicePlaylist = 0; indicePlaylist < playlists.contar(); ++indicePlaylist)
+	{
+		Playlist* playlist = playlists.obtenerPorPosicion(indicePlaylist);
+		if (playlist == nullptr)
+		{
+			continue;
+		}
+
+		archivo
+			<< "PLAYLIST|"
+			<< playlist->getCodigo() << "|"
+			<< playlist->getNombre() << "|"
+			<< playlist->getDescripcion()
+			<< '\n';
+
+		ListaDoble<Cancion>& cancionesPlaylist = playlist->obtenerCanciones();
+		for (int indiceCancion = 0; indiceCancion < cancionesPlaylist.contar(); ++indiceCancion)
+		{
+			Cancion* cancion = cancionesPlaylist.obtenerPorPosicion(indiceCancion);
+			if (cancion != nullptr)
+			{
+				archivo << "CANCION|" << playlist->getCodigo() << "|" << cancion->getCodigo() << '\n';
+			}
+		}
+
+		archivo << "ENDPLAYLIST" << '\n';
+	}
+}
+
+void GestorMusical::cargarPlaylists()
+{
+	ifstream archivo(obtenerRutaData("playlists_usuario.txt"));
+	if (!archivo.is_open())
+	{
+		return;
+	}
+
+	playlists.limpiar();
+
+	string linea;
+	Playlist* playlistActual = nullptr;
+	while (getline(archivo, linea))
+	{
+		if (linea.empty())
+		{
+			continue;
+		}
+
+		vector<string> campos = dividirTexto(linea, '|');
+		if (campos.empty())
+		{
+			continue;
+		}
+
+		if (campos[0] == "PLAYLIST" && campos.size() >= 4)
+		{
+			playlists.agregarFinal(Playlist(campos[1], campos[2], campos[3]));
+			playlistActual = playlists.obtenerPorPosicion(playlists.contar() - 1);
+			continue;
+		}
+
+		if (campos[0] == "CANCION" && campos.size() >= 3)
+		{
+			Playlist* playlistDestino = playlistActual;
+			if (playlistDestino == nullptr || !textosIguales(playlistDestino->getCodigo(), campos[1]))
+			{
+				playlistDestino = buscarPlaylistPorCodigoInterno(campos[1]);
+			}
+
+			Cancion* cancion = buscarCancionPorCodigoInterno(campos[2]);
+			if (playlistDestino != nullptr && cancion != nullptr)
+			{
+				playlistDestino->agregarCancion(*cancion);
+			}
+			continue;
+		}
+
+		if (campos[0] == "ENDPLAYLIST")
+		{
+			playlistActual = nullptr;
+		}
+	}
+
+	sincronizarPlaylistsConCanciones();
+}
+
+void GestorMusical::guardarHistorial()
+{
+	asegurarCarpetaData();
+	ofstream archivo(obtenerRutaData("historial.txt"));
+	if (!archivo.is_open())
+	{
+		return;
+	}
+
+	for (int indice = historial.contar() - 1; indice >= 0; --indice)
+	{
+		Reproduccion* reproduccion = historial.obtenerPorPosicion(indice);
+		if (reproduccion != nullptr)
+		{
+			archivo << reproduccion->convertirARegistro() << '\n';
+		}
+	}
+}
+
+void GestorMusical::cargarHistorial()
+{
+	ifstream archivo(obtenerRutaData("historial.txt"));
+	if (!archivo.is_open())
+	{
+		return;
+	}
+
+	historial.limpiar();
+
+	string linea;
+	while (getline(archivo, linea))
+	{
+		if (linea.empty())
+		{
+			continue;
+		}
+
+		Reproduccion reproduccion;
+		reproduccion.cargarDesdeRegistro(linea);
+		if (reproduccion.getCodigoCancion().empty())
+		{
+			continue;
+		}
+
+		Cancion* cancion = buscarCancionPorCodigoInterno(reproduccion.getCodigoCancion());
+		if (cancion == nullptr)
+		{
+			continue;
+		}
+
+		historial.apilar(Reproduccion(
+			cancion->getCodigo(),
+			cancion->getTitulo(),
+			cancion->getArtista(),
+			cancion->getAlbum(),
+			cancion->getGenero(),
+			cancion->getDuracionSegundos(),
+			reproduccion.getFechaHoraTexto()));
+	}
+}
+
+void GestorMusical::cargarDatosDesdeArchivos()
+{
+	// Se reconstruye el estado del usuario desde archivos de texto sin reemplazar el dataset base.
+	asegurarCarpetaData();
+	cargarEstadoCanciones();
+	cargarPlaylists();
+	cargarHistorial();
+	actualizarFavoritosInternos();
+	sincronizarPlaylistsConCanciones();
+	rankingListo = false;
+	rankingDesactualizado = true;
+	arbolReproduccionesListo = false;
+	arbolReproduccionesDesactualizado = true;
+	grafoListo = false;
+	recomendacionesDesactualizadas = true;
+}
+
+void GestorMusical::guardarDatosEnArchivos()
+{
+	asegurarCarpetaData();
+	guardarEstadoCanciones();
+	guardarPlaylists();
+	guardarHistorial();
+}
+
 void GestorMusical::cargarDatosIniciales()
 {
 	canciones.limpiar();
@@ -576,6 +865,7 @@ void GestorMusical::cargarDatosIniciales()
 	rankingDesactualizado = false;
 	grafoListo = false;
 	recomendacionesDesactualizadas = false;
+	guardadoAutomaticoHabilitado = false;
 	usuarioActivo = PerfilUsuario("USR001", "Samuel Rodriguez", "Samuel Rodriguez");
 
 	agregarCancionDemo("C001", "Sayonara", "Alvaro Diaz", "Sayonara", "Urbano", 176, 2024, 18);
@@ -701,6 +991,8 @@ void GestorMusical::cargarDatosIniciales()
 	cargarPlaylistsIniciales();
 	sincronizarPlaylistsConCanciones();
 	reconstruirIndiceBusquedaRapida();
+	cargarDatosDesdeArchivos();
+	guardadoAutomaticoHabilitado = true;
 }
 
 void GestorMusical::cargarPlaylistsIniciales()
@@ -1470,6 +1762,10 @@ bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcio
 	agregarPlaylistDemo(nombre, descripcion);
 	grafoListo = false;
 	recomendacionesDesactualizadas = true;
+	if (guardadoAutomaticoHabilitado)
+	{
+		guardarPlaylists();
+	}
 	return true;
 }
 
@@ -1497,6 +1793,10 @@ bool GestorMusical::agregarCancionAPlaylist(const string& codigoPlaylist, const 
 	{
 		grafoListo = false;
 		recomendacionesDesactualizadas = true;
+		if (guardadoAutomaticoHabilitado)
+		{
+			guardarPlaylists();
+		}
 	}
 
 	return agregada;
@@ -1515,6 +1815,10 @@ bool GestorMusical::quitarCancionDePlaylist(const string& codigoPlaylist, const 
 	{
 		grafoListo = false;
 		recomendacionesDesactualizadas = true;
+		if (guardadoAutomaticoHabilitado)
+		{
+			guardarPlaylists();
+		}
 	}
 
 	return eliminada;
@@ -1608,6 +1912,10 @@ void GestorMusical::limpiarHistorial()
 {
 	historial.limpiar();
 	recomendacionesDesactualizadas = true;
+	if (guardadoAutomaticoHabilitado)
+	{
+		guardarHistorial();
+	}
 }
 
 bool GestorMusical::reproducirCancionPorTitulo(const string& titulo)
@@ -1646,6 +1954,10 @@ bool GestorMusical::alternarFavoritoPorTitulo(const string& titulo)
 	actualizarFavoritosInternos();
 	sincronizarPlaylistsConCanciones();
 	recomendacionesDesactualizadas = true;
+	if (guardadoAutomaticoHabilitado)
+	{
+		guardarEstadoCanciones();
+	}
 	return true;
 }
 
@@ -1661,6 +1973,10 @@ bool GestorMusical::alternarFavoritoPorCodigo(const string& codigo)
 	actualizarFavoritosInternos();
 	sincronizarPlaylistsConCanciones();
 	recomendacionesDesactualizadas = true;
+	if (guardadoAutomaticoHabilitado)
+	{
+		guardarEstadoCanciones();
+	}
 	return true;
 }
 

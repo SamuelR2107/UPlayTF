@@ -363,6 +363,7 @@ namespace UPlayTF {
 		System::Void buttonAgregarColaRecomendacion_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonFavoritoRecomendacion_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e);
+		System::Void MainForm_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e);
 		System::Void dataGridViewPlaylists_SelectionChanged(System::Object^ sender, System::EventArgs^ e);
 		System::Void dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 		System::Void dataGridViewCancionesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
@@ -588,6 +589,7 @@ namespace UPlayTF {
 			this->Name = L"MainForm";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = L"UPlay";
+			this->FormClosing += gcnew System::Windows::Forms::FormClosingEventHandler(this, &MainForm::MainForm_FormClosing);
 			this->panelSidebar->ResumeLayout(false);
 			this->panelSidebar->PerformLayout();
 			this->panelReproductor->ResumeLayout(false);

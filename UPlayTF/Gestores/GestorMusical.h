@@ -61,6 +61,7 @@ private:
 	bool rankingDesactualizado;
 	bool grafoListo;
 	bool recomendacionesDesactualizadas;
+	bool guardadoAutomaticoHabilitado;
 
 	void agregarCancionDemo(
 		const string& codigo,
@@ -97,12 +98,22 @@ private:
 	void asegurarRankingActualizado();
 	void asegurarGrafoActualizado();
 	void asegurarArbolesActualizados();
+	void asegurarCarpetaData();
+	string obtenerRutaData(const string& nombreArchivo) const;
+	void guardarEstadoCanciones();
+	void cargarEstadoCanciones();
+	void guardarPlaylists();
+	void cargarPlaylists();
+	void guardarHistorial();
+	void cargarHistorial();
 	static bool textosIguales(const string& textoA, const string& textoB);
 
 public:
 	GestorMusical();
 
 	void cargarDatosIniciales();
+	void cargarDatosDesdeArchivos();
+	void guardarDatosEnArchivos();
 	void cargarPlaylistsIniciales();
 	PerfilUsuario& obtenerUsuarioActivo();
 	ListaSimple<Cancion>& obtenerCanciones();
