@@ -314,6 +314,26 @@ Pila<Reproduccion>& GestorMusical::obtenerHistorial()
 	return historial;
 }
 
+int GestorMusical::contarPlaylists() const
+{
+	return playlists.contar();
+}
+
+int GestorMusical::contarFavoritos() const
+{
+	return favoritos.contar();
+}
+
+int GestorMusical::contarCola() const
+{
+	return colaReproduccion.contar();
+}
+
+int GestorMusical::contarHistorial() const
+{
+	return historial.contar();
+}
+
 bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcion)
 {
 	if (nombre.empty() || buscarPlaylistPorNombreInterno(nombre) != nullptr)

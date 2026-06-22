@@ -99,7 +99,7 @@ namespace UPlayTF {
 			cargarColaEnTabla();
 		}
 
-		if (this->labelResumenPlaylists != nullptr)
+		if (this->labelResumenBibliotecaCompacto != nullptr)
 		{
 			actualizarResumenBiblioteca();
 		}
@@ -133,13 +133,12 @@ namespace UPlayTF {
 		this->buttonAgregarColaBusqueda = nullptr;
 		this->labelEstadoBusqueda = nullptr;
 		this->dataGridViewBuscar = nullptr;
-		this->labelResumenPlaylists = nullptr;
-		this->labelResumenFavoritos = nullptr;
-		this->labelResumenCola = nullptr;
-		this->labelResumenHistorial = nullptr;
+		this->labelResumenBibliotecaCompacto = nullptr;
 		this->buttonReproducirSiguienteBiblioteca = nullptr;
 		this->buttonLimpiarColaBiblioteca = nullptr;
 		this->buttonLimpiarHistorialBiblioteca = nullptr;
+		this->labelEstadoHistorialBiblioteca = nullptr;
+		this->labelEstadoColaBiblioteca = nullptr;
 		this->dataGridViewHistorialBiblioteca = nullptr;
 		this->dataGridViewColaBiblioteca = nullptr;
 		this->textBoxNombrePlaylist = nullptr;
@@ -449,6 +448,12 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colGeneroHistorial", L"Genero");
 		tabla->Columns->Add(L"colDuracionHistorial", L"Duracion");
 		tabla->Columns->Add(L"colFechaHistorial", L"Fecha/Hora");
+		tabla->Columns[L"colTituloHistorial"]->FillWeight = 23;
+		tabla->Columns[L"colArtistaHistorial"]->FillWeight = 18;
+		tabla->Columns[L"colAlbumHistorial"]->FillWeight = 20;
+		tabla->Columns[L"colGeneroHistorial"]->FillWeight = 11;
+		tabla->Columns[L"colDuracionHistorial"]->FillWeight = 10;
+		tabla->Columns[L"colFechaHistorial"]->FillWeight = 18;
 	}
 
 	void MainForm::configurarTablaCola(DataGridView^ tabla)
@@ -492,6 +497,11 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colAlbumCola", L"Album");
 		tabla->Columns->Add(L"colGeneroCola", L"Genero");
 		tabla->Columns->Add(L"colDuracionCola", L"Duracion");
+		tabla->Columns[L"colTituloCola"]->FillWeight = 26;
+		tabla->Columns[L"colArtistaCola"]->FillWeight = 20;
+		tabla->Columns[L"colAlbumCola"]->FillWeight = 22;
+		tabla->Columns[L"colGeneroCola"]->FillWeight = 14;
+		tabla->Columns[L"colDuracionCola"]->FillWeight = 10;
 	}
 
 	void MainForm::agregarCancionATabla(DataGridView^ tabla, const ::Cancion& cancion)
@@ -653,6 +663,13 @@ namespace UPlayTF {
 				agregarReproduccionATabla(this->dataGridViewHistorialBiblioteca, *reproduccion);
 			}
 		}
+
+		if (this->labelEstadoHistorialBiblioteca != nullptr)
+		{
+			this->labelEstadoHistorialBiblioteca->Text = ultimas.contar() == 0
+				? L"Aun no hay reproducciones recientes."
+				: L"";
+		}
 	}
 
 	void MainForm::cargarColaEnTabla()
@@ -672,6 +689,13 @@ namespace UPlayTF {
 				agregarCancionColaATabla(this->dataGridViewColaBiblioteca, *cancion);
 			}
 		}
+
+		if (this->labelEstadoColaBiblioteca != nullptr)
+		{
+			this->labelEstadoColaBiblioteca->Text = cola.contar() == 0
+				? L"La cola de reproduccion esta vacia."
+				: L"";
+		}
 	}
 
 	void MainForm::actualizarResumenBiblioteca()
@@ -681,24 +705,13 @@ namespace UPlayTF {
 			return;
 		}
 
-		if (this->labelResumenPlaylists != nullptr)
+		if (this->labelResumenBibliotecaCompacto != nullptr)
 		{
-			this->labelResumenPlaylists->Text = L"Playlists\n" + Convert::ToString(this->gestor->obtenerPlaylists().contar());
-		}
-
-		if (this->labelResumenFavoritos != nullptr)
-		{
-			this->labelResumenFavoritos->Text = L"Favoritos\n" + Convert::ToString(this->gestor->obtenerFavoritos().contar());
-		}
-
-		if (this->labelResumenCola != nullptr)
-		{
-			this->labelResumenCola->Text = L"En cola\n" + Convert::ToString(this->gestor->obtenerColaReproduccion().contar());
-		}
-
-		if (this->labelResumenHistorial != nullptr)
-		{
-			this->labelResumenHistorial->Text = L"Historial\n" + Convert::ToString(this->gestor->obtenerHistorial().contar());
+			this->labelResumenBibliotecaCompacto->Text =
+				Convert::ToString(this->gestor->contarPlaylists()) + L" playlists creadas | "
+				+ Convert::ToString(this->gestor->contarFavoritos()) + L" canciones favoritas | "
+				+ Convert::ToString(this->gestor->contarCola()) + L" canciones en cola | "
+				+ Convert::ToString(this->gestor->contarHistorial()) + L" reproducciones";
 		}
 	}
 
@@ -968,7 +981,7 @@ namespace UPlayTF {
 				cargarColaEnTabla();
 			}
 
-			if (this->labelResumenCola != nullptr)
+			if (this->labelResumenBibliotecaCompacto != nullptr)
 			{
 				actualizarResumenBiblioteca();
 			}
@@ -1401,123 +1414,35 @@ namespace UPlayTF {
 
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Tu Biblioteca",
-			L"Resumen real de tu musica, historial de reproduccion y cola actual."
+			L""
 		);
+		encabezado->Height = 62;
 
 		TableLayoutPanel^ layoutPrincipal = gcnew TableLayoutPanel();
 		layoutPrincipal->Dock = DockStyle::Fill;
 		layoutPrincipal->ColumnCount = 1;
-		layoutPrincipal->RowCount = 3;
+		layoutPrincipal->RowCount = 2;
 		layoutPrincipal->BackColor = Color::Transparent;
 		layoutPrincipal->Padding = System::Windows::Forms::Padding(0);
-		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 118));
-		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 56.0f));
-		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 44.0f));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 55.0f));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 45.0f));
 
-		FlowLayoutPanel^ panelResumen = gcnew FlowLayoutPanel();
-		panelResumen->Dock = DockStyle::Fill;
-		panelResumen->WrapContents = false;
-		panelResumen->AutoScroll = false;
-		panelResumen->Padding = System::Windows::Forms::Padding(0, 0, 0, 18);
-		panelResumen->Margin = System::Windows::Forms::Padding(0);
+		Panel^ panelHistorial = gcnew Panel();
+		panelHistorial->Dock = DockStyle::Fill;
+		panelHistorial->BackColor = Color::FromArgb(24, 32, 32);
+		panelHistorial->BorderStyle = BorderStyle::FixedSingle;
+		panelHistorial->Padding = System::Windows::Forms::Padding(14);
+		panelHistorial->Margin = System::Windows::Forms::Padding(0, 0, 0, 12);
 
-		Panel^ tarjetaPlaylists = gcnew Panel();
-		tarjetaPlaylists->BackColor = Color::FromArgb(24, 32, 32);
-		tarjetaPlaylists->BorderStyle = BorderStyle::FixedSingle;
-		tarjetaPlaylists->Size = System::Drawing::Size(225, 92);
-		tarjetaPlaylists->Margin = System::Windows::Forms::Padding(0, 0, 16, 0);
-		tarjetaPlaylists->Padding = System::Windows::Forms::Padding(16, 14, 16, 14);
-		Label^ labelTituloPlaylists = gcnew Label();
-		labelTituloPlaylists->Dock = DockStyle::Top;
-		labelTituloPlaylists->Height = 24;
-		labelTituloPlaylists->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
-		labelTituloPlaylists->ForeColor = Color::FromArgb(185, 193, 193);
-		labelTituloPlaylists->Text = L"Playlists";
-		this->labelResumenPlaylists = gcnew Label();
-		this->labelResumenPlaylists->Dock = DockStyle::Fill;
-		this->labelResumenPlaylists->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 18);
-		this->labelResumenPlaylists->ForeColor = Color::White;
-		this->labelResumenPlaylists->TextAlign = ContentAlignment::MiddleLeft;
-		this->labelResumenPlaylists->Text = L"0";
-		tarjetaPlaylists->Controls->Add(this->labelResumenPlaylists);
-		tarjetaPlaylists->Controls->Add(labelTituloPlaylists);
-
-		Panel^ tarjetaFavoritos = gcnew Panel();
-		tarjetaFavoritos->BackColor = Color::FromArgb(24, 32, 32);
-		tarjetaFavoritos->BorderStyle = BorderStyle::FixedSingle;
-		tarjetaFavoritos->Size = System::Drawing::Size(225, 92);
-		tarjetaFavoritos->Margin = System::Windows::Forms::Padding(0, 0, 16, 0);
-		tarjetaFavoritos->Padding = System::Windows::Forms::Padding(16, 14, 16, 14);
-		Label^ labelTituloFavoritos = gcnew Label();
-		labelTituloFavoritos->Dock = DockStyle::Top;
-		labelTituloFavoritos->Height = 24;
-		labelTituloFavoritos->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
-		labelTituloFavoritos->ForeColor = Color::FromArgb(185, 193, 193);
-		labelTituloFavoritos->Text = L"Favoritos";
-		this->labelResumenFavoritos = gcnew Label();
-		this->labelResumenFavoritos->Dock = DockStyle::Fill;
-		this->labelResumenFavoritos->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 18);
-		this->labelResumenFavoritos->ForeColor = Color::White;
-		this->labelResumenFavoritos->TextAlign = ContentAlignment::MiddleLeft;
-		this->labelResumenFavoritos->Text = L"0";
-		tarjetaFavoritos->Controls->Add(this->labelResumenFavoritos);
-		tarjetaFavoritos->Controls->Add(labelTituloFavoritos);
-
-		Panel^ tarjetaCola = gcnew Panel();
-		tarjetaCola->BackColor = Color::FromArgb(24, 32, 32);
-		tarjetaCola->BorderStyle = BorderStyle::FixedSingle;
-		tarjetaCola->Size = System::Drawing::Size(225, 92);
-		tarjetaCola->Margin = System::Windows::Forms::Padding(0, 0, 16, 0);
-		tarjetaCola->Padding = System::Windows::Forms::Padding(16, 14, 16, 14);
-		Label^ labelTituloCola = gcnew Label();
-		labelTituloCola->Dock = DockStyle::Top;
-		labelTituloCola->Height = 24;
-		labelTituloCola->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
-		labelTituloCola->ForeColor = Color::FromArgb(185, 193, 193);
-		labelTituloCola->Text = L"En cola";
-		this->labelResumenCola = gcnew Label();
-		this->labelResumenCola->Dock = DockStyle::Fill;
-		this->labelResumenCola->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 18);
-		this->labelResumenCola->ForeColor = Color::White;
-		this->labelResumenCola->TextAlign = ContentAlignment::MiddleLeft;
-		this->labelResumenCola->Text = L"0";
-		tarjetaCola->Controls->Add(this->labelResumenCola);
-		tarjetaCola->Controls->Add(labelTituloCola);
-
-		Panel^ tarjetaHistorial = gcnew Panel();
-		tarjetaHistorial->BackColor = Color::FromArgb(24, 32, 32);
-		tarjetaHistorial->BorderStyle = BorderStyle::FixedSingle;
-		tarjetaHistorial->Size = System::Drawing::Size(225, 92);
-		tarjetaHistorial->Margin = System::Windows::Forms::Padding(0);
-		tarjetaHistorial->Padding = System::Windows::Forms::Padding(16, 14, 16, 14);
-		Label^ labelTituloHistorial = gcnew Label();
-		labelTituloHistorial->Dock = DockStyle::Top;
-		labelTituloHistorial->Height = 24;
-		labelTituloHistorial->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
-		labelTituloHistorial->ForeColor = Color::FromArgb(185, 193, 193);
-		labelTituloHistorial->Text = L"En historial";
-		this->labelResumenHistorial = gcnew Label();
-		this->labelResumenHistorial->Dock = DockStyle::Fill;
-		this->labelResumenHistorial->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 18);
-		this->labelResumenHistorial->ForeColor = Color::White;
-		this->labelResumenHistorial->TextAlign = ContentAlignment::MiddleLeft;
-		this->labelResumenHistorial->Text = L"0";
-		tarjetaHistorial->Controls->Add(this->labelResumenHistorial);
-		tarjetaHistorial->Controls->Add(labelTituloHistorial);
-
-		panelResumen->Controls->Add(tarjetaPlaylists);
-		panelResumen->Controls->Add(tarjetaFavoritos);
-		panelResumen->Controls->Add(tarjetaCola);
-		panelResumen->Controls->Add(tarjetaHistorial);
-
-		TableLayoutPanel^ layoutCentro = gcnew TableLayoutPanel();
-		layoutCentro->Dock = DockStyle::Fill;
-		layoutCentro->ColumnCount = 1;
-		layoutCentro->RowCount = 2;
-		layoutCentro->BackColor = Color::Transparent;
-		layoutCentro->Margin = System::Windows::Forms::Padding(0, 0, 0, 18);
-		layoutCentro->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 30));
-		layoutCentro->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		TableLayoutPanel^ layoutHistorial = gcnew TableLayoutPanel();
+		layoutHistorial->Dock = DockStyle::Fill;
+		layoutHistorial->ColumnCount = 1;
+		layoutHistorial->RowCount = 4;
+		layoutHistorial->BackColor = Color::Transparent;
+		layoutHistorial->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 30));
+		layoutHistorial->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		layoutHistorial->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 24));
+		layoutHistorial->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 42));
 
 		Label^ labelHistorial = gcnew Label();
 		labelHistorial->Dock = DockStyle::Fill;
@@ -1526,36 +1451,48 @@ namespace UPlayTF {
 		labelHistorial->Text = L"Ultimas reproducidas";
 		labelHistorial->TextAlign = ContentAlignment::MiddleLeft;
 
-		Panel^ panelHistorial = gcnew Panel();
-		panelHistorial->Dock = DockStyle::Fill;
-		panelHistorial->BackColor = Color::FromArgb(24, 32, 32);
-		panelHistorial->BorderStyle = BorderStyle::FixedSingle;
-		panelHistorial->Padding = System::Windows::Forms::Padding(16);
-
-		Panel^ panelAccionesHistorial = gcnew Panel();
-		panelAccionesHistorial->Dock = DockStyle::Bottom;
-		panelAccionesHistorial->Height = 52;
-
 		this->buttonLimpiarHistorialBiblioteca = crearBotonAccion(L"Limpiar historial", gcnew System::EventHandler(this, &MainForm::buttonLimpiarHistorialBiblioteca_Click), false);
-		this->buttonLimpiarHistorialBiblioteca->Location = System::Drawing::Point(0, 8);
 		this->buttonLimpiarHistorialBiblioteca->Size = System::Drawing::Size(160, 34);
-		panelAccionesHistorial->Controls->Add(this->buttonLimpiarHistorialBiblioteca);
+		this->buttonLimpiarHistorialBiblioteca->Margin = System::Windows::Forms::Padding(0);
 
 		this->dataGridViewHistorialBiblioteca = gcnew DataGridView();
 		configurarTablaHistorial(this->dataGridViewHistorialBiblioteca);
-		panelHistorial->Controls->Add(this->dataGridViewHistorialBiblioteca);
-		panelHistorial->Controls->Add(panelAccionesHistorial);
 
-		layoutCentro->Controls->Add(labelHistorial, 0, 0);
-		layoutCentro->Controls->Add(panelHistorial, 0, 1);
+		this->labelEstadoHistorialBiblioteca = gcnew Label();
+		this->labelEstadoHistorialBiblioteca->Dock = DockStyle::Fill;
+		this->labelEstadoHistorialBiblioteca->Font = gcnew Drawing::Font(L"Segoe UI", 9.25f);
+		this->labelEstadoHistorialBiblioteca->ForeColor = Color::FromArgb(185, 193, 193);
+		this->labelEstadoHistorialBiblioteca->TextAlign = ContentAlignment::MiddleLeft;
 
-		TableLayoutPanel^ layoutInferior = gcnew TableLayoutPanel();
-		layoutInferior->Dock = DockStyle::Fill;
-		layoutInferior->ColumnCount = 1;
-		layoutInferior->RowCount = 2;
-		layoutInferior->BackColor = Color::Transparent;
-		layoutInferior->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 30));
-		layoutInferior->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		FlowLayoutPanel^ panelAccionesHistorial = gcnew FlowLayoutPanel();
+		panelAccionesHistorial->Dock = DockStyle::Fill;
+		panelAccionesHistorial->WrapContents = false;
+		panelAccionesHistorial->AutoSize = false;
+		panelAccionesHistorial->Padding = System::Windows::Forms::Padding(0, 4, 0, 0);
+		panelAccionesHistorial->Controls->Add(this->buttonLimpiarHistorialBiblioteca);
+
+		layoutHistorial->Controls->Add(labelHistorial, 0, 0);
+		layoutHistorial->Controls->Add(this->dataGridViewHistorialBiblioteca, 0, 1);
+		layoutHistorial->Controls->Add(this->labelEstadoHistorialBiblioteca, 0, 2);
+		layoutHistorial->Controls->Add(panelAccionesHistorial, 0, 3);
+		panelHistorial->Controls->Add(layoutHistorial);
+
+		Panel^ panelCola = gcnew Panel();
+		panelCola->Dock = DockStyle::Fill;
+		panelCola->BackColor = Color::FromArgb(24, 32, 32);
+		panelCola->BorderStyle = BorderStyle::FixedSingle;
+		panelCola->Padding = System::Windows::Forms::Padding(14);
+		panelCola->Margin = System::Windows::Forms::Padding(0);
+
+		TableLayoutPanel^ layoutCola = gcnew TableLayoutPanel();
+		layoutCola->Dock = DockStyle::Fill;
+		layoutCola->ColumnCount = 1;
+		layoutCola->RowCount = 4;
+		layoutCola->BackColor = Color::Transparent;
+		layoutCola->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 30));
+		layoutCola->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		layoutCola->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 24));
+		layoutCola->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 42));
 
 		Label^ labelCola = gcnew Label();
 		labelCola->Dock = DockStyle::Fill;
@@ -1564,44 +1501,43 @@ namespace UPlayTF {
 		labelCola->Text = L"Cola de reproduccion";
 		labelCola->TextAlign = ContentAlignment::MiddleLeft;
 
-		Panel^ panelCola = gcnew Panel();
-		panelCola->Dock = DockStyle::Fill;
-		panelCola->BackColor = Color::FromArgb(24, 32, 32);
-		panelCola->BorderStyle = BorderStyle::FixedSingle;
-		panelCola->Padding = System::Windows::Forms::Padding(16);
-
-		Panel^ panelAccionesCola = gcnew Panel();
-		panelAccionesCola->Dock = DockStyle::Bottom;
-		panelAccionesCola->Height = 52;
-
 		this->buttonReproducirSiguienteBiblioteca = crearBotonAccion(L"Reproducir siguiente en cola", gcnew System::EventHandler(this, &MainForm::buttonReproducirSiguienteBiblioteca_Click), true);
-		this->buttonReproducirSiguienteBiblioteca->Location = System::Drawing::Point(0, 8);
 		this->buttonReproducirSiguienteBiblioteca->Size = System::Drawing::Size(220, 34);
+		this->buttonReproducirSiguienteBiblioteca->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
 		this->buttonLimpiarColaBiblioteca = crearBotonAccion(L"Limpiar cola", gcnew System::EventHandler(this, &MainForm::buttonLimpiarColaBiblioteca_Click), false);
-		this->buttonLimpiarColaBiblioteca->Location = System::Drawing::Point(236, 8);
 		this->buttonLimpiarColaBiblioteca->Size = System::Drawing::Size(140, 34);
+		this->buttonLimpiarColaBiblioteca->Margin = System::Windows::Forms::Padding(0);
 
+		this->labelEstadoColaBiblioteca = gcnew Label();
+		this->labelEstadoColaBiblioteca->Dock = DockStyle::Fill;
+		this->labelEstadoColaBiblioteca->Font = gcnew Drawing::Font(L"Segoe UI", 9.25f);
+		this->labelEstadoColaBiblioteca->ForeColor = Color::FromArgb(185, 193, 193);
+		this->labelEstadoColaBiblioteca->TextAlign = ContentAlignment::MiddleLeft;
+
+		FlowLayoutPanel^ panelAccionesCola = gcnew FlowLayoutPanel();
+		panelAccionesCola->Dock = DockStyle::Fill;
+		panelAccionesCola->WrapContents = false;
+		panelAccionesCola->AutoSize = false;
+		panelAccionesCola->Padding = System::Windows::Forms::Padding(0, 4, 0, 0);
 		panelAccionesCola->Controls->Add(this->buttonReproducirSiguienteBiblioteca);
 		panelAccionesCola->Controls->Add(this->buttonLimpiarColaBiblioteca);
 
 		this->dataGridViewColaBiblioteca = gcnew DataGridView();
 		configurarTablaCola(this->dataGridViewColaBiblioteca);
-		panelCola->Controls->Add(this->dataGridViewColaBiblioteca);
-		panelCola->Controls->Add(panelAccionesCola);
+		layoutCola->Controls->Add(labelCola, 0, 0);
+		layoutCola->Controls->Add(this->dataGridViewColaBiblioteca, 0, 1);
+		layoutCola->Controls->Add(this->labelEstadoColaBiblioteca, 0, 2);
+		layoutCola->Controls->Add(panelAccionesCola, 0, 3);
+		panelCola->Controls->Add(layoutCola);
 
-		layoutInferior->Controls->Add(labelCola, 0, 0);
-		layoutInferior->Controls->Add(panelCola, 0, 1);
-
-		layoutPrincipal->Controls->Add(panelResumen, 0, 0);
-		layoutPrincipal->Controls->Add(layoutCentro, 0, 1);
-		layoutPrincipal->Controls->Add(layoutInferior, 0, 2);
+		layoutPrincipal->Controls->Add(panelHistorial, 0, 0);
+		layoutPrincipal->Controls->Add(panelCola, 0, 1);
 
 		raiz->Controls->Add(layoutPrincipal);
 		raiz->Controls->Add(encabezado);
 		this->panelContenido->Controls->Add(raiz);
 
-		actualizarResumenBiblioteca();
 		cargarHistorialEnTabla();
 		cargarColaEnTabla();
 	}
@@ -1625,7 +1561,7 @@ namespace UPlayTF {
 		layoutPantalla->RowCount = 2;
 		layoutPantalla->BackColor = Color::Transparent;
 		layoutPantalla->Padding = System::Windows::Forms::Padding(0);
-		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 138));
+		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 176));
 		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 
 		Panel^ panelCrear = gcnew Panel();
@@ -1633,7 +1569,7 @@ namespace UPlayTF {
 		panelCrear->BorderStyle = BorderStyle::FixedSingle;
 		panelCrear->Dock = DockStyle::Fill;
 		panelCrear->Margin = System::Windows::Forms::Padding(0, 0, 0, 18);
-		panelCrear->Padding = System::Windows::Forms::Padding(18, 16, 18, 16);
+		panelCrear->Padding = System::Windows::Forms::Padding(18, 14, 18, 14);
 
 		Label^ labelCrear = gcnew Label();
 		labelCrear->AutoSize = false;
@@ -1645,60 +1581,75 @@ namespace UPlayTF {
 
 		TableLayoutPanel^ layoutCrear = gcnew TableLayoutPanel();
 		layoutCrear->Dock = DockStyle::Fill;
-		layoutCrear->ColumnCount = 5;
-		layoutCrear->RowCount = 2;
+		layoutCrear->ColumnCount = 3;
+		layoutCrear->RowCount = 1;
 		layoutCrear->BackColor = Color::Transparent;
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 88));
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 34.0f));
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 96));
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 66.0f));
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 170));
-		layoutCrear->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 26));
-		layoutCrear->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 42));
+		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 32.0f));
+		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 48.0f));
+		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 20.0f));
+		layoutCrear->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 		layoutCrear->Padding = System::Windows::Forms::Padding(0, 10, 0, 0);
 
+		Panel^ panelCampoNombre = gcnew Panel();
+		panelCampoNombre->Dock = DockStyle::Fill;
+		panelCampoNombre->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
+
 		Label^ labelNombre = gcnew Label();
-		labelNombre->AutoSize = false;
-		labelNombre->Dock = DockStyle::Fill;
+		labelNombre->Dock = DockStyle::Top;
+		labelNombre->Height = 24;
 		labelNombre->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
 		labelNombre->ForeColor = Color::FromArgb(185, 193, 193);
 		labelNombre->Text = L"Nombre";
-		labelNombre->TextAlign = ContentAlignment::BottomLeft;
+		labelNombre->TextAlign = ContentAlignment::MiddleLeft;
+
+		this->textBoxNombrePlaylist = crearCajaTextoBase();
+		this->textBoxNombrePlaylist->Dock = DockStyle::Top;
+		this->textBoxNombrePlaylist->Margin = System::Windows::Forms::Padding(0);
+
+		panelCampoNombre->Controls->Add(this->textBoxNombrePlaylist);
+		panelCampoNombre->Controls->Add(labelNombre);
+
+		Panel^ panelCampoDescripcion = gcnew Panel();
+		panelCampoDescripcion->Dock = DockStyle::Fill;
+		panelCampoDescripcion->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
 
 		Label^ labelDescripcion = gcnew Label();
-		labelDescripcion->AutoSize = false;
-		labelDescripcion->Dock = DockStyle::Fill;
+		labelDescripcion->Dock = DockStyle::Top;
+		labelDescripcion->Height = 24;
 		labelDescripcion->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
 		labelDescripcion->ForeColor = Color::FromArgb(185, 193, 193);
 		labelDescripcion->Text = L"Descripcion";
-		labelDescripcion->TextAlign = ContentAlignment::BottomLeft;
-
-		this->textBoxNombrePlaylist = crearCajaTextoBase();
-		this->textBoxNombrePlaylist->Dock = DockStyle::Fill;
-		this->textBoxNombrePlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+		labelDescripcion->TextAlign = ContentAlignment::MiddleLeft;
 
 		this->textBoxDescripcionPlaylist = crearCajaTextoBase();
-		this->textBoxDescripcionPlaylist->Dock = DockStyle::Fill;
-		this->textBoxDescripcionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+		this->textBoxDescripcionPlaylist->Dock = DockStyle::Top;
+		this->textBoxDescripcionPlaylist->Margin = System::Windows::Forms::Padding(0);
+
+		panelCampoDescripcion->Controls->Add(this->textBoxDescripcionPlaylist);
+		panelCampoDescripcion->Controls->Add(labelDescripcion);
+
+		Panel^ panelBotonCrear = gcnew Panel();
+		panelBotonCrear->Dock = DockStyle::Fill;
+		panelBotonCrear->Margin = System::Windows::Forms::Padding(0);
 
 		this->buttonCrearPlaylist = crearBotonAccion(L"Crear playlist", gcnew System::EventHandler(this, &MainForm::buttonCrearPlaylist_Click), true);
-		this->buttonCrearPlaylist->Dock = DockStyle::Fill;
-		this->buttonCrearPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 0, 0);
+		this->buttonCrearPlaylist->Anchor = static_cast<AnchorStyles>(AnchorStyles::Left | AnchorStyles::Bottom | AnchorStyles::Right);
+		this->buttonCrearPlaylist->Location = System::Drawing::Point(0, 26);
 		this->buttonCrearPlaylist->Size = System::Drawing::Size(150, 36);
+		this->buttonCrearPlaylist->Margin = System::Windows::Forms::Padding(0);
+		panelBotonCrear->Controls->Add(this->buttonCrearPlaylist);
 
 		Label^ labelAyudaCrear = gcnew Label();
 		labelAyudaCrear->AutoSize = false;
 		labelAyudaCrear->Dock = DockStyle::Bottom;
 		labelAyudaCrear->Font = gcnew Drawing::Font(L"Segoe UI", 9);
 		labelAyudaCrear->ForeColor = Color::FromArgb(180, 188, 188);
-		labelAyudaCrear->Height = 18;
+		labelAyudaCrear->Height = 20;
 		labelAyudaCrear->Text = L"Escribe nombre y descripcion breve para agregar una nueva lista.";
 
-		layoutCrear->Controls->Add(labelNombre, 0, 0);
-		layoutCrear->Controls->Add(labelDescripcion, 2, 0);
-		layoutCrear->Controls->Add(this->textBoxNombrePlaylist, 1, 1);
-		layoutCrear->Controls->Add(this->textBoxDescripcionPlaylist, 3, 1);
-		layoutCrear->Controls->Add(this->buttonCrearPlaylist, 4, 1);
+		layoutCrear->Controls->Add(panelCampoNombre, 0, 0);
+		layoutCrear->Controls->Add(panelCampoDescripcion, 1, 0);
+		layoutCrear->Controls->Add(panelBotonCrear, 2, 0);
 
 		panelCrear->Controls->Add(labelCrear);
 		panelCrear->Controls->Add(layoutCrear);
@@ -1732,9 +1683,12 @@ namespace UPlayTF {
 		this->dataGridViewPlaylists = gcnew DataGridView();
 		configurarTablaPlaylists(this->dataGridViewPlaylists);
 		this->dataGridViewPlaylists->SelectionChanged += gcnew System::EventHandler(this, &MainForm::dataGridViewPlaylists_SelectionChanged);
-		this->dataGridViewPlaylists->Columns[L"colNombrePlaylist"]->FillWeight = 32;
-		this->dataGridViewPlaylists->Columns[L"colDescripcionPlaylist"]->FillWeight = 50;
-		this->dataGridViewPlaylists->Columns[L"colCantidadPlaylist"]->FillWeight = 18;
+		this->dataGridViewPlaylists->Columns[L"colNombrePlaylist"]->HeaderText = L"Nombre";
+		this->dataGridViewPlaylists->Columns[L"colDescripcionPlaylist"]->HeaderText = L"Descripcion";
+		this->dataGridViewPlaylists->Columns[L"colCantidadPlaylist"]->HeaderText = L"Canciones";
+		this->dataGridViewPlaylists->Columns[L"colNombrePlaylist"]->FillWeight = 34;
+		this->dataGridViewPlaylists->Columns[L"colDescripcionPlaylist"]->FillWeight = 46;
+		this->dataGridViewPlaylists->Columns[L"colCantidadPlaylist"]->FillWeight = 20;
 
 		panelPlaylists->Controls->Add(this->dataGridViewPlaylists);
 		panelPlaylists->Controls->Add(labelTusPlaylists);
@@ -1755,37 +1709,51 @@ namespace UPlayTF {
 		this->labelPlaylistSeleccionada->Height = 30;
 		this->labelPlaylistSeleccionada->Text = L"Canciones de la playlist";
 
+		TableLayoutPanel^ panelCabeceraPlaylist = gcnew TableLayoutPanel();
+		panelCabeceraPlaylist->Dock = DockStyle::Top;
+		panelCabeceraPlaylist->Height = 42;
+		panelCabeceraPlaylist->ColumnCount = 2;
+		panelCabeceraPlaylist->RowCount = 1;
+		panelCabeceraPlaylist->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
+		panelCabeceraPlaylist->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 178));
+		panelCabeceraPlaylist->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+
+		this->labelPlaylistSeleccionada->Dock = DockStyle::Fill;
+		this->labelPlaylistSeleccionada->Width = 400;
+
+		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), true);
+		this->buttonAbrirAgregarCancionesPlaylist->Dock = DockStyle::Fill;
+		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(8, 0, 0, 0);
+
+		panelCabeceraPlaylist->Controls->Add(this->labelPlaylistSeleccionada, 0, 0);
+		panelCabeceraPlaylist->Controls->Add(this->buttonAbrirAgregarCancionesPlaylist, 1, 0);
+
 		Panel^ panelAccionesPlaylist = gcnew Panel();
 		panelAccionesPlaylist->Dock = DockStyle::Bottom;
 		panelAccionesPlaylist->Height = 52;
 
 		FlowLayoutPanel^ flujoAccionesPlaylist = gcnew FlowLayoutPanel();
-		flujoAccionesPlaylist->Dock = DockStyle::Left;
+		flujoAccionesPlaylist->Dock = DockStyle::Fill;
 		flujoAccionesPlaylist->AutoSize = true;
 		flujoAccionesPlaylist->WrapContents = false;
 		flujoAccionesPlaylist->Margin = System::Windows::Forms::Padding(0);
 		flujoAccionesPlaylist->Padding = System::Windows::Forms::Padding(0, 8, 0, 0);
 
 		this->buttonReproducirCancionPlaylist = crearBotonAccion(L"Reproducir seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirCancionPlaylist_Click), false);
-		this->buttonReproducirCancionPlaylist->Size = System::Drawing::Size(210, 34);
+		this->buttonReproducirCancionPlaylist->Size = System::Drawing::Size(190, 34);
 		this->buttonReproducirCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
 		this->buttonQuitarCancionPlaylist = crearBotonAccion(L"Quitar de playlist", gcnew System::EventHandler(this, &MainForm::buttonQuitarCancionPlaylist_Click), false);
-		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(180, 34);
+		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(168, 34);
 		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
-		this->buttonAgregarColaPlaylist = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaPlaylist_Click), false);
-		this->buttonAgregarColaPlaylist->Size = System::Drawing::Size(150, 34);
+		this->buttonAgregarColaPlaylist = crearBotonAccion(L"A cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaPlaylist_Click), false);
+		this->buttonAgregarColaPlaylist->Size = System::Drawing::Size(96, 34);
 		this->buttonAgregarColaPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
-		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), true);
-		this->buttonAbrirAgregarCancionesPlaylist->Size = System::Drawing::Size(170, 34);
-		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0);
-
 		flujoAccionesPlaylist->Controls->Add(this->buttonReproducirCancionPlaylist);
-		flujoAccionesPlaylist->Controls->Add(this->buttonQuitarCancionPlaylist);
 		flujoAccionesPlaylist->Controls->Add(this->buttonAgregarColaPlaylist);
-		flujoAccionesPlaylist->Controls->Add(this->buttonAbrirAgregarCancionesPlaylist);
+		flujoAccionesPlaylist->Controls->Add(this->buttonQuitarCancionPlaylist);
 		panelAccionesPlaylist->Controls->Add(flujoAccionesPlaylist);
 
 		this->dataGridViewCancionesPlaylist = gcnew DataGridView();
@@ -1796,12 +1764,12 @@ namespace UPlayTF {
 		this->dataGridViewCancionesPlaylist->Columns[L"colAlbum"]->FillWeight = 20;
 		this->dataGridViewCancionesPlaylist->Columns[L"colGenero"]->FillWeight = 12;
 		this->dataGridViewCancionesPlaylist->Columns[L"colDuracion"]->FillWeight = 10;
-		this->dataGridViewCancionesPlaylist->Columns[L"colReproducciones"]->FillWeight = 12;
+		this->dataGridViewCancionesPlaylist->Columns[L"colReproducciones"]->FillWeight = 16;
 		this->dataGridViewCancionesPlaylist->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCancionesPlaylist_CellDoubleClick);
 
 		panelCancionesPlaylist->Controls->Add(this->dataGridViewCancionesPlaylist);
 		panelCancionesPlaylist->Controls->Add(panelAccionesPlaylist);
-		panelCancionesPlaylist->Controls->Add(this->labelPlaylistSeleccionada);
+		panelCancionesPlaylist->Controls->Add(panelCabeceraPlaylist);
 		layoutPrincipal->Controls->Add(panelCancionesPlaylist, 1, 0);
 
 		layoutPantalla->Controls->Add(panelCrear, 0, 0);

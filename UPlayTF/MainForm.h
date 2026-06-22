@@ -35,13 +35,12 @@ namespace UPlayTF {
 			this->buttonAgregarColaBusqueda = nullptr;
 			this->labelEstadoBusqueda = nullptr;
 			this->dataGridViewBuscar = nullptr;
-			this->labelResumenPlaylists = nullptr;
-			this->labelResumenFavoritos = nullptr;
-			this->labelResumenCola = nullptr;
-			this->labelResumenHistorial = nullptr;
+			this->labelResumenBibliotecaCompacto = nullptr;
 			this->buttonReproducirSiguienteBiblioteca = nullptr;
 			this->buttonLimpiarColaBiblioteca = nullptr;
 			this->buttonLimpiarHistorialBiblioteca = nullptr;
+			this->labelEstadoHistorialBiblioteca = nullptr;
+			this->labelEstadoColaBiblioteca = nullptr;
 			this->dataGridViewHistorialBiblioteca = nullptr;
 			this->dataGridViewColaBiblioteca = nullptr;
 			this->textBoxNombrePlaylist = nullptr;
@@ -139,13 +138,12 @@ namespace UPlayTF {
 		System::Windows::Forms::Label^ labelEstadoBusqueda;
 		System::Windows::Forms::DataGridView^ dataGridViewBuscar;
 
-		System::Windows::Forms::Label^ labelResumenPlaylists;
-		System::Windows::Forms::Label^ labelResumenFavoritos;
-		System::Windows::Forms::Label^ labelResumenCola;
-		System::Windows::Forms::Label^ labelResumenHistorial;
+		System::Windows::Forms::Label^ labelResumenBibliotecaCompacto;
 		System::Windows::Forms::Button^ buttonReproducirSiguienteBiblioteca;
 		System::Windows::Forms::Button^ buttonLimpiarColaBiblioteca;
 		System::Windows::Forms::Button^ buttonLimpiarHistorialBiblioteca;
+		System::Windows::Forms::Label^ labelEstadoHistorialBiblioteca;
+		System::Windows::Forms::Label^ labelEstadoColaBiblioteca;
 		System::Windows::Forms::DataGridView^ dataGridViewHistorialBiblioteca;
 		System::Windows::Forms::DataGridView^ dataGridViewColaBiblioteca;
 

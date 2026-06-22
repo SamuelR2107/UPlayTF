@@ -57,6 +57,10 @@ public:
 	ListaSimple<Playlist>& obtenerPlaylists();
 	Cola<Cancion>& obtenerColaReproduccion();
 	Pila<Reproduccion>& obtenerHistorial();
+	int contarPlaylists() const;
+	int contarFavoritos() const;
+	int contarCola() const;
+	int contarHistorial() const;
 	bool crearPlaylist(const string& nombre, const string& descripcion);
 	Playlist* buscarPlaylistPorCodigo(const string& codigo);
 	Playlist* buscarPlaylistPorNombre(const string& nombre);
