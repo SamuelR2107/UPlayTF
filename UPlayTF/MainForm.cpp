@@ -592,16 +592,26 @@ namespace UPlayTF {
 			return;
 		}
 
+		::Cancion cancionActual = cancion;
+		if (this->gestor != nullptr && !cancion.getCodigo().empty())
+		{
+			cancionActual = this->gestor->obtenerCancionPorCodigo(cancion.getCodigo());
+			if (cancionActual.getCodigo().empty())
+			{
+				cancionActual = cancion;
+			}
+		}
+
 		const int indiceFila = tabla->Rows->Add();
 		DataGridViewRow^ fila = tabla->Rows[indiceFila];
-		fila->Cells[L"colCodigo"]->Value = convertirAStringClr(cancion.getCodigo());
-		fila->Cells[L"colTitulo"]->Value = convertirAStringClr(cancion.getTitulo());
-		fila->Cells[L"colArtista"]->Value = convertirAStringClr(cancion.getArtista());
-		fila->Cells[L"colAlbum"]->Value = convertirAStringClr(cancion.getAlbum());
-		fila->Cells[L"colGenero"]->Value = convertirAStringClr(cancion.getGenero());
-		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancion.convertirDuracionTexto());
-		fila->Cells[L"colReproducciones"]->Value = System::Convert::ToString(cancion.getReproducciones());
-		fila->Cells[L"colFavorito"]->Value = cancion.getEsFavorita() ? L"Si" : L"No";
+		fila->Cells[L"colCodigo"]->Value = convertirAStringClr(cancionActual.getCodigo());
+		fila->Cells[L"colTitulo"]->Value = convertirAStringClr(cancionActual.getTitulo());
+		fila->Cells[L"colArtista"]->Value = convertirAStringClr(cancionActual.getArtista());
+		fila->Cells[L"colAlbum"]->Value = convertirAStringClr(cancionActual.getAlbum());
+		fila->Cells[L"colGenero"]->Value = convertirAStringClr(cancionActual.getGenero());
+		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancionActual.convertirDuracionTexto());
+		fila->Cells[L"colReproducciones"]->Value = System::Convert::ToString(cancionActual.getReproducciones());
+		fila->Cells[L"colFavorito"]->Value = cancionActual.getEsFavorita() ? L"Si" : L"No";
 	}
 
 	void MainForm::agregarReproduccionATabla(DataGridView^ tabla, const ::Reproduccion& reproduccion)
@@ -645,17 +655,27 @@ namespace UPlayTF {
 			return;
 		}
 
+		::Cancion cancionActual = cancion;
+		if (this->gestor != nullptr && !cancion.getCodigo().empty())
+		{
+			cancionActual = this->gestor->obtenerCancionPorCodigo(cancion.getCodigo());
+			if (cancionActual.getCodigo().empty())
+			{
+				cancionActual = cancion;
+			}
+		}
+
 		const int indiceFila = tabla->Rows->Add();
 		DataGridViewRow^ fila = tabla->Rows[indiceFila];
-		fila->Cells[L"colCodigo"]->Value = convertirAStringClr(cancion.getCodigo());
+		fila->Cells[L"colCodigo"]->Value = convertirAStringClr(cancionActual.getCodigo());
 		fila->Cells[L"colPuestoRanking"]->Value = Convert::ToString(puesto);
-		fila->Cells[L"colTitulo"]->Value = convertirAStringClr(cancion.getTitulo());
-		fila->Cells[L"colArtista"]->Value = convertirAStringClr(cancion.getArtista());
-		fila->Cells[L"colAlbum"]->Value = convertirAStringClr(cancion.getAlbum());
-		fila->Cells[L"colGenero"]->Value = convertirAStringClr(cancion.getGenero());
-		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancion.convertirDuracionTexto());
-		fila->Cells[L"colReproducciones"]->Value = Convert::ToString(cancion.getReproducciones());
-		fila->Cells[L"colFavorito"]->Value = cancion.getEsFavorita() ? L"Si" : L"No";
+		fila->Cells[L"colTitulo"]->Value = convertirAStringClr(cancionActual.getTitulo());
+		fila->Cells[L"colArtista"]->Value = convertirAStringClr(cancionActual.getArtista());
+		fila->Cells[L"colAlbum"]->Value = convertirAStringClr(cancionActual.getAlbum());
+		fila->Cells[L"colGenero"]->Value = convertirAStringClr(cancionActual.getGenero());
+		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancionActual.convertirDuracionTexto());
+		fila->Cells[L"colReproducciones"]->Value = Convert::ToString(cancionActual.getReproducciones());
+		fila->Cells[L"colFavorito"]->Value = cancionActual.getEsFavorita() ? L"Si" : L"No";
 	}
 
 	void MainForm::agregarRecomendacionATabla(DataGridView^ tabla, const ::RecomendacionCancion& recomendacion)

@@ -1942,6 +1942,53 @@ bool GestorMusical::reproducirCancionPorCodigo(const string& codigo)
 	return true;
 }
 
+bool GestorMusical::esFavoritaPorCodigo(const string& codigo) const
+{
+	for (int indice = 0; indice < canciones.contar(); ++indice)
+	{
+		const Cancion* cancion = canciones.obtenerPorPosicion(indice);
+		if (cancion != nullptr && textosIguales(cancion->getCodigo(), codigo))
+		{
+			return cancion->getEsFavorita();
+		}
+	}
+
+	return false;
+}
+
+bool GestorMusical::marcarFavoritoPorCodigo(const string& codigo, bool favorito)
+{
+	Cancion* cancion = buscarCancionPorCodigoInterno(codigo);
+	if (cancion == nullptr || cancion->getEsFavorita() == favorito)
+	{
+		return cancion != nullptr;
+	}
+
+	cancion->setEsFavorita(favorito);
+	actualizarFavoritosInternos();
+	sincronizarPlaylistsConCanciones();
+	recomendacionesDesactualizadas = true;
+	if (guardadoAutomaticoHabilitado)
+	{
+		guardarEstadoCanciones();
+	}
+	return true;
+}
+
+Cancion GestorMusical::obtenerCancionPorCodigo(const string& codigo) const
+{
+	for (int indice = 0; indice < canciones.contar(); ++indice)
+	{
+		const Cancion* cancion = canciones.obtenerPorPosicion(indice);
+		if (cancion != nullptr && textosIguales(cancion->getCodigo(), codigo))
+		{
+			return *cancion;
+		}
+	}
+
+	return Cancion();
+}
+
 bool GestorMusical::alternarFavoritoPorTitulo(const string& titulo)
 {
 	Cancion* cancion = buscarCancionPorTituloInterno(titulo);

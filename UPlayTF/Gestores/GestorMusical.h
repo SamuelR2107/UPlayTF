@@ -162,6 +162,9 @@ public:
 	void limpiarHistorial();
 	bool reproducirCancionPorTitulo(const string& titulo);
 	bool reproducirCancionPorCodigo(const string& codigo);
+	bool esFavoritaPorCodigo(const string& codigo) const;
+	bool marcarFavoritoPorCodigo(const string& codigo, bool favorito);
+	Cancion obtenerCancionPorCodigo(const string& codigo) const;
 	bool alternarFavoritoPorTitulo(const string& titulo);
 	bool alternarFavoritoPorCodigo(const string& codigo);
 	Cancion obtenerCancionActual() const;
