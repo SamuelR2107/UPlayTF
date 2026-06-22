@@ -94,6 +94,12 @@ namespace UPlayTF {
 			cargarRankingEnTabla();
 		}
 
+		if (this->dataGridViewRecomendaciones != nullptr)
+		{
+			cargarCancionesBaseRecomendaciones();
+			recargarRecomendacionesActuales();
+		}
+
 		if (this->dataGridViewHistorialBiblioteca != nullptr)
 		{
 			cargarHistorialEnTabla();
@@ -170,6 +176,22 @@ namespace UPlayTF {
 		this->buttonReproducirRanking = nullptr;
 		this->buttonAgregarColaRanking = nullptr;
 		this->dataGridViewRanking = nullptr;
+		this->comboBoxCancionBaseRecomendaciones = nullptr;
+		this->buttonBuscarSimilares = nullptr;
+		this->buttonRecomendadasParaMi = nullptr;
+		this->buttonBasadasHistorial = nullptr;
+		this->buttonBasadasFavoritos = nullptr;
+		this->buttonDescubrimientoRecomendacion = nullptr;
+		this->buttonActualizarRecomendaciones = nullptr;
+		this->buttonReproducirRecomendacion = nullptr;
+		this->buttonAgregarColaRecomendacion = nullptr;
+		this->buttonFavoritoRecomendacion = nullptr;
+		this->labelEstadoRecomendaciones = nullptr;
+		this->dataGridViewRecomendaciones = nullptr;
+		if (this->codigosCancionBaseRecomendaciones != nullptr)
+		{
+			this->codigosCancionBaseRecomendaciones->Clear();
+		}
 	}
 
 	void MainForm::iniciarReproduccionActual()
@@ -534,6 +556,25 @@ namespace UPlayTF {
 		tabla->Columns[L"colFavorito"]->FillWeight = 10;
 	}
 
+	void MainForm::configurarTablaRecomendaciones(DataGridView^ tabla)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		configurarTablaCanciones(tabla);
+		tabla->Columns->Add(L"colMotivo", L"Motivo");
+		tabla->Columns[L"colTitulo"]->FillWeight = 18;
+		tabla->Columns[L"colArtista"]->FillWeight = 16;
+		tabla->Columns[L"colAlbum"]->FillWeight = 16;
+		tabla->Columns[L"colGenero"]->FillWeight = 10;
+		tabla->Columns[L"colDuracion"]->FillWeight = 8;
+		tabla->Columns[L"colReproducciones"]->FillWeight = 10;
+		tabla->Columns[L"colFavorito"]->FillWeight = 7;
+		tabla->Columns[L"colMotivo"]->FillWeight = 23;
+	}
+
 	void MainForm::agregarCancionATabla(DataGridView^ tabla, const ::Cancion& cancion)
 	{
 		if (tabla == nullptr)
@@ -605,6 +646,21 @@ namespace UPlayTF {
 		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancion.convertirDuracionTexto());
 		fila->Cells[L"colReproducciones"]->Value = Convert::ToString(cancion.getReproducciones());
 		fila->Cells[L"colFavorito"]->Value = cancion.getEsFavorita() ? L"Si" : L"No";
+	}
+
+	void MainForm::agregarRecomendacionATabla(DataGridView^ tabla, const ::RecomendacionCancion& recomendacion)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		agregarCancionATabla(tabla, recomendacion.cancion);
+		const int indiceFila = tabla->Rows->Count - 1;
+		if (indiceFila >= 0)
+		{
+			tabla->Rows[indiceFila]->Cells[L"colMotivo"]->Value = obtenerMotivoRecomendacionVisible(recomendacion);
+		}
 	}
 
 	void MainForm::poblarTablaCanciones(DataGridView^ tabla, ListaSimple<::Cancion>& lista)
@@ -703,6 +759,281 @@ namespace UPlayTF {
 			{
 				agregarCancionRankingATabla(this->dataGridViewRanking, indice + 1, *cancion);
 			}
+		}
+	}
+
+	void MainForm::cargarCancionesBaseRecomendaciones()
+	{
+		if (this->gestor == nullptr || this->comboBoxCancionBaseRecomendaciones == nullptr || this->codigosCancionBaseRecomendaciones == nullptr)
+		{
+			return;
+		}
+
+		String^ codigoSeleccionado = this->codigoCancionBaseRecomendaciones;
+		if (this->comboBoxCancionBaseRecomendaciones->SelectedIndex >= 0
+			&& this->comboBoxCancionBaseRecomendaciones->SelectedIndex < this->codigosCancionBaseRecomendaciones->Count)
+		{
+			codigoSeleccionado = this->codigosCancionBaseRecomendaciones[this->comboBoxCancionBaseRecomendaciones->SelectedIndex];
+		}
+
+		this->comboBoxCancionBaseRecomendaciones->Items->Clear();
+		this->codigosCancionBaseRecomendaciones->Clear();
+
+		ListaSimple<::Cancion>& canciones = this->gestor->obtenerCanciones();
+		int indiceSeleccionado = -1;
+		for (int indice = 0; indice < canciones.contar(); ++indice)
+		{
+			::Cancion* cancion = canciones.obtenerPorPosicion(indice);
+			if (cancion == nullptr)
+			{
+				continue;
+			}
+
+			String^ codigo = convertirAStringClr(cancion->getCodigo());
+			this->comboBoxCancionBaseRecomendaciones->Items->Add(
+				convertirAStringClr(cancion->getTitulo() + " - " + cancion->getArtista()));
+			this->codigosCancionBaseRecomendaciones->Add(codigo);
+
+			if (!String::IsNullOrWhiteSpace(codigoSeleccionado) && codigo == codigoSeleccionado)
+			{
+				indiceSeleccionado = this->codigosCancionBaseRecomendaciones->Count - 1;
+			}
+		}
+
+		if (indiceSeleccionado < 0 && this->comboBoxCancionBaseRecomendaciones->Items->Count > 0)
+		{
+			indiceSeleccionado = 0;
+		}
+
+		if (indiceSeleccionado >= 0)
+		{
+			this->comboBoxCancionBaseRecomendaciones->SelectedIndex = indiceSeleccionado;
+			this->codigoCancionBaseRecomendaciones = this->codigosCancionBaseRecomendaciones[indiceSeleccionado];
+		}
+		else
+		{
+			this->codigoCancionBaseRecomendaciones = String::Empty;
+		}
+	}
+
+	void MainForm::cargarRecomendacionesEnTabla(ListaSimple<::RecomendacionCancion> recomendaciones, String^ mensaje)
+	{
+		if (this->dataGridViewRecomendaciones == nullptr)
+		{
+			return;
+		}
+
+		this->dataGridViewRecomendaciones->Rows->Clear();
+		for (int indice = 0; indice < recomendaciones.contar(); ++indice)
+		{
+			::RecomendacionCancion* recomendacion = recomendaciones.obtenerPorPosicion(indice);
+			if (recomendacion != nullptr)
+			{
+				agregarRecomendacionATabla(this->dataGridViewRecomendaciones, *recomendacion);
+			}
+		}
+
+		if (this->labelEstadoRecomendaciones != nullptr)
+		{
+			if (recomendaciones.contar() == 0)
+			{
+				this->labelEstadoRecomendaciones->ForeColor = Color::FromArgb(255, 196, 102);
+				this->labelEstadoRecomendaciones->Text = L"Aun no hay suficientes datos. Reproduce canciones o agrega favoritos para mejorar tus recomendaciones.";
+			}
+			else
+			{
+				this->labelEstadoRecomendaciones->ForeColor = Color::FromArgb(0, 245, 200);
+				this->labelEstadoRecomendaciones->Text = mensaje + L" (" + Convert::ToString(recomendaciones.contar()) + L" resultados)";
+			}
+		}
+	}
+
+	String^ MainForm::obtenerMotivoRecomendacionVisible(const ::RecomendacionCancion& recomendacion)
+	{
+		const std::string motivo = recomendacion.motivo;
+
+		switch (this->modoRecomendacionesActual)
+		{
+		case 0:
+			if (motivo.find("playlist") != std::string::npos)
+			{
+				return L"relacionado con tus playlists";
+			}
+			if (motivo.find("favoritos") != std::string::npos && motivo.find("historial") != std::string::npos)
+			{
+				return L"basado en historial y favoritos";
+			}
+			if (motivo.find("favoritos") != std::string::npos || motivo.find("historial") != std::string::npos)
+			{
+				return L"basado en tus gustos";
+			}
+			return L"para ti";
+		case 1:
+			if (motivo.find("mismo artista") != std::string::npos)
+			{
+				return L"mismo artista escuchado";
+			}
+			if (motivo.find("mismo genero") != std::string::npos)
+			{
+				return L"mismo genero escuchado";
+			}
+			if (motivo.find("mismo album") != std::string::npos)
+			{
+				return L"similar a canciones escuchadas";
+			}
+			return L"basado en tu historial";
+		case 2:
+			if (motivo.find("mismo artista") != std::string::npos)
+			{
+				return L"mismo artista que favoritos";
+			}
+			if (motivo.find("mismo genero") != std::string::npos)
+			{
+				return L"mismo genero que favoritos";
+			}
+			if (motivo.find("mismo album") != std::string::npos)
+			{
+				return L"similar a tus favoritos";
+			}
+			return L"basado en tus favoritos";
+		case 3:
+			if (recomendacion.cancion.getReproducciones() <= 5)
+			{
+				return L"poco reproducida";
+			}
+			if (motivo.find("mismo artista") != std::string::npos || motivo.find("mismo genero") != std::string::npos)
+			{
+				return L"nueva para ti";
+			}
+			return L"recomendacion variada";
+		default:
+			if (motivo.find("mismo artista") != std::string::npos)
+			{
+				return L"mismo artista";
+			}
+			if (motivo.find("mismo genero") != std::string::npos)
+			{
+				return L"mismo genero";
+			}
+			if (motivo.find("mismo album") != std::string::npos)
+			{
+				return L"mismo album";
+			}
+			if (motivo.find("playlist") != std::string::npos)
+			{
+				return L"misma playlist";
+			}
+			return convertirAStringClr(motivo);
+		}
+	}
+
+	void MainForm::actualizarFiltroRecomendacionesVisual()
+	{
+		cli::array<Button^>^ botones = gcnew cli::array<Button^>
+		{
+			this->buttonRecomendadasParaMi,
+			this->buttonBasadasHistorial,
+			this->buttonBasadasFavoritos,
+			this->buttonDescubrimientoRecomendacion
+		};
+
+		for each (Button ^ boton in botones)
+		{
+			if (boton == nullptr)
+			{
+				continue;
+			}
+
+			boton->BackColor = Color::FromArgb(24, 32, 32);
+			boton->ForeColor = Color::White;
+		}
+
+		Button^ activo = nullptr;
+		switch (this->modoRecomendacionesActual)
+		{
+		case 0:
+			activo = this->buttonRecomendadasParaMi;
+			break;
+		case 1:
+			activo = this->buttonBasadasHistorial;
+			break;
+		case 2:
+			activo = this->buttonBasadasFavoritos;
+			break;
+		case 3:
+			activo = this->buttonDescubrimientoRecomendacion;
+			break;
+		default:
+			break;
+		}
+
+		if (activo != nullptr)
+		{
+			activo->BackColor = Color::FromArgb(0, 245, 200);
+			activo->ForeColor = Color::Black;
+		}
+	}
+
+	void MainForm::recargarRecomendacionesActuales()
+	{
+		if (this->gestor == nullptr || this->dataGridViewRecomendaciones == nullptr)
+		{
+			return;
+		}
+
+		const int limite = 8;
+		ListaSimple<::RecomendacionCancion> recomendaciones;
+		actualizarFiltroRecomendacionesVisual();
+
+		switch (this->modoRecomendacionesActual)
+		{
+		case 4:
+		{
+			String^ codigoBase = this->codigoCancionBaseRecomendaciones;
+			if (this->comboBoxCancionBaseRecomendaciones != nullptr
+				&& this->comboBoxCancionBaseRecomendaciones->SelectedIndex >= 0
+				&& this->comboBoxCancionBaseRecomendaciones->SelectedIndex < this->codigosCancionBaseRecomendaciones->Count)
+			{
+				codigoBase = this->codigosCancionBaseRecomendaciones[this->comboBoxCancionBaseRecomendaciones->SelectedIndex];
+				this->codigoCancionBaseRecomendaciones = codigoBase;
+			}
+
+			if (String::IsNullOrWhiteSpace(codigoBase))
+			{
+				if (this->labelEstadoRecomendaciones != nullptr)
+				{
+					this->labelEstadoRecomendaciones->ForeColor = Color::FromArgb(255, 196, 102);
+					this->labelEstadoRecomendaciones->Text = L"Selecciona una cancion base primero.";
+				}
+
+				this->dataGridViewRecomendaciones->Rows->Clear();
+				return;
+			}
+
+			recomendaciones = this->gestor->obtenerRecomendacionesPorCancion(convertirAStdString(codigoBase));
+			cargarRecomendacionesEnTabla(recomendaciones, L"Similares a la cancion seleccionada");
+			break;
+		}
+		case 0:
+			recomendaciones = this->gestor->obtenerRecomendacionesParaTi(limite);
+			cargarRecomendacionesEnTabla(recomendaciones, L"Para ti");
+			break;
+		case 1:
+			recomendaciones = this->gestor->obtenerRecomendacionesPorHistorial(limite);
+			cargarRecomendacionesEnTabla(recomendaciones, L"Basadas en tu historial");
+			break;
+		case 2:
+			recomendaciones = this->gestor->obtenerRecomendacionesPorFavoritos(limite);
+			cargarRecomendacionesEnTabla(recomendaciones, L"Basadas en tus favoritos");
+			break;
+		case 3:
+			recomendaciones = this->gestor->obtenerRecomendacionesDescubrimiento(limite);
+			cargarRecomendacionesEnTabla(recomendaciones, L"Modo descubrimiento");
+			break;
+		default:
+			recomendaciones = this->gestor->obtenerRecomendacionesGenerales(limite);
+			cargarRecomendacionesEnTabla(recomendaciones, L"Recomendaciones generales");
+			break;
 		}
 	}
 
@@ -959,6 +1290,66 @@ namespace UPlayTF {
 		}
 
 		if (this->gestor->reproducirCancionDePlaylist(codigoPlaylist, codigoCancion))
+		{
+			iniciarReproduccionActual();
+			actualizarPantallasCanciones();
+		}
+	}
+
+	void MainForm::reproducirListaRecomendacionesActual()
+	{
+		if (this->gestor == nullptr || this->dataGridViewRecomendaciones == nullptr)
+		{
+			return;
+		}
+
+		if (this->dataGridViewRecomendaciones->Rows->Count == 0)
+		{
+			MessageBox::Show(L"No hay recomendaciones para reproducir.", L"UPlay");
+			return;
+		}
+
+		int indiceInicio = 0;
+		if (this->dataGridViewRecomendaciones->SelectedRows->Count > 0)
+		{
+			indiceInicio = this->dataGridViewRecomendaciones->SelectedRows[0]->Index;
+		}
+
+		if (indiceInicio < 0 || indiceInicio >= this->dataGridViewRecomendaciones->Rows->Count)
+		{
+			indiceInicio = 0;
+		}
+
+		Object^ valorCodigoInicial = this->dataGridViewRecomendaciones->Rows[indiceInicio]->Cells[L"colCodigo"]->Value;
+		if (valorCodigoInicial == nullptr)
+		{
+			MessageBox::Show(L"No hay recomendaciones para reproducir.", L"UPlay");
+			return;
+		}
+
+		const std::string codigoInicial = convertirAStdString(valorCodigoInicial->ToString());
+		if (codigoInicial.empty())
+		{
+			MessageBox::Show(L"No hay recomendaciones para reproducir.", L"UPlay");
+			return;
+		}
+
+		// La lista recomendada se transforma en una cola sugerida para aprovechar la reproduccion automatica existente.
+		for (int desplazamiento = 1; desplazamiento < this->dataGridViewRecomendaciones->Rows->Count; ++desplazamiento)
+		{
+			const int indiceActual = (indiceInicio + desplazamiento) % this->dataGridViewRecomendaciones->Rows->Count;
+			Object^ valorCodigo = this->dataGridViewRecomendaciones->Rows[indiceActual]->Cells[L"colCodigo"]->Value;
+			if (valorCodigo != nullptr)
+			{
+				const std::string codigo = convertirAStdString(valorCodigo->ToString());
+				if (!codigo.empty() && codigo != codigoInicial)
+				{
+					this->gestor->agregarAColaPorCodigo(codigo);
+				}
+			}
+		}
+
+		if (this->gestor->reproducirCancionPorCodigo(codigoInicial))
 		{
 			iniciarReproduccionActual();
 			actualizarPantallasCanciones();
@@ -2127,11 +2518,139 @@ namespace UPlayTF {
 	void MainForm::mostrarRecomendaciones()
 	{
 		actualizarBotonActivo(this->buttonRecomendaciones);
-		mostrarPantallaSimple(
+		limpiarPanelContenido();
+
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
+
+		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Recomendaciones",
-			L"Zona para sugerencias inteligentes dentro del dataset interno, sin APIs externas.",
-			L"Placeholder de recomendaciones.\n\nAqui se mostraran sugerencias para explorar nuevo contenido."
+			L"Descubre canciones segun tu historial, favoritos y playlists."
 		);
+
+		TableLayoutPanel^ layoutPrincipal = gcnew TableLayoutPanel();
+		layoutPrincipal->Dock = DockStyle::Fill;
+		layoutPrincipal->ColumnCount = 1;
+		layoutPrincipal->RowCount = 4;
+		layoutPrincipal->BackColor = Color::Transparent;
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 58));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 40));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 56));
+
+		Panel^ panelFiltros = gcnew Panel();
+		panelFiltros->BackColor = Color::FromArgb(24, 32, 32);
+		panelFiltros->BorderStyle = BorderStyle::FixedSingle;
+		panelFiltros->Dock = DockStyle::Fill;
+		panelFiltros->Margin = System::Windows::Forms::Padding(0, 0, 0, 14);
+		panelFiltros->Padding = System::Windows::Forms::Padding(14, 10, 14, 10);
+
+		FlowLayoutPanel^ flujoFiltros = gcnew FlowLayoutPanel();
+		flujoFiltros->Dock = DockStyle::Fill;
+		flujoFiltros->WrapContents = false;
+		flujoFiltros->AutoSize = true;
+		flujoFiltros->Margin = System::Windows::Forms::Padding(0);
+		flujoFiltros->Padding = System::Windows::Forms::Padding(0);
+
+		this->buttonRecomendadasParaMi = crearBotonAccion(L"Para ti", gcnew System::EventHandler(this, &MainForm::buttonRecomendadasParaMi_Click), true);
+		this->buttonRecomendadasParaMi->Size = System::Drawing::Size(110, 34);
+		this->buttonRecomendadasParaMi->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonBasadasHistorial = crearBotonAccion(L"Historial", gcnew System::EventHandler(this, &MainForm::buttonBasadasHistorial_Click), false);
+		this->buttonBasadasHistorial->Size = System::Drawing::Size(110, 34);
+		this->buttonBasadasHistorial->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonBasadasFavoritos = crearBotonAccion(L"Favoritos", gcnew System::EventHandler(this, &MainForm::buttonBasadasFavoritos_Click), false);
+		this->buttonBasadasFavoritos->Size = System::Drawing::Size(110, 34);
+		this->buttonBasadasFavoritos->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonDescubrimientoRecomendacion = crearBotonAccion(L"Descubrimiento", gcnew System::EventHandler(this, &MainForm::buttonDescubrimientoRecomendacion_Click), false);
+		this->buttonDescubrimientoRecomendacion->Size = System::Drawing::Size(142, 34);
+		this->buttonDescubrimientoRecomendacion->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonActualizarRecomendaciones = crearBotonAccion(L"Actualizar", gcnew System::EventHandler(this, &MainForm::buttonActualizarRecomendaciones_Click), false);
+		this->buttonActualizarRecomendaciones->Size = System::Drawing::Size(118, 34);
+		this->buttonActualizarRecomendaciones->Margin = System::Windows::Forms::Padding(0);
+
+		flujoFiltros->Controls->Add(this->buttonRecomendadasParaMi);
+		flujoFiltros->Controls->Add(this->buttonBasadasHistorial);
+		flujoFiltros->Controls->Add(this->buttonBasadasFavoritos);
+		flujoFiltros->Controls->Add(this->buttonDescubrimientoRecomendacion);
+		flujoFiltros->Controls->Add(this->buttonActualizarRecomendaciones);
+		panelFiltros->Controls->Add(flujoFiltros);
+
+		Panel^ panelEstado = gcnew Panel();
+		panelEstado->Dock = DockStyle::Fill;
+		panelEstado->BackColor = Color::Transparent;
+
+		this->labelEstadoRecomendaciones = gcnew Label();
+		this->labelEstadoRecomendaciones->Dock = DockStyle::Fill;
+		this->labelEstadoRecomendaciones->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		this->labelEstadoRecomendaciones->ForeColor = Color::FromArgb(180, 188, 188);
+		this->labelEstadoRecomendaciones->TextAlign = ContentAlignment::MiddleLeft;
+		this->labelEstadoRecomendaciones->Text = L"Aun no hay suficientes datos. Reproduce canciones o agrega favoritos para mejorar tus recomendaciones.";
+		panelEstado->Controls->Add(this->labelEstadoRecomendaciones);
+
+		Panel^ panelTabla = gcnew Panel();
+		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
+		panelTabla->BorderStyle = BorderStyle::FixedSingle;
+		panelTabla->Dock = DockStyle::Fill;
+		panelTabla->Padding = System::Windows::Forms::Padding(18);
+
+		Panel^ panelAcciones = gcnew Panel();
+		panelAcciones->Dock = DockStyle::Fill;
+
+		FlowLayoutPanel^ flujoAcciones = gcnew FlowLayoutPanel();
+		flujoAcciones->Dock = DockStyle::Left;
+		flujoAcciones->WrapContents = false;
+		flujoAcciones->AutoSize = true;
+		flujoAcciones->Padding = System::Windows::Forms::Padding(0, 10, 0, 0);
+
+		this->buttonReproducirRecomendacion = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirRecomendacion_Click), true);
+		this->buttonReproducirRecomendacion->Size = System::Drawing::Size(140, 34);
+		this->buttonReproducirRecomendacion->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonAgregarColaRecomendacion = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaRecomendacion_Click), false);
+		this->buttonAgregarColaRecomendacion->Size = System::Drawing::Size(160, 34);
+		this->buttonAgregarColaRecomendacion->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonFavoritoRecomendacion = crearBotonAccion(L"Agregar/Quitar favorito", gcnew System::EventHandler(this, &MainForm::buttonFavoritoRecomendacion_Click), false);
+		this->buttonFavoritoRecomendacion->Size = System::Drawing::Size(210, 34);
+		this->buttonFavoritoRecomendacion->Margin = System::Windows::Forms::Padding(0);
+
+		flujoAcciones->Controls->Add(this->buttonReproducirRecomendacion);
+		flujoAcciones->Controls->Add(this->buttonAgregarColaRecomendacion);
+		flujoAcciones->Controls->Add(this->buttonFavoritoRecomendacion);
+		panelAcciones->Controls->Add(flujoAcciones);
+
+		this->dataGridViewRecomendaciones = gcnew DataGridView();
+		configurarTablaRecomendaciones(this->dataGridViewRecomendaciones);
+		this->dataGridViewRecomendaciones->Columns[L"colTitulo"]->FillWeight = 18;
+		this->dataGridViewRecomendaciones->Columns[L"colArtista"]->FillWeight = 16;
+		this->dataGridViewRecomendaciones->Columns[L"colAlbum"]->FillWeight = 15;
+		this->dataGridViewRecomendaciones->Columns[L"colGenero"]->FillWeight = 10;
+		this->dataGridViewRecomendaciones->Columns[L"colDuracion"]->FillWeight = 8;
+		this->dataGridViewRecomendaciones->Columns[L"colReproducciones"]->FillWeight = 12;
+		this->dataGridViewRecomendaciones->Columns[L"colFavorito"]->FillWeight = 9;
+		this->dataGridViewRecomendaciones->Columns[L"colMotivo"]->FillWeight = 22;
+		this->dataGridViewRecomendaciones->Columns[L"colReproducciones"]->MinimumWidth = 118;
+		this->dataGridViewRecomendaciones->Columns[L"colFavorito"]->MinimumWidth = 90;
+		this->dataGridViewRecomendaciones->Columns[L"colMotivo"]->MinimumWidth = 170;
+		this->dataGridViewRecomendaciones->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellDoubleClick);
+
+		panelTabla->Controls->Add(this->dataGridViewRecomendaciones);
+
+		layoutPrincipal->Controls->Add(panelFiltros, 0, 0);
+		layoutPrincipal->Controls->Add(panelEstado, 0, 1);
+		layoutPrincipal->Controls->Add(panelTabla, 0, 2);
+		layoutPrincipal->Controls->Add(panelAcciones, 0, 3);
+
+		raiz->Controls->Add(layoutPrincipal);
+		raiz->Controls->Add(encabezado);
+		this->panelContenido->Controls->Add(raiz);
+
+		this->modoRecomendacionesActual = 0;
+		recargarRecomendacionesActuales();
 	}
 
 	void MainForm::mostrarConfiguracion()
@@ -2377,6 +2896,61 @@ namespace UPlayTF {
 	System::Void MainForm::buttonAgregarColaRanking_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		agregarCancionSeleccionadaACola(this->dataGridViewRanking);
+	}
+
+	System::Void MainForm::buttonBuscarSimilares_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoRecomendacionesActual = 4;
+		recargarRecomendacionesActuales();
+	}
+
+	System::Void MainForm::buttonRecomendadasParaMi_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoRecomendacionesActual = 0;
+		recargarRecomendacionesActuales();
+	}
+
+	System::Void MainForm::buttonBasadasHistorial_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoRecomendacionesActual = 1;
+		recargarRecomendacionesActuales();
+	}
+
+	System::Void MainForm::buttonBasadasFavoritos_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoRecomendacionesActual = 2;
+		recargarRecomendacionesActuales();
+	}
+
+	System::Void MainForm::buttonDescubrimientoRecomendacion_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		this->modoRecomendacionesActual = 3;
+		recargarRecomendacionesActuales();
+	}
+
+	System::Void MainForm::buttonActualizarRecomendaciones_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->gestor != nullptr)
+		{
+			this->gestor->construirGrafoRecomendaciones();
+		}
+
+		recargarRecomendacionesActuales();
+	}
+
+	System::Void MainForm::buttonReproducirRecomendacion_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		reproducirListaRecomendacionesActual();
+	}
+
+	System::Void MainForm::buttonAgregarColaRecomendacion_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		agregarCancionSeleccionadaACola(this->dataGridViewRecomendaciones);
+	}
+
+	System::Void MainForm::buttonFavoritoRecomendacion_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		alternarFavoritoSeleccionado(this->dataGridViewRecomendaciones);
 	}
 
 	System::Void MainForm::buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e)

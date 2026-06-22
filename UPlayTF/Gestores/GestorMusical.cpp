@@ -47,6 +47,10 @@ GestorMusical::GestorMusical()
 		{
 			return cancionA.getReproducciones() > cancionB.getReproducciones();
 		}),
+	grafoRecomendaciones([](const Cancion& cancion)
+		{
+			return cancion.getCodigo();
+		}),
 	hayCancionActual(false)
 {
 }
@@ -122,6 +126,199 @@ void GestorMusical::sincronizarPlaylistsConCanciones()
 			}
 		}
 	}
+}
+
+void GestorMusical::agregarRelacionCanciones(const string& codigoOrigen, const string& codigoDestino, const string& motivo)
+{
+	grafoRecomendaciones.agregarArista(codigoOrigen, codigoDestino, motivo);
+	grafoRecomendaciones.agregarArista(codigoDestino, codigoOrigen, motivo);
+}
+
+void GestorMusical::agregarRecomendacionUnica(ListaSimple<RecomendacionCancion>& lista, const Cancion& cancion, const string& motivo, int puntaje)
+{
+	for (int indice = 0; indice < lista.contar(); ++indice)
+	{
+		RecomendacionCancion* recomendacion = lista.obtenerPorPosicion(indice);
+		if (recomendacion == nullptr || !textosIguales(recomendacion->cancion.getCodigo(), cancion.getCodigo()))
+		{
+			continue;
+		}
+
+		if (recomendacion->motivo.find(motivo) == string::npos)
+		{
+			if (!recomendacion->motivo.empty())
+			{
+				recomendacion->motivo += " | ";
+			}
+
+			recomendacion->motivo += motivo;
+		}
+
+		recomendacion->puntaje += puntaje;
+
+		return;
+	}
+
+	lista.agregarFinal(RecomendacionCancion(cancion, motivo, puntaje));
+}
+
+void GestorMusical::agregarCodigoUnico(ListaSimple<string>& codigos, const string& codigo)
+{
+	if (!codigo.empty() && !contieneCodigo(codigos, codigo))
+	{
+		codigos.agregarFinal(codigo);
+	}
+}
+
+bool GestorMusical::contieneCodigo(const ListaSimple<string>& codigos, const string& codigo) const
+{
+	for (int indice = 0; indice < codigos.contar(); ++indice)
+	{
+		const string* codigoActual = codigos.obtenerPorPosicion(indice);
+		if (codigoActual != nullptr && textosIguales(*codigoActual, codigo))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
+int GestorMusical::calcularPuntajeMotivo(const string& motivo, const Cancion& cancion) const
+{
+	int puntaje = 0;
+	const string motivoNormalizado = normalizarTexto(motivo);
+
+	if (motivoNormalizado.find("mismo artista") != string::npos)
+	{
+		puntaje += 4;
+	}
+
+	if (motivoNormalizado.find("mismo album") != string::npos)
+	{
+		puntaje += 3;
+	}
+
+	if (motivoNormalizado.find("mismo genero") != string::npos)
+	{
+		puntaje += 2;
+	}
+
+	if (motivoNormalizado.find("misma playlist") != string::npos)
+	{
+		puntaje += 2;
+	}
+
+	if (motivoNormalizado.find("favorito") != string::npos)
+	{
+		puntaje += 3;
+	}
+
+	if (motivoNormalizado.find("historial") != string::npos)
+	{
+		puntaje += 2;
+	}
+
+	if (motivoNormalizado.find("playlist") != string::npos)
+	{
+		puntaje += 2;
+	}
+
+	if (motivoNormalizado.find("descubrimiento") != string::npos)
+	{
+		puntaje += 1;
+	}
+
+	if (motivoNormalizado.find("popular en uplay") != string::npos)
+	{
+		puntaje += 1;
+	}
+
+	if (cancion.getReproducciones() <= 5)
+	{
+		puntaje += 2;
+	}
+	else if (cancion.getReproducciones() <= 12)
+	{
+		puntaje += 1;
+	}
+
+	return puntaje;
+}
+
+void GestorMusical::acumularRelacionadasDesdeBase(
+	ListaSimple<RecomendacionCancion>& acumulado,
+	ListaSimple<string>& excluidos,
+	const string& codigoBase,
+	const string& motivoBase,
+	int bonoBase)
+{
+	if (codigoBase.empty())
+	{
+		return;
+	}
+
+	ListaSimple<RelacionGrafo<Cancion>> relacionadas = grafoRecomendaciones.bfs(codigoBase, 2);
+	for (int indice = 0; indice < relacionadas.contar(); ++indice)
+	{
+		RelacionGrafo<Cancion>* relacionada = relacionadas.obtenerPorPosicion(indice);
+		if (relacionada == nullptr)
+		{
+			continue;
+		}
+
+		const string codigoRelacionada = relacionada->dato.getCodigo();
+		if (contieneCodigo(excluidos, codigoRelacionada))
+		{
+			continue;
+		}
+
+		const string motivo = relacionada->motivo + " | " + motivoBase;
+		const int puntaje = calcularPuntajeMotivo(relacionada->motivo, relacionada->dato) + bonoBase;
+		agregarRecomendacionUnica(acumulado, relacionada->dato, motivo, puntaje);
+	}
+}
+
+ListaSimple<RecomendacionCancion> GestorMusical::ordenarYLimitarRecomendaciones(const ListaSimple<RecomendacionCancion>& recomendaciones, int limite, bool priorizarPocoReproducidas)
+{
+	ListaSimple<RecomendacionCancion> ordenadas;
+	if (limite <= 0)
+	{
+		return ordenadas;
+	}
+
+	Heap<RecomendacionCancion> heap([priorizarPocoReproducidas](const RecomendacionCancion& izquierda, const RecomendacionCancion& derecha)
+		{
+			if (izquierda.puntaje != derecha.puntaje)
+			{
+				return izquierda.puntaje > derecha.puntaje;
+			}
+
+			if (izquierda.cancion.getReproducciones() != derecha.cancion.getReproducciones())
+			{
+				return priorizarPocoReproducidas
+					? izquierda.cancion.getReproducciones() < derecha.cancion.getReproducciones()
+					: izquierda.cancion.getReproducciones() > derecha.cancion.getReproducciones();
+			}
+
+			return izquierda.cancion.getTitulo() < derecha.cancion.getTitulo();
+		});
+
+	for (int indice = 0; indice < recomendaciones.contar(); ++indice)
+	{
+		const RecomendacionCancion* recomendacion = recomendaciones.obtenerPorPosicion(indice);
+		if (recomendacion != nullptr)
+		{
+			heap.insertar(*recomendacion);
+		}
+	}
+
+	while (!heap.estaVacio() && ordenadas.contar() < limite)
+	{
+		ordenadas.agregarFinal(heap.extraerMax());
+	}
+
+	return ordenadas;
 }
 
 Cancion* GestorMusical::buscarCancionPorCodigoInterno(const string& codigo)
@@ -243,6 +440,7 @@ void GestorMusical::cargarDatosIniciales()
 	cargarPlaylistsIniciales();
 	sincronizarPlaylistsConCanciones();
 	reconstruirRanking();
+	construirGrafoRecomendaciones();
 }
 
 void GestorMusical::cargarPlaylistsIniciales()
@@ -370,6 +568,342 @@ void GestorMusical::reconstruirRanking()
 	rankingReproducciones.construirDesdeLista(canciones);
 }
 
+void GestorMusical::construirGrafoRecomendaciones()
+{
+	// Grafo generico propio para recomendaciones musicales basado en similitud y contexto de playlists.
+	grafoRecomendaciones.limpiar();
+
+	for (int indice = 0; indice < canciones.contar(); ++indice)
+	{
+		Cancion* cancion = canciones.obtenerPorPosicion(indice);
+		if (cancion != nullptr)
+		{
+			grafoRecomendaciones.agregarVertice(*cancion);
+		}
+	}
+
+	for (int indiceA = 0; indiceA < canciones.contar(); ++indiceA)
+	{
+		Cancion* cancionA = canciones.obtenerPorPosicion(indiceA);
+		if (cancionA == nullptr)
+		{
+			continue;
+		}
+
+		for (int indiceB = indiceA + 1; indiceB < canciones.contar(); ++indiceB)
+		{
+			Cancion* cancionB = canciones.obtenerPorPosicion(indiceB);
+			if (cancionB == nullptr)
+			{
+				continue;
+			}
+
+			if (textosIguales(cancionA->getArtista(), cancionB->getArtista()))
+			{
+				agregarRelacionCanciones(cancionA->getCodigo(), cancionB->getCodigo(), "mismo artista");
+			}
+
+			if (textosIguales(cancionA->getGenero(), cancionB->getGenero()))
+			{
+				agregarRelacionCanciones(cancionA->getCodigo(), cancionB->getCodigo(), "mismo genero");
+			}
+
+			if (textosIguales(cancionA->getAlbum(), cancionB->getAlbum()))
+			{
+				agregarRelacionCanciones(cancionA->getCodigo(), cancionB->getCodigo(), "mismo album");
+			}
+		}
+	}
+
+	for (int indicePlaylist = 0; indicePlaylist < playlists.contar(); ++indicePlaylist)
+	{
+		Playlist* playlist = playlists.obtenerPorPosicion(indicePlaylist);
+		if (playlist == nullptr)
+		{
+			continue;
+		}
+
+		ListaDoble<Cancion>& cancionesPlaylist = playlist->obtenerCanciones();
+		for (int indiceA = 0; indiceA < cancionesPlaylist.contar(); ++indiceA)
+		{
+			Cancion* cancionA = cancionesPlaylist.obtenerPorPosicion(indiceA);
+			if (cancionA == nullptr)
+			{
+				continue;
+			}
+
+			for (int indiceB = indiceA + 1; indiceB < cancionesPlaylist.contar(); ++indiceB)
+			{
+				Cancion* cancionB = cancionesPlaylist.obtenerPorPosicion(indiceB);
+				if (cancionB != nullptr)
+				{
+					agregarRelacionCanciones(cancionA->getCodigo(), cancionB->getCodigo(), "misma playlist");
+				}
+			}
+		}
+	}
+}
+
+ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesPorCancion(const string& codigoCancion)
+{
+	ListaSimple<RecomendacionCancion> recomendaciones;
+	if (codigoCancion.empty())
+	{
+		return recomendaciones;
+	}
+
+	if (grafoRecomendaciones.contarVertices() == 0)
+	{
+		construirGrafoRecomendaciones();
+	}
+
+	ListaSimple<RelacionGrafo<Cancion>> relacionados = grafoRecomendaciones.bfs(codigoCancion, 2);
+	for (int indice = 0; indice < relacionados.contar(); ++indice)
+	{
+		RelacionGrafo<Cancion>* relacionado = relacionados.obtenerPorPosicion(indice);
+		if (relacionado != nullptr && !textosIguales(relacionado->dato.getCodigo(), codigoCancion))
+		{
+			agregarRecomendacionUnica(
+				recomendaciones,
+				relacionado->dato,
+				relacionado->motivo,
+				calcularPuntajeMotivo(relacionado->motivo, relacionado->dato));
+		}
+	}
+
+	if (recomendaciones.contar() == 0)
+	{
+		ListaSimple<Cancion> top = obtenerTopCanciones(6);
+		for (int indice = 0; indice < top.contar(); ++indice)
+		{
+			Cancion* cancion = top.obtenerPorPosicion(indice);
+			if (cancion != nullptr && !textosIguales(cancion->getCodigo(), codigoCancion))
+			{
+				agregarRecomendacionUnica(recomendaciones, *cancion, "popular en UPlay", calcularPuntajeMotivo("popular en UPlay", *cancion));
+			}
+		}
+	}
+
+	return ordenarYLimitarRecomendaciones(recomendaciones, 8, true);
+}
+
+ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesParaTi(int limite)
+{
+	ListaSimple<RecomendacionCancion> acumuladas;
+	if (limite <= 0)
+	{
+		return acumuladas;
+	}
+
+	if (grafoRecomendaciones.contarVertices() == 0)
+	{
+		construirGrafoRecomendaciones();
+	}
+
+	ListaSimple<string> excluidos;
+
+	for (int indice = 0; indice < favoritos.contar(); ++indice)
+	{
+		Cancion* favorita = favoritos.obtenerPorPosicion(indice);
+		if (favorita != nullptr)
+		{
+			agregarCodigoUnico(excluidos, favorita->getCodigo());
+			acumularRelacionadasDesdeBase(acumuladas, excluidos, favorita->getCodigo(), "basado en tus favoritos", 3);
+		}
+	}
+
+	ListaSimple<Reproduccion> ultimas = obtenerUltimasReproducciones(5);
+	for (int indice = 0; indice < ultimas.contar(); ++indice)
+	{
+		Reproduccion* reproduccion = ultimas.obtenerPorPosicion(indice);
+		if (reproduccion != nullptr)
+		{
+			agregarCodigoUnico(excluidos, reproduccion->getCodigoCancion());
+			acumularRelacionadasDesdeBase(acumuladas, excluidos, reproduccion->getCodigoCancion(), "basado en tu historial", 2);
+		}
+	}
+
+	for (int indicePlaylist = 0; indicePlaylist < playlists.contar(); ++indicePlaylist)
+	{
+		Playlist* playlist = playlists.obtenerPorPosicion(indicePlaylist);
+		if (playlist == nullptr)
+		{
+			continue;
+		}
+
+		ListaDoble<Cancion>& cancionesPlaylist = playlist->obtenerCanciones();
+		for (int indiceCancion = 0; indiceCancion < cancionesPlaylist.contar(); ++indiceCancion)
+		{
+			Cancion* cancion = cancionesPlaylist.obtenerPorPosicion(indiceCancion);
+			if (cancion != nullptr)
+			{
+				agregarCodigoUnico(excluidos, cancion->getCodigo());
+				acumularRelacionadasDesdeBase(acumuladas, excluidos, cancion->getCodigo(), "basado en tus playlists", 2);
+			}
+		}
+	}
+
+	if (acumuladas.contar() == 0)
+	{
+		return obtenerRecomendacionesDescubrimiento(limite);
+	}
+
+	return ordenarYLimitarRecomendaciones(acumuladas, limite, true);
+}
+
+ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesPorFavoritos(int limite)
+{
+	ListaSimple<RecomendacionCancion> recomendaciones;
+	if (limite <= 0)
+	{
+		return recomendaciones;
+	}
+
+	ListaSimple<string> excluidos;
+	for (int indice = 0; indice < favoritos.contar(); ++indice)
+	{
+		Cancion* favorita = favoritos.obtenerPorPosicion(indice);
+		if (favorita != nullptr)
+		{
+			agregarCodigoUnico(excluidos, favorita->getCodigo());
+		}
+	}
+
+	for (int indice = 0; indice < favoritos.contar() && recomendaciones.contar() < limite; ++indice)
+	{
+		Cancion* favorita = favoritos.obtenerPorPosicion(indice);
+		if (favorita == nullptr)
+		{
+			continue;
+		}
+
+		acumularRelacionadasDesdeBase(recomendaciones, excluidos, favorita->getCodigo(), "basado en tus favoritos", 3);
+	}
+
+	if (recomendaciones.contar() == 0)
+	{
+		return obtenerRecomendacionesDescubrimiento(limite);
+	}
+
+	return ordenarYLimitarRecomendaciones(recomendaciones, limite, true);
+}
+
+ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesPorHistorial(int limite)
+{
+	ListaSimple<RecomendacionCancion> recomendaciones;
+	if (limite <= 0)
+	{
+		return recomendaciones;
+	}
+
+	ListaSimple<Reproduccion> ultimas = obtenerUltimasReproducciones(5);
+	ListaSimple<string> excluidos;
+	for (int indice = 0; indice < ultimas.contar(); ++indice)
+	{
+		Reproduccion* reproduccion = ultimas.obtenerPorPosicion(indice);
+		if (reproduccion != nullptr)
+		{
+			agregarCodigoUnico(excluidos, reproduccion->getCodigoCancion());
+		}
+	}
+
+	for (int indice = 0; indice < ultimas.contar() && recomendaciones.contar() < limite; ++indice)
+	{
+		Reproduccion* reproduccion = ultimas.obtenerPorPosicion(indice);
+		if (reproduccion == nullptr)
+		{
+			continue;
+		}
+
+		acumularRelacionadasDesdeBase(recomendaciones, excluidos, reproduccion->getCodigoCancion(), "basado en tu historial", 2);
+	}
+
+	if (recomendaciones.contar() == 0)
+	{
+		return obtenerRecomendacionesDescubrimiento(limite);
+	}
+
+	return ordenarYLimitarRecomendaciones(recomendaciones, limite, true);
+}
+
+ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesGenerales(int limite)
+{
+	ListaSimple<RecomendacionCancion> recomendaciones;
+	if (limite <= 0)
+	{
+		return recomendaciones;
+	}
+
+	ListaSimple<Cancion> top = obtenerTopCanciones(limite);
+	for (int indice = 0; indice < top.contar(); ++indice)
+	{
+		Cancion* cancion = top.obtenerPorPosicion(indice);
+		if (cancion != nullptr)
+		{
+			agregarRecomendacionUnica(recomendaciones, *cancion, "popular en UPlay", calcularPuntajeMotivo("popular en UPlay", *cancion));
+		}
+	}
+
+	return ordenarYLimitarRecomendaciones(recomendaciones, limite, false);
+}
+
+ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesDescubrimiento(int limite)
+{
+	ListaSimple<RecomendacionCancion> recomendaciones;
+	if (limite <= 0)
+	{
+		return recomendaciones;
+	}
+
+	ListaSimple<string> gustosBase;
+	for (int indice = 0; indice < favoritos.contar(); ++indice)
+	{
+		Cancion* favorita = favoritos.obtenerPorPosicion(indice);
+		if (favorita != nullptr)
+		{
+			agregarCodigoUnico(gustosBase, favorita->getCodigo());
+		}
+	}
+
+	ListaSimple<Reproduccion> ultimas = obtenerUltimasReproducciones(5);
+	for (int indice = 0; indice < ultimas.contar(); ++indice)
+	{
+		Reproduccion* reproduccion = ultimas.obtenerPorPosicion(indice);
+		if (reproduccion != nullptr)
+		{
+			agregarCodigoUnico(gustosBase, reproduccion->getCodigoCancion());
+		}
+	}
+
+	for (int indice = 0; indice < gustosBase.contar(); ++indice)
+	{
+		const string* codigoBase = gustosBase.obtenerPorPosicion(indice);
+		if (codigoBase != nullptr)
+		{
+			acumularRelacionadasDesdeBase(recomendaciones, gustosBase, *codigoBase, "descubrimiento", 1);
+		}
+	}
+
+	for (int indice = 0; indice < canciones.contar(); ++indice)
+	{
+		Cancion* cancion = canciones.obtenerPorPosicion(indice);
+		if (cancion == nullptr || contieneCodigo(gustosBase, cancion->getCodigo()))
+		{
+			continue;
+		}
+
+		int bonoDescubrimiento = cancion->getReproducciones() <= 5 ? 4 : (cancion->getReproducciones() <= 12 ? 2 : 1);
+		agregarRecomendacionUnica(recomendaciones, *cancion, "descubrimiento", bonoDescubrimiento);
+	}
+
+	if (recomendaciones.contar() == 0)
+	{
+		return obtenerRecomendacionesGenerales(limite);
+	}
+
+	return ordenarYLimitarRecomendaciones(recomendaciones, limite, true);
+}
+
 bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcion)
 {
 	if (nombre.empty() || buscarPlaylistPorNombreInterno(nombre) != nullptr)
@@ -378,6 +912,7 @@ bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcio
 	}
 
 	agregarPlaylistDemo(nombre, descripcion);
+	construirGrafoRecomendaciones();
 	return true;
 }
 
@@ -400,7 +935,13 @@ bool GestorMusical::agregarCancionAPlaylist(const string& codigoPlaylist, const 
 		return false;
 	}
 
-	return playlist->agregarCancion(*cancion);
+	const bool agregada = playlist->agregarCancion(*cancion);
+	if (agregada)
+	{
+		construirGrafoRecomendaciones();
+	}
+
+	return agregada;
 }
 
 bool GestorMusical::quitarCancionDePlaylist(const string& codigoPlaylist, const string& codigoCancion)
@@ -411,7 +952,13 @@ bool GestorMusical::quitarCancionDePlaylist(const string& codigoPlaylist, const 
 		return false;
 	}
 
-	return playlist->quitarCancionPorCodigo(codigoCancion);
+	const bool eliminada = playlist->quitarCancionPorCodigo(codigoCancion);
+	if (eliminada)
+	{
+		construirGrafoRecomendaciones();
+	}
+
+	return eliminada;
 }
 
 ListaDoble<Cancion>* GestorMusical::obtenerCancionesDePlaylist(const string& codigoPlaylist)

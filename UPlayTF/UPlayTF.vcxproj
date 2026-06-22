@@ -133,6 +133,7 @@
     <ClInclude Include="Entidades\Playlist.h" />
     <ClInclude Include="Entidades\Reproduccion.h" />
     <ClInclude Include="Estructuras\Cola.h" />
+    <ClInclude Include="Estructuras\Grafo.h" />
     <ClInclude Include="Estructuras\Heap.h" />
     <ClInclude Include="Estructuras\ListaDoble.h" />
     <ClInclude Include="Estructuras\ListaSimple.h" />

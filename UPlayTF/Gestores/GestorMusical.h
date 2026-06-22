@@ -9,10 +9,28 @@
 #include "../Estructuras/Cola.h"
 #include "../Estructuras/ListaDoble.h"
 #include "../Estructuras/ListaSimple.h"
+#include "../Estructuras/Grafo.h"
 #include "../Estructuras/Heap.h"
 #include "../Estructuras/Pila.h"
 
 using namespace std;
+
+struct RecomendacionCancion
+{
+	Cancion cancion;
+	string motivo;
+	int puntaje;
+
+	RecomendacionCancion()
+		: puntaje(0)
+	{
+	}
+
+	RecomendacionCancion(const Cancion& cancionValor, const string& motivoValor, int puntajeValor = 0)
+		: cancion(cancionValor), motivo(motivoValor), puntaje(puntajeValor)
+	{
+	}
+};
 
 class GestorMusical
 {
@@ -24,6 +42,7 @@ private:
 	Pila<Reproduccion> historial;
 	Cola<Cancion> colaReproduccion;
 	Heap<Cancion> rankingReproducciones;
+	Grafo<Cancion> grafoRecomendaciones;
 	Cancion cancionActual;
 	bool hayCancionActual;
 
@@ -39,6 +58,18 @@ private:
 	void agregarPlaylistDemo(const string& nombre, const string& descripcion);
 	void actualizarFavoritosInternos();
 	void sincronizarPlaylistsConCanciones();
+	void agregarRelacionCanciones(const string& codigoOrigen, const string& codigoDestino, const string& motivo);
+	void agregarRecomendacionUnica(ListaSimple<RecomendacionCancion>& lista, const Cancion& cancion, const string& motivo, int puntaje = 0);
+	void agregarCodigoUnico(ListaSimple<string>& codigos, const string& codigo);
+	bool contieneCodigo(const ListaSimple<string>& codigos, const string& codigo) const;
+	int calcularPuntajeMotivo(const string& motivo, const Cancion& cancion) const;
+	void acumularRelacionadasDesdeBase(
+		ListaSimple<RecomendacionCancion>& acumulado,
+		ListaSimple<string>& excluidos,
+		const string& codigoBase,
+		const string& motivoBase,
+		int bonoBase);
+	ListaSimple<RecomendacionCancion> ordenarYLimitarRecomendaciones(const ListaSimple<RecomendacionCancion>& recomendaciones, int limite, bool priorizarPocoReproducidas);
 	Cancion* buscarCancionPorCodigoInterno(const string& codigo);
 	Cancion* buscarCancionPorTituloInterno(const string& titulo);
 	Playlist* buscarPlaylistPorCodigoInterno(const string& codigo);
@@ -66,6 +97,13 @@ public:
 	ListaSimple<Cancion> obtenerRankingPorReproducciones();
 	ListaSimple<Cancion> obtenerTopCanciones(int cantidad);
 	void reconstruirRanking();
+	void construirGrafoRecomendaciones();
+	ListaSimple<RecomendacionCancion> obtenerRecomendacionesParaTi(int limite);
+	ListaSimple<RecomendacionCancion> obtenerRecomendacionesPorCancion(const string& codigoCancion);
+	ListaSimple<RecomendacionCancion> obtenerRecomendacionesPorFavoritos(int limite);
+	ListaSimple<RecomendacionCancion> obtenerRecomendacionesPorHistorial(int limite);
+	ListaSimple<RecomendacionCancion> obtenerRecomendacionesGenerales(int limite);
+	ListaSimple<RecomendacionCancion> obtenerRecomendacionesDescubrimiento(int limite);
 	bool crearPlaylist(const string& nombre, const string& descripcion);
 	Playlist* buscarPlaylistPorCodigo(const string& codigo);
 	Playlist* buscarPlaylistPorNombre(const string& nombre);
