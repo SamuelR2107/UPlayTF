@@ -62,6 +62,12 @@
     <ClInclude Include="Estructuras\ListaSimple.h">
       <Filter>Header Files\Estructuras</Filter>
     </ClInclude>
+    <ClInclude Include="Estructuras\NodoDoble.h">
+      <Filter>Header Files\Estructuras</Filter>
+    </ClInclude>
+    <ClInclude Include="Estructuras\ListaDoble.h">
+      <Filter>Header Files\Estructuras</Filter>
+    </ClInclude>
     <ClInclude Include="Gestores\GestorMusical.h">
       <Filter>Header Files\Gestores</Filter>
     </ClInclude>

@@ -33,11 +33,26 @@ namespace UPlayTF {
 			this->buttonReproducirBusqueda = nullptr;
 			this->labelEstadoBusqueda = nullptr;
 			this->dataGridViewBuscar = nullptr;
+			this->textBoxNombrePlaylist = nullptr;
+			this->textBoxDescripcionPlaylist = nullptr;
+			this->buttonCrearPlaylist = nullptr;
+			this->dataGridViewPlaylists = nullptr;
+			this->labelPlaylistSeleccionada = nullptr;
+			this->buttonReproducirCancionPlaylist = nullptr;
+			this->buttonQuitarCancionPlaylist = nullptr;
+			this->dataGridViewCancionesPlaylist = nullptr;
+			this->textBoxFiltroCancionesPlaylist = nullptr;
+			this->buttonFiltrarCancionesPlaylist = nullptr;
+			this->buttonLimpiarCancionesPlaylist = nullptr;
+			this->buttonAgregarCancionPlaylist = nullptr;
+			this->dataGridViewCancionesDisponiblesPlaylist = nullptr;
 			this->buttonReproducirFavorito = nullptr;
 			this->dataGridViewFavoritos = nullptr;
+			this->codigoPlaylistActiva = String::Empty;
 			this->progresoActual = 0;
 			this->duracionActual = 0;
 			this->reproduciendo = false;
+			this->actualizandoPlaylistUI = false;
 
 			InitializeComponent();
 			inicializarGestor();
@@ -106,13 +121,29 @@ namespace UPlayTF {
 		System::Windows::Forms::Label^ labelEstadoBusqueda;
 		System::Windows::Forms::DataGridView^ dataGridViewBuscar;
 
+		System::Windows::Forms::TextBox^ textBoxNombrePlaylist;
+		System::Windows::Forms::TextBox^ textBoxDescripcionPlaylist;
+		System::Windows::Forms::Button^ buttonCrearPlaylist;
+		System::Windows::Forms::DataGridView^ dataGridViewPlaylists;
+		System::Windows::Forms::Label^ labelPlaylistSeleccionada;
+		System::Windows::Forms::Button^ buttonReproducirCancionPlaylist;
+		System::Windows::Forms::Button^ buttonQuitarCancionPlaylist;
+		System::Windows::Forms::DataGridView^ dataGridViewCancionesPlaylist;
+		System::Windows::Forms::TextBox^ textBoxFiltroCancionesPlaylist;
+		System::Windows::Forms::Button^ buttonFiltrarCancionesPlaylist;
+		System::Windows::Forms::Button^ buttonLimpiarCancionesPlaylist;
+		System::Windows::Forms::Button^ buttonAgregarCancionPlaylist;
+		System::Windows::Forms::DataGridView^ dataGridViewCancionesDisponiblesPlaylist;
+
 		System::Windows::Forms::Button^ buttonReproducirFavorito;
 		System::Windows::Forms::DataGridView^ dataGridViewFavoritos;
 
 		GestorMusical* gestor;
+		System::String^ codigoPlaylistActiva;
 		int progresoActual;
 		int duracionActual;
 		bool reproduciendo;
+		bool actualizandoPlaylistUI;
 
 		void inicializarGestor();
 		void configurarEstiloBase();
@@ -130,15 +161,24 @@ namespace UPlayTF {
 		std::string convertirAStdString(System::String^ texto);
 		std::string obtenerTextoSeguro(System::Windows::Forms::TextBox^ cuadroTexto);
 		std::string obtenerCodigoSeleccionado(System::Windows::Forms::DataGridView^ tabla);
+		std::string obtenerCodigoPlaylistSeleccionada();
 
 		void configurarTablaCanciones(System::Windows::Forms::DataGridView^ tabla);
+		void configurarTablaPlaylists(System::Windows::Forms::DataGridView^ tabla);
 		void agregarCancionATabla(System::Windows::Forms::DataGridView^ tabla, const ::Cancion& cancion);
 		void poblarTablaCanciones(System::Windows::Forms::DataGridView^ tabla, ListaSimple<::Cancion>& lista);
+		void poblarTablaCanciones(System::Windows::Forms::DataGridView^ tabla, ListaDoble<::Cancion>& lista);
 		void cargarCatalogoEnTabla(const std::string& filtro);
 		void cargarBusquedaEnTabla(const std::string& filtro);
+		void cargarPlaylistsEnTabla();
+		void cargarCancionesPlaylistEnTabla(const std::string& codigoPlaylist);
+		void cargarCancionesDisponiblesPlaylistEnTabla(const std::string& filtro);
 		void cargarFavoritosEnTabla();
 		void reproducirCancionSeleccionada(System::Windows::Forms::DataGridView^ tabla);
+		void reproducirCancionPlaylistSeleccionada();
 		void alternarFavoritoSeleccionado(System::Windows::Forms::DataGridView^ tabla);
+		void agregarCancionAPlaylistSeleccionada();
+		void quitarCancionDePlaylistSeleccionada();
 
 		void limpiarPanelContenido();
 		void mostrarPantallaSimple(String^ titulo, String^ descripcion, String^ textoPlaceholder);
@@ -178,9 +218,17 @@ namespace UPlayTF {
 		System::Void buttonBuscarGeneral_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarGeneral_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirBusqueda_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonCrearPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonFiltrarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonLimpiarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonAgregarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonReproducirCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonQuitarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e);
+		System::Void dataGridViewPlaylists_SelectionChanged(System::Object^ sender, System::EventArgs^ e);
 		System::Void dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
+		System::Void dataGridViewCancionesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 
 #pragma region Windows Form Designer generated code
 		/// <summary>

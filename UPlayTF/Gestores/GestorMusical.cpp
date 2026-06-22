@@ -2,6 +2,8 @@
 
 #include <algorithm>
 #include <cctype>
+#include <iomanip>
+#include <sstream>
 
 using namespace std;
 
@@ -45,6 +47,13 @@ void GestorMusical::agregarCancionDemo(
 		false));
 }
 
+void GestorMusical::agregarPlaylistDemo(const string& nombre, const string& descripcion)
+{
+	ostringstream codigo;
+	codigo << "PL" << setw(3) << setfill('0') << (playlists.contar() + 1);
+	playlists.agregarFinal(Playlist(codigo.str(), nombre, descripcion));
+}
+
 void GestorMusical::actualizarFavoritosInternos()
 {
 	favoritos.limpiar();
@@ -55,6 +64,34 @@ void GestorMusical::actualizarFavoritosInternos()
 		if (cancion != nullptr && cancion->getEsFavorita())
 		{
 			favoritos.agregarFinal(*cancion);
+		}
+	}
+}
+
+void GestorMusical::sincronizarPlaylistsConCanciones()
+{
+	for (int indicePlaylist = 0; indicePlaylist < playlists.contar(); ++indicePlaylist)
+	{
+		Playlist* playlist = playlists.obtenerPorPosicion(indicePlaylist);
+		if (playlist == nullptr)
+		{
+			continue;
+		}
+
+		ListaDoble<Cancion>& cancionesPlaylist = playlist->obtenerCanciones();
+		for (int indiceCancion = 0; indiceCancion < cancionesPlaylist.contar(); ++indiceCancion)
+		{
+			Cancion* cancionPlaylist = cancionesPlaylist.obtenerPorPosicion(indiceCancion);
+			if (cancionPlaylist == nullptr)
+			{
+				continue;
+			}
+
+			Cancion* cancionBase = buscarCancionPorCodigoInterno(cancionPlaylist->getCodigo());
+			if (cancionBase != nullptr)
+			{
+				*cancionPlaylist = *cancionBase;
+			}
 		}
 	}
 }
@@ -87,6 +124,34 @@ Cancion* GestorMusical::buscarCancionPorTituloInterno(const string& titulo)
 	return nullptr;
 }
 
+Playlist* GestorMusical::buscarPlaylistPorCodigoInterno(const string& codigo)
+{
+	for (int indice = 0; indice < playlists.contar(); ++indice)
+	{
+		Playlist* playlist = playlists.obtenerPorPosicion(indice);
+		if (playlist != nullptr && textosIguales(playlist->getCodigo(), codigo))
+		{
+			return playlist;
+		}
+	}
+
+	return nullptr;
+}
+
+Playlist* GestorMusical::buscarPlaylistPorNombreInterno(const string& nombre)
+{
+	for (int indice = 0; indice < playlists.contar(); ++indice)
+	{
+		Playlist* playlist = playlists.obtenerPorPosicion(indice);
+		if (playlist != nullptr && textosIguales(playlist->getNombre(), nombre))
+		{
+			return playlist;
+		}
+	}
+
+	return nullptr;
+}
+
 void GestorMusical::establecerCancionActual(Cancion* cancion)
 {
 	if (cancion == nullptr)
@@ -98,6 +163,7 @@ void GestorMusical::establecerCancionActual(Cancion* cancion)
 	cancionActual = *cancion;
 	hayCancionActual = true;
 	actualizarFavoritosInternos();
+	sincronizarPlaylistsConCanciones();
 }
 
 bool GestorMusical::textosIguales(const string& textoA, const string& textoB)
@@ -109,6 +175,7 @@ void GestorMusical::cargarDatosIniciales()
 {
 	canciones.limpiar();
 	favoritos.limpiar();
+	playlists.limpiar();
 	cancionActual = Cancion();
 	hayCancionActual = false;
 	usuarioActivo = PerfilUsuario("USR001", "Samuel Rodriguez", "Samuel Rodriguez");
@@ -129,6 +196,37 @@ void GestorMusical::cargarDatosIniciales()
 	agregarCancionDemo("C014", "Hotel California", "Eagles", "Hotel California", "Rock", 390, 1976, 20);
 
 	actualizarFavoritosInternos();
+	cargarPlaylistsIniciales();
+	sincronizarPlaylistsConCanciones();
+}
+
+void GestorMusical::cargarPlaylistsIniciales()
+{
+	playlists.limpiar();
+
+	agregarPlaylistDemo("Para programar", "Mezcla enfocada para estudiar y programar.");
+	agregarPlaylistDemo("Urbano favorito", "Temas urbanos para mantener energia alta.");
+	agregarPlaylistDemo("Pop internacional", "Seleccion pop de distintos momentos.");
+	agregarPlaylistDemo("Rock y clasicos", "Canciones esenciales para volver a escuchar.");
+	agregarPlaylistDemo("Relajado", "Una seleccion suave para bajar el ritmo.");
+
+	agregarCancionAPlaylist("PL001", "C003");
+	agregarCancionAPlaylist("PL001", "C004");
+	agregarCancionAPlaylist("PL001", "C013");
+	agregarCancionAPlaylist("PL002", "C001");
+	agregarCancionAPlaylist("PL002", "C002");
+	agregarCancionAPlaylist("PL002", "C012");
+	agregarCancionAPlaylist("PL003", "C003");
+	agregarCancionAPlaylist("PL003", "C005");
+	agregarCancionAPlaylist("PL003", "C009");
+	agregarCancionAPlaylist("PL003", "C010");
+	agregarCancionAPlaylist("PL004", "C006");
+	agregarCancionAPlaylist("PL004", "C007");
+	agregarCancionAPlaylist("PL004", "C011");
+	agregarCancionAPlaylist("PL004", "C014");
+	agregarCancionAPlaylist("PL005", "C004");
+	agregarCancionAPlaylist("PL005", "C008");
+	agregarCancionAPlaylist("PL005", "C013");
 }
 
 PerfilUsuario& GestorMusical::obtenerUsuarioActivo()
@@ -160,6 +258,77 @@ ListaSimple<Cancion> GestorMusical::buscarCancionesPorTexto(const string& texto)
 ListaSimple<Cancion>& GestorMusical::obtenerFavoritos()
 {
 	return favoritos;
+}
+
+ListaSimple<Playlist>& GestorMusical::obtenerPlaylists()
+{
+	return playlists;
+}
+
+bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcion)
+{
+	if (nombre.empty() || buscarPlaylistPorNombreInterno(nombre) != nullptr)
+	{
+		return false;
+	}
+
+	agregarPlaylistDemo(nombre, descripcion);
+	return true;
+}
+
+Playlist* GestorMusical::buscarPlaylistPorCodigo(const string& codigo)
+{
+	return buscarPlaylistPorCodigoInterno(codigo);
+}
+
+Playlist* GestorMusical::buscarPlaylistPorNombre(const string& nombre)
+{
+	return buscarPlaylistPorNombreInterno(nombre);
+}
+
+bool GestorMusical::agregarCancionAPlaylist(const string& codigoPlaylist, const string& codigoCancion)
+{
+	Playlist* playlist = buscarPlaylistPorCodigoInterno(codigoPlaylist);
+	Cancion* cancion = buscarCancionPorCodigoInterno(codigoCancion);
+	if (playlist == nullptr || cancion == nullptr)
+	{
+		return false;
+	}
+
+	return playlist->agregarCancion(*cancion);
+}
+
+bool GestorMusical::quitarCancionDePlaylist(const string& codigoPlaylist, const string& codigoCancion)
+{
+	Playlist* playlist = buscarPlaylistPorCodigoInterno(codigoPlaylist);
+	if (playlist == nullptr)
+	{
+		return false;
+	}
+
+	return playlist->quitarCancionPorCodigo(codigoCancion);
+}
+
+ListaDoble<Cancion>* GestorMusical::obtenerCancionesDePlaylist(const string& codigoPlaylist)
+{
+	Playlist* playlist = buscarPlaylistPorCodigoInterno(codigoPlaylist);
+	if (playlist == nullptr)
+	{
+		return nullptr;
+	}
+
+	return &playlist->obtenerCanciones();
+}
+
+bool GestorMusical::reproducirCancionDePlaylist(const string& codigoPlaylist, const string& codigoCancion)
+{
+	Playlist* playlist = buscarPlaylistPorCodigoInterno(codigoPlaylist);
+	if (playlist == nullptr || !playlist->contieneCancion(codigoCancion))
+	{
+		return false;
+	}
+
+	return reproducirCancionPorCodigo(codigoCancion);
 }
 
 bool GestorMusical::reproducirCancionPorTitulo(const string& titulo)
@@ -196,6 +365,7 @@ bool GestorMusical::alternarFavoritoPorTitulo(const string& titulo)
 
 	cancion->alternarFavorito();
 	actualizarFavoritosInternos();
+	sincronizarPlaylistsConCanciones();
 	return true;
 }
 
@@ -209,6 +379,7 @@ bool GestorMusical::alternarFavoritoPorCodigo(const string& codigo)
 
 	cancion->alternarFavorito();
 	actualizarFavoritosInternos();
+	sincronizarPlaylistsConCanciones();
 	return true;
 }
 
