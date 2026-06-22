@@ -40,10 +40,12 @@ namespace UPlayTF {
 			this->labelPlaylistSeleccionada = nullptr;
 			this->buttonReproducirCancionPlaylist = nullptr;
 			this->buttonQuitarCancionPlaylist = nullptr;
+			this->buttonAbrirAgregarCancionesPlaylist = nullptr;
 			this->dataGridViewCancionesPlaylist = nullptr;
 			this->textBoxFiltroCancionesPlaylist = nullptr;
 			this->buttonFiltrarCancionesPlaylist = nullptr;
 			this->buttonLimpiarCancionesPlaylist = nullptr;
+			this->buttonVolverPlaylists = nullptr;
 			this->buttonAgregarCancionPlaylist = nullptr;
 			this->dataGridViewCancionesDisponiblesPlaylist = nullptr;
 			this->buttonReproducirFavorito = nullptr;
@@ -128,10 +130,12 @@ namespace UPlayTF {
 		System::Windows::Forms::Label^ labelPlaylistSeleccionada;
 		System::Windows::Forms::Button^ buttonReproducirCancionPlaylist;
 		System::Windows::Forms::Button^ buttonQuitarCancionPlaylist;
+		System::Windows::Forms::Button^ buttonAbrirAgregarCancionesPlaylist;
 		System::Windows::Forms::DataGridView^ dataGridViewCancionesPlaylist;
 		System::Windows::Forms::TextBox^ textBoxFiltroCancionesPlaylist;
 		System::Windows::Forms::Button^ buttonFiltrarCancionesPlaylist;
 		System::Windows::Forms::Button^ buttonLimpiarCancionesPlaylist;
+		System::Windows::Forms::Button^ buttonVolverPlaylists;
 		System::Windows::Forms::Button^ buttonAgregarCancionPlaylist;
 		System::Windows::Forms::DataGridView^ dataGridViewCancionesDisponiblesPlaylist;
 
@@ -162,6 +166,7 @@ namespace UPlayTF {
 		std::string obtenerTextoSeguro(System::Windows::Forms::TextBox^ cuadroTexto);
 		std::string obtenerCodigoSeleccionado(System::Windows::Forms::DataGridView^ tabla);
 		std::string obtenerCodigoPlaylistSeleccionada();
+		System::String^ obtenerNombrePlaylistActiva();
 
 		void configurarTablaCanciones(System::Windows::Forms::DataGridView^ tabla);
 		void configurarTablaPlaylists(System::Windows::Forms::DataGridView^ tabla);
@@ -194,6 +199,7 @@ namespace UPlayTF {
 		void mostrarCatalogo();
 		void mostrarBiblioteca();
 		void mostrarPlaylists();
+		void mostrarPlaylistsAgregarCanciones();
 		void mostrarFavoritos();
 		void mostrarRanking();
 		void mostrarRecomendaciones();
@@ -221,6 +227,8 @@ namespace UPlayTF {
 		System::Void buttonCrearPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonFiltrarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonAbrirAgregarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonVolverPlaylists_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAgregarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonQuitarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);

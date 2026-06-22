@@ -123,10 +123,12 @@ namespace UPlayTF {
 		this->labelPlaylistSeleccionada = nullptr;
 		this->buttonReproducirCancionPlaylist = nullptr;
 		this->buttonQuitarCancionPlaylist = nullptr;
+		this->buttonAbrirAgregarCancionesPlaylist = nullptr;
 		this->dataGridViewCancionesPlaylist = nullptr;
 		this->textBoxFiltroCancionesPlaylist = nullptr;
 		this->buttonFiltrarCancionesPlaylist = nullptr;
 		this->buttonLimpiarCancionesPlaylist = nullptr;
+		this->buttonVolverPlaylists = nullptr;
 		this->buttonAgregarCancionPlaylist = nullptr;
 		this->dataGridViewCancionesDisponiblesPlaylist = nullptr;
 		this->buttonReproducirFavorito = nullptr;
@@ -255,6 +257,28 @@ namespace UPlayTF {
 		}
 
 		return convertirAStdString(this->codigoPlaylistActiva);
+	}
+
+	String^ MainForm::obtenerNombrePlaylistActiva()
+	{
+		if (this->gestor == nullptr)
+		{
+			return L"playlist seleccionada";
+		}
+
+		const std::string codigoPlaylist = obtenerCodigoPlaylistSeleccionada();
+		if (codigoPlaylist.empty())
+		{
+			return L"playlist seleccionada";
+		}
+
+		::Playlist* playlist = this->gestor->buscarPlaylistPorCodigo(codigoPlaylist);
+		if (playlist == nullptr)
+		{
+			return L"playlist seleccionada";
+		}
+
+		return convertirAStringClr(playlist->getNombre());
 	}
 
 	void MainForm::configurarTablaCanciones(DataGridView^ tabla)
@@ -1126,12 +1150,11 @@ namespace UPlayTF {
 		TableLayoutPanel^ layoutPantalla = gcnew TableLayoutPanel();
 		layoutPantalla->Dock = DockStyle::Fill;
 		layoutPantalla->ColumnCount = 1;
-		layoutPantalla->RowCount = 3;
+		layoutPantalla->RowCount = 2;
 		layoutPantalla->BackColor = Color::Transparent;
 		layoutPantalla->Padding = System::Windows::Forms::Padding(0);
 		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 138));
-		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 52.0f));
-		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 48.0f));
+		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 
 		Panel^ panelCrear = gcnew Panel();
 		panelCrear->BackColor = Color::FromArgb(24, 32, 32);
@@ -1277,10 +1300,15 @@ namespace UPlayTF {
 
 		this->buttonQuitarCancionPlaylist = crearBotonAccion(L"Quitar de playlist", gcnew System::EventHandler(this, &MainForm::buttonQuitarCancionPlaylist_Click), false);
 		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(180, 34);
-		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0);
+		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), true);
+		this->buttonAbrirAgregarCancionesPlaylist->Size = System::Drawing::Size(170, 34);
+		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0);
 
 		flujoAccionesPlaylist->Controls->Add(this->buttonReproducirCancionPlaylist);
 		flujoAccionesPlaylist->Controls->Add(this->buttonQuitarCancionPlaylist);
+		flujoAccionesPlaylist->Controls->Add(this->buttonAbrirAgregarCancionesPlaylist);
 		panelAccionesPlaylist->Controls->Add(flujoAccionesPlaylist);
 
 		this->dataGridViewCancionesPlaylist = gcnew DataGridView();
@@ -1299,58 +1327,95 @@ namespace UPlayTF {
 		panelCancionesPlaylist->Controls->Add(this->labelPlaylistSeleccionada);
 		layoutPrincipal->Controls->Add(panelCancionesPlaylist, 1, 0);
 
-		Panel^ panelAgregar = gcnew Panel();
-		panelAgregar->Dock = DockStyle::Fill;
-		panelAgregar->BackColor = Color::FromArgb(24, 32, 32);
-		panelAgregar->BorderStyle = BorderStyle::FixedSingle;
-		panelAgregar->Padding = System::Windows::Forms::Padding(16);
-		panelAgregar->Margin = System::Windows::Forms::Padding(0);
+		layoutPantalla->Controls->Add(panelCrear, 0, 0);
+		layoutPantalla->Controls->Add(layoutPrincipal, 0, 1);
 
-		Label^ labelAgregar = gcnew Label();
-		labelAgregar->AutoSize = false;
-		labelAgregar->Dock = DockStyle::Top;
-		labelAgregar->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
-		labelAgregar->ForeColor = Color::White;
-		labelAgregar->Height = 30;
-		labelAgregar->Text = L"Agregar canciones";
+		raiz->Controls->Add(layoutPantalla);
+		raiz->Controls->Add(encabezado);
+		this->panelContenido->Controls->Add(raiz);
 
-		Panel^ panelFiltroCanciones = gcnew Panel();
-		panelFiltroCanciones->Dock = DockStyle::Top;
-		panelFiltroCanciones->Height = 46;
+		cargarPlaylistsEnTabla();
+	}
+
+	void MainForm::mostrarPlaylistsAgregarCanciones()
+	{
+		actualizarBotonActivo(this->buttonPlaylists);
+		limpiarPanelContenido();
+
+		if (this->gestor == nullptr || obtenerCodigoPlaylistSeleccionada().empty())
+		{
+			MessageBox::Show(L"Selecciona una playlist primero.", L"UPlay");
+			mostrarPlaylists();
+			return;
+		}
+
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
+
+		String^ nombrePlaylist = obtenerNombrePlaylistActiva();
+		Panel^ encabezado = crearEncabezadoPantalla(
+			L"Agregar canciones a: " + nombrePlaylist,
+			L"Busca canciones del catalogo y agregalas a esta playlist."
+		);
+
+		TableLayoutPanel^ layoutPantalla = gcnew TableLayoutPanel();
+		layoutPantalla->Dock = DockStyle::Fill;
+		layoutPantalla->ColumnCount = 1;
+		layoutPantalla->RowCount = 2;
+		layoutPantalla->BackColor = Color::Transparent;
+		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 74));
+		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+
+		Panel^ panelFiltro = gcnew Panel();
+		panelFiltro->BackColor = Color::FromArgb(24, 32, 32);
+		panelFiltro->BorderStyle = BorderStyle::FixedSingle;
+		panelFiltro->Dock = DockStyle::Fill;
+		panelFiltro->Margin = System::Windows::Forms::Padding(0, 0, 0, 18);
+		panelFiltro->Padding = System::Windows::Forms::Padding(16, 12, 16, 12);
 
 		TableLayoutPanel^ layoutFiltro = gcnew TableLayoutPanel();
 		layoutFiltro->Dock = DockStyle::Fill;
-		layoutFiltro->ColumnCount = 3;
+		layoutFiltro->ColumnCount = 4;
 		layoutFiltro->RowCount = 1;
 		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
 		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 118));
 		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 118));
+		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 168));
 		layoutFiltro->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 
 		this->textBoxFiltroCancionesPlaylist = crearCajaTextoBase();
 		this->textBoxFiltroCancionesPlaylist->Dock = DockStyle::Fill;
-		this->textBoxFiltroCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 6, 14, 0);
+		this->textBoxFiltroCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 2, 14, 0);
 
 		this->buttonFiltrarCancionesPlaylist = crearBotonAccion(L"Filtrar", gcnew System::EventHandler(this, &MainForm::buttonFiltrarCancionesPlaylist_Click), true);
 		this->buttonFiltrarCancionesPlaylist->Dock = DockStyle::Fill;
-		this->buttonFiltrarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 4, 10, 0);
-		this->buttonFiltrarCancionesPlaylist->Size = System::Drawing::Size(108, 34);
+		this->buttonFiltrarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 10, 0);
 
 		this->buttonLimpiarCancionesPlaylist = crearBotonAccion(L"Limpiar", gcnew System::EventHandler(this, &MainForm::buttonLimpiarCancionesPlaylist_Click), false);
 		this->buttonLimpiarCancionesPlaylist->Dock = DockStyle::Fill;
-		this->buttonLimpiarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 4, 0, 0);
-		this->buttonLimpiarCancionesPlaylist->Size = System::Drawing::Size(108, 34);
+		this->buttonLimpiarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 10, 0);
+
+		this->buttonVolverPlaylists = crearBotonAccion(L"Volver a playlists", gcnew System::EventHandler(this, &MainForm::buttonVolverPlaylists_Click), false);
+		this->buttonVolverPlaylists->Dock = DockStyle::Fill;
+		this->buttonVolverPlaylists->Margin = System::Windows::Forms::Padding(0);
 
 		layoutFiltro->Controls->Add(this->textBoxFiltroCancionesPlaylist, 0, 0);
 		layoutFiltro->Controls->Add(this->buttonFiltrarCancionesPlaylist, 1, 0);
 		layoutFiltro->Controls->Add(this->buttonLimpiarCancionesPlaylist, 2, 0);
-		panelFiltroCanciones->Controls->Add(layoutFiltro);
+		layoutFiltro->Controls->Add(this->buttonVolverPlaylists, 3, 0);
+		panelFiltro->Controls->Add(layoutFiltro);
+
+		Panel^ panelTabla = gcnew Panel();
+		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
+		panelTabla->BorderStyle = BorderStyle::FixedSingle;
+		panelTabla->Dock = DockStyle::Fill;
+		panelTabla->Padding = System::Windows::Forms::Padding(16);
 
 		Panel^ panelAgregarAccion = gcnew Panel();
 		panelAgregarAccion->Dock = DockStyle::Bottom;
 		panelAgregarAccion->Height = 52;
 
-		this->buttonAgregarCancionPlaylist = crearBotonAccion(L"Agregar a playlist", gcnew System::EventHandler(this, &MainForm::buttonAgregarCancionPlaylist_Click), false);
+		this->buttonAgregarCancionPlaylist = crearBotonAccion(L"Agregar a playlist", gcnew System::EventHandler(this, &MainForm::buttonAgregarCancionPlaylist_Click), true);
 		this->buttonAgregarCancionPlaylist->Location = System::Drawing::Point(0, 8);
 		this->buttonAgregarCancionPlaylist->Size = System::Drawing::Size(180, 34);
 		panelAgregarAccion->Controls->Add(this->buttonAgregarCancionPlaylist);
@@ -1365,19 +1430,16 @@ namespace UPlayTF {
 		this->dataGridViewCancionesDisponiblesPlaylist->Columns[L"colReproducciones"]->FillWeight = 10;
 		this->dataGridViewCancionesDisponiblesPlaylist->Columns[L"colFavorito"]->FillWeight = 8;
 
-		panelAgregar->Controls->Add(this->dataGridViewCancionesDisponiblesPlaylist);
-		panelAgregar->Controls->Add(panelAgregarAccion);
-		panelAgregar->Controls->Add(panelFiltroCanciones);
-		panelAgregar->Controls->Add(labelAgregar);
-		layoutPantalla->Controls->Add(panelCrear, 0, 0);
-		layoutPantalla->Controls->Add(layoutPrincipal, 0, 1);
-		layoutPantalla->Controls->Add(panelAgregar, 0, 2);
+		panelTabla->Controls->Add(this->dataGridViewCancionesDisponiblesPlaylist);
+		panelTabla->Controls->Add(panelAgregarAccion);
+
+		layoutPantalla->Controls->Add(panelFiltro, 0, 0);
+		layoutPantalla->Controls->Add(panelTabla, 0, 1);
 
 		raiz->Controls->Add(layoutPantalla);
 		raiz->Controls->Add(encabezado);
 		this->panelContenido->Controls->Add(raiz);
 
-		cargarPlaylistsEnTabla();
 		cargarCancionesDisponiblesPlaylistEnTabla(std::string());
 	}
 
@@ -1618,6 +1680,22 @@ namespace UPlayTF {
 		}
 
 		cargarCancionesDisponiblesPlaylistEnTabla(std::string());
+	}
+
+	System::Void MainForm::buttonAbrirAgregarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (obtenerCodigoPlaylistSeleccionada().empty())
+		{
+			MessageBox::Show(L"Selecciona una playlist primero.", L"UPlay");
+			return;
+		}
+
+		mostrarPlaylistsAgregarCanciones();
+	}
+
+	System::Void MainForm::buttonVolverPlaylists_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		mostrarPlaylists();
 	}
 
 	System::Void MainForm::buttonAgregarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
