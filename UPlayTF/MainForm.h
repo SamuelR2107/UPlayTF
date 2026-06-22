@@ -131,6 +131,7 @@ namespace UPlayTF {
 		System::Windows::Forms::Panel^ panelSidebar;
 		System::Windows::Forms::Panel^ panelContenido;
 		System::Windows::Forms::Panel^ panelReproductor;
+		System::Windows::Forms::PictureBox^ pictureBoxMarca;
 		System::Windows::Forms::Label^ labelMarca;
 		System::Windows::Forms::Label^ labelUsuario;
 		System::Windows::Forms::Button^ buttonInicio;
@@ -232,6 +233,7 @@ namespace UPlayTF {
 
 		void inicializarGestor();
 		void configurarEstiloBase();
+		void configurarMarcaSidebar();
 		void actualizarBotonActivo(System::Windows::Forms::Button^ botonActivo);
 		void actualizarEstadoReproductor();
 		void actualizarPantallasCanciones();
@@ -378,6 +380,7 @@ namespace UPlayTF {
 		{
 			this->components = (gcnew System::ComponentModel::Container());
 			this->panelSidebar = (gcnew System::Windows::Forms::Panel());
+			this->pictureBoxMarca = (gcnew System::Windows::Forms::PictureBox());
 			this->labelUsuario = (gcnew System::Windows::Forms::Label());
 			this->labelMarca = (gcnew System::Windows::Forms::Label());
 			this->buttonInicio = this->crearBotonSidebar(L"Inicio", gcnew System::EventHandler(this, &MainForm::buttonInicio_Click));
@@ -406,6 +409,7 @@ namespace UPlayTF {
 				static_cast<System::Int32>(static_cast<System::Byte>(10)),
 				static_cast<System::Int32>(static_cast<System::Byte>(10)));
 			this->panelSidebar->Controls->Add(this->labelUsuario);
+			this->panelSidebar->Controls->Add(this->pictureBoxMarca);
 			this->panelSidebar->Controls->Add(this->labelMarca);
 			this->panelSidebar->Controls->Add(this->buttonConfiguracion);
 			this->panelSidebar->Controls->Add(this->buttonRecomendaciones);
@@ -423,6 +427,17 @@ namespace UPlayTF {
 			this->panelSidebar->Size = System::Drawing::Size(240, 720);
 			this->panelSidebar->TabIndex = 0;
 			// 
+			// pictureBoxMarca
+			// 
+			this->pictureBoxMarca->BackColor = System::Drawing::Color::Transparent;
+			this->pictureBoxMarca->Location = System::Drawing::Point(36, 12);
+			this->pictureBoxMarca->Name = L"pictureBoxMarca";
+			this->pictureBoxMarca->Size = System::Drawing::Size(168, 90);
+			this->pictureBoxMarca->SizeMode = System::Windows::Forms::PictureBoxSizeMode::Zoom;
+			this->pictureBoxMarca->TabIndex = 11;
+			this->pictureBoxMarca->TabStop = false;
+			this->pictureBoxMarca->Visible = false;
+			// 
 			// labelUsuario
 			// 
 			this->labelUsuario->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left);
@@ -438,52 +453,53 @@ namespace UPlayTF {
 			// 
 			// labelMarca
 			// 
-			this->labelMarca->AutoSize = true;
+			this->labelMarca->AutoSize = false;
 			this->labelMarca->Font = (gcnew System::Drawing::Font(L"Segoe UI Semibold", 18));
 			this->labelMarca->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(0)),
 				static_cast<System::Int32>(static_cast<System::Byte>(245)),
 				static_cast<System::Int32>(static_cast<System::Byte>(200)));
-			this->labelMarca->Location = System::Drawing::Point(24, 28);
+			this->labelMarca->Location = System::Drawing::Point(30, 38);
 			this->labelMarca->Name = L"labelMarca";
-			this->labelMarca->Size = System::Drawing::Size(103, 32);
+			this->labelMarca->Size = System::Drawing::Size(180, 32);
 			this->labelMarca->TabIndex = 9;
 			this->labelMarca->Text = L"UPlay TF";
+			this->labelMarca->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			// 
 			// buttonInicio
 			// 
-			this->buttonInicio->Location = System::Drawing::Point(16, 92);
+			this->buttonInicio->Location = System::Drawing::Point(16, 116);
 			// 
 			// buttonBuscar
 			// 
-			this->buttonBuscar->Location = System::Drawing::Point(16, 142);
+			this->buttonBuscar->Location = System::Drawing::Point(16, 166);
 			// 
 			// buttonCatalogo
 			// 
-			this->buttonCatalogo->Location = System::Drawing::Point(16, 192);
+			this->buttonCatalogo->Location = System::Drawing::Point(16, 216);
 			// 
 			// buttonBiblioteca
 			// 
-			this->buttonBiblioteca->Location = System::Drawing::Point(16, 242);
+			this->buttonBiblioteca->Location = System::Drawing::Point(16, 266);
 			// 
 			// buttonPlaylists
 			// 
-			this->buttonPlaylists->Location = System::Drawing::Point(16, 292);
+			this->buttonPlaylists->Location = System::Drawing::Point(16, 316);
 			// 
 			// buttonFavoritos
 			// 
-			this->buttonFavoritos->Location = System::Drawing::Point(16, 342);
+			this->buttonFavoritos->Location = System::Drawing::Point(16, 366);
 			// 
 			// buttonRanking
 			// 
-			this->buttonRanking->Location = System::Drawing::Point(16, 392);
+			this->buttonRanking->Location = System::Drawing::Point(16, 416);
 			// 
 			// buttonRecomendaciones
 			// 
-			this->buttonRecomendaciones->Location = System::Drawing::Point(16, 442);
+			this->buttonRecomendaciones->Location = System::Drawing::Point(16, 466);
 			// 
 			// buttonConfiguracion
 			// 
-			this->buttonConfiguracion->Location = System::Drawing::Point(16, 492);
+			this->buttonConfiguracion->Location = System::Drawing::Point(16, 516);
 			// 
 			// panelContenido
 			// 

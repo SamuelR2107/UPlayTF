@@ -6,7 +6,82 @@ namespace UPlayTF {
 
 	using namespace System;
 	using namespace System::Drawing;
+	using namespace System::IO;
 	using namespace System::Windows::Forms;
+
+	namespace
+	{
+		String^ resolverRutaAssetVisual(String^ nombreArchivo)
+		{
+			try
+			{
+				cli::array<String^>^ directoriosBase = gcnew cli::array<String^>
+				{
+					Application::StartupPath,
+					Environment::CurrentDirectory
+				};
+				cli::array<String^>^ rutasRelativas = gcnew cli::array<String^>
+				{
+					Path::Combine(L"Assets", nombreArchivo),
+					Path::Combine(L"UPlayTF", L"Assets", nombreArchivo)
+				};
+
+				for each (String ^ directorioBase in directoriosBase)
+				{
+					String^ directorioActual = directorioBase;
+
+					for (int nivel = 0; nivel < 7 && !String::IsNullOrWhiteSpace(directorioActual); ++nivel)
+					{
+						for each (String ^ rutaRelativa in rutasRelativas)
+						{
+							String^ candidata = Path::Combine(directorioActual, rutaRelativa);
+							if (File::Exists(candidata))
+							{
+								return candidata;
+							}
+						}
+
+						DirectoryInfo^ padre = Directory::GetParent(directorioActual);
+						if (padre == nullptr)
+						{
+							break;
+						}
+
+						directorioActual = padre->FullName;
+					}
+				}
+			}
+			catch (Exception^)
+			{
+			}
+
+			return nullptr;
+		}
+
+		Image^ cargarImagenAssetVisual(String^ nombreArchivo)
+		{
+			String^ ruta = resolverRutaAssetVisual(nombreArchivo);
+			if (String::IsNullOrWhiteSpace(ruta))
+			{
+				return nullptr;
+			}
+
+			try
+			{
+				cli::array<Byte>^ contenido = File::ReadAllBytes(ruta);
+				MemoryStream^ flujo = gcnew MemoryStream(contenido);
+				Image^ temporal = Image::FromStream(flujo);
+				Bitmap^ copia = gcnew Bitmap(temporal);
+				delete temporal;
+				delete flujo;
+				return copia;
+			}
+			catch (Exception^)
+			{
+				return nullptr;
+			}
+		}
+	}
 
 	void MainForm::inicializarGestor()
 	{
@@ -24,6 +99,7 @@ namespace UPlayTF {
 	void MainForm::configurarEstiloBase()
 	{
 		this->DoubleBuffered = true;
+		configurarMarcaSidebar();
 
 		cli::array<System::Windows::Forms::Button^>^ botones = gcnew cli::array<System::Windows::Forms::Button^>
 		{
@@ -41,6 +117,28 @@ namespace UPlayTF {
 		for each (Button ^ boton in botones)
 		{
 			this->botonesSidebar->Add(boton);
+		}
+	}
+
+	void MainForm::configurarMarcaSidebar()
+	{
+		if (this->pictureBoxMarca == nullptr || this->labelMarca == nullptr)
+		{
+			return;
+		}
+
+		Image^ logo = cargarImagenAssetVisual(L"logo_uplay.png");
+		if (logo != nullptr)
+		{
+			this->pictureBoxMarca->Image = logo;
+			this->pictureBoxMarca->Visible = true;
+			this->labelMarca->Visible = false;
+		}
+		else
+		{
+			this->pictureBoxMarca->Visible = false;
+			this->labelMarca->Visible = true;
+			this->labelMarca->Text = L"UPlay";
 		}
 	}
 
@@ -402,6 +500,20 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colDuracion", L"Duracion");
 		tabla->Columns->Add(L"colReproducciones", L"Reproducciones");
 		tabla->Columns->Add(L"colFavorito", L"Favorito");
+		tabla->Columns[L"colTitulo"]->FillWeight = 24;
+		tabla->Columns[L"colArtista"]->FillWeight = 18;
+		tabla->Columns[L"colAlbum"]->FillWeight = 20;
+		tabla->Columns[L"colGenero"]->FillWeight = 11;
+		tabla->Columns[L"colDuracion"]->FillWeight = 9;
+		tabla->Columns[L"colReproducciones"]->FillWeight = 12;
+		tabla->Columns[L"colFavorito"]->FillWeight = 10;
+		tabla->Columns[L"colTitulo"]->MinimumWidth = 160;
+		tabla->Columns[L"colArtista"]->MinimumWidth = 132;
+		tabla->Columns[L"colAlbum"]->MinimumWidth = 144;
+		tabla->Columns[L"colGenero"]->MinimumWidth = 92;
+		tabla->Columns[L"colDuracion"]->MinimumWidth = 88;
+		tabla->Columns[L"colReproducciones"]->MinimumWidth = 122;
+		tabla->Columns[L"colFavorito"]->MinimumWidth = 92;
 	}
 
 	void MainForm::configurarTablaPlaylists(DataGridView^ tabla)
@@ -443,6 +555,9 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colNombrePlaylist", L"Nombre");
 		tabla->Columns->Add(L"colDescripcionPlaylist", L"Descripcion");
 		tabla->Columns->Add(L"colCantidadPlaylist", L"Canciones");
+		tabla->Columns[L"colNombrePlaylist"]->MinimumWidth = 132;
+		tabla->Columns[L"colDescripcionPlaylist"]->MinimumWidth = 190;
+		tabla->Columns[L"colCantidadPlaylist"]->MinimumWidth = 104;
 	}
 
 	void MainForm::configurarTablaHistorial(DataGridView^ tabla)
@@ -491,6 +606,8 @@ namespace UPlayTF {
 		tabla->Columns[L"colGeneroHistorial"]->FillWeight = 11;
 		tabla->Columns[L"colDuracionHistorial"]->FillWeight = 10;
 		tabla->Columns[L"colFechaHistorial"]->FillWeight = 18;
+		tabla->Columns[L"colDuracionHistorial"]->MinimumWidth = 88;
+		tabla->Columns[L"colFechaHistorial"]->MinimumWidth = 132;
 	}
 
 	void MainForm::configurarTablaCola(DataGridView^ tabla)
@@ -539,6 +656,7 @@ namespace UPlayTF {
 		tabla->Columns[L"colAlbumCola"]->FillWeight = 22;
 		tabla->Columns[L"colGeneroCola"]->FillWeight = 14;
 		tabla->Columns[L"colDuracionCola"]->FillWeight = 10;
+		tabla->Columns[L"colDuracionCola"]->MinimumWidth = 88;
 	}
 
 	void MainForm::configurarTablaRanking(DataGridView^ tabla)
@@ -553,6 +671,7 @@ namespace UPlayTF {
 		tabla->Columns[1]->Name = L"colPuestoRanking";
 		tabla->Columns[1]->HeaderText = L"Puesto";
 		tabla->Columns[1]->FillWeight = 9;
+		tabla->Columns[1]->MinimumWidth = 74;
 		tabla->Columns[L"colTitulo"]->FillWeight = 22;
 		tabla->Columns[L"colArtista"]->FillWeight = 18;
 		tabla->Columns[L"colAlbum"]->FillWeight = 18;
@@ -560,6 +679,7 @@ namespace UPlayTF {
 		tabla->Columns[L"colDuracion"]->FillWeight = 10;
 		tabla->Columns[L"colReproducciones"]->FillWeight = 12;
 		tabla->Columns[L"colFavorito"]->FillWeight = 10;
+		tabla->Columns[L"colReproducciones"]->MinimumWidth = 122;
 	}
 
 	void MainForm::configurarTablaRecomendaciones(DataGridView^ tabla)
@@ -580,9 +700,9 @@ namespace UPlayTF {
 		tabla->Columns[L"colFavorito"]->FillWeight = 9;
 		tabla->Columns[L"colMotivo"]->FillWeight = 24;
 		tabla->Columns[L"colDuracion"]->MinimumWidth = 88;
-		tabla->Columns[L"colReproducciones"]->MinimumWidth = 118;
-		tabla->Columns[L"colFavorito"]->MinimumWidth = 92;
-		tabla->Columns[L"colMotivo"]->MinimumWidth = 170;
+		tabla->Columns[L"colReproducciones"]->MinimumWidth = 124;
+		tabla->Columns[L"colFavorito"]->MinimumWidth = 96;
+		tabla->Columns[L"colMotivo"]->MinimumWidth = 190;
 	}
 
 	void MainForm::agregarCancionATabla(DataGridView^ tabla, const ::Cancion& cancion)
@@ -1825,8 +1945,8 @@ namespace UPlayTF {
 		panelHero->BackColor = Color::FromArgb(18, 27, 27);
 		panelHero->BorderStyle = BorderStyle::FixedSingle;
 		panelHero->Dock = DockStyle::Top;
-		panelHero->Height = 96;
-		panelHero->Padding = System::Windows::Forms::Padding(20, 14, 20, 14);
+		panelHero->Height = 102;
+		panelHero->Padding = System::Windows::Forms::Padding(20, 14, 20, 16);
 
 		Label^ labelHero = gcnew Label();
 		labelHero->AutoSize = true;
@@ -1867,18 +1987,6 @@ namespace UPlayTF {
 		panelHero->Controls->Add(this->buttonReproducirBusqueda);
 		panelHero->Controls->Add(this->buttonAgregarColaBusqueda);
 
-		FlowLayoutPanel^ panelCategorias = gcnew FlowLayoutPanel();
-		panelCategorias->Dock = DockStyle::Top;
-		panelCategorias->AutoSize = true;
-		panelCategorias->AutoSizeMode = System::Windows::Forms::AutoSizeMode::GrowAndShrink;
-		panelCategorias->BackColor = Color::Transparent;
-		panelCategorias->Padding = System::Windows::Forms::Padding(0, 12, 0, 6);
-		panelCategorias->WrapContents = true;
-		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Canciones", L"Resultados reales conectados al gestor actual.", true));
-		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Artistas", L"Reservado para exploracion por artista.", false));
-		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Albumes", L"Reservado para navegar por albumes.", false));
-		panelCategorias->Controls->Add(crearTarjetaCategoriaBusqueda(L"Playlists", L"Reservado para futuras listas.", false));
-
 		Panel^ panelResultados = gcnew Panel();
 		panelResultados->Dock = DockStyle::Top;
 		panelResultados->Height = 34;
@@ -1905,7 +2013,6 @@ namespace UPlayTF {
 
 		raiz->Controls->Add(panelTabla);
 		raiz->Controls->Add(panelResultados);
-		raiz->Controls->Add(panelCategorias);
 		raiz->Controls->Add(panelHero);
 		raiz->Controls->Add(encabezado);
 		this->panelContenido->Controls->Add(raiz);
@@ -2160,7 +2267,7 @@ namespace UPlayTF {
 		layoutPantalla->RowCount = 2;
 		layoutPantalla->BackColor = Color::Transparent;
 		layoutPantalla->Padding = System::Windows::Forms::Padding(0);
-		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 176));
+		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 192));
 		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 
 		Panel^ panelCrear = gcnew Panel();
@@ -2168,14 +2275,14 @@ namespace UPlayTF {
 		panelCrear->BorderStyle = BorderStyle::FixedSingle;
 		panelCrear->Dock = DockStyle::Fill;
 		panelCrear->Margin = System::Windows::Forms::Padding(0, 0, 0, 18);
-		panelCrear->Padding = System::Windows::Forms::Padding(18, 14, 18, 14);
+		panelCrear->Padding = System::Windows::Forms::Padding(18, 16, 18, 16);
 
 		Label^ labelCrear = gcnew Label();
 		labelCrear->AutoSize = false;
 		labelCrear->Dock = DockStyle::Top;
 		labelCrear->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
 		labelCrear->ForeColor = Color::White;
-		labelCrear->Height = 28;
+		labelCrear->Height = 30;
 		labelCrear->Text = L"Crear playlist";
 
 		TableLayoutPanel^ layoutCrear = gcnew TableLayoutPanel();
@@ -2183,23 +2290,23 @@ namespace UPlayTF {
 		layoutCrear->ColumnCount = 3;
 		layoutCrear->RowCount = 1;
 		layoutCrear->BackColor = Color::Transparent;
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 32.0f));
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 48.0f));
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 20.0f));
+		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 33.0f));
+		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 45.0f));
+		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 22.0f));
 		layoutCrear->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
-		layoutCrear->Padding = System::Windows::Forms::Padding(0, 10, 0, 0);
+		layoutCrear->Padding = System::Windows::Forms::Padding(0, 12, 0, 0);
 
 		TableLayoutPanel^ panelCampoNombre = gcnew TableLayoutPanel();
 		panelCampoNombre->Dock = DockStyle::Fill;
 		panelCampoNombre->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
 		panelCampoNombre->ColumnCount = 1;
 		panelCampoNombre->RowCount = 2;
-		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 24));
-		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 34));
+		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 26));
+		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 38));
 
 		Label^ labelNombre = gcnew Label();
 		labelNombre->Dock = DockStyle::Fill;
-		labelNombre->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		labelNombre->Font = gcnew Drawing::Font(L"Segoe UI", 9.75f);
 		labelNombre->ForeColor = Color::FromArgb(185, 193, 193);
 		labelNombre->Text = L"Nombre";
 		labelNombre->TextAlign = ContentAlignment::MiddleLeft;
@@ -2216,12 +2323,12 @@ namespace UPlayTF {
 		panelCampoDescripcion->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
 		panelCampoDescripcion->ColumnCount = 1;
 		panelCampoDescripcion->RowCount = 2;
-		panelCampoDescripcion->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 24));
-		panelCampoDescripcion->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 34));
+		panelCampoDescripcion->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 26));
+		panelCampoDescripcion->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 38));
 
 		Label^ labelDescripcion = gcnew Label();
 		labelDescripcion->Dock = DockStyle::Fill;
-		labelDescripcion->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		labelDescripcion->Font = gcnew Drawing::Font(L"Segoe UI", 9.75f);
 		labelDescripcion->ForeColor = Color::FromArgb(185, 193, 193);
 		labelDescripcion->Text = L"Descripcion";
 		labelDescripcion->TextAlign = ContentAlignment::MiddleLeft;
@@ -2236,11 +2343,11 @@ namespace UPlayTF {
 		Panel^ panelBotonCrear = gcnew Panel();
 		panelBotonCrear->Dock = DockStyle::Fill;
 		panelBotonCrear->Margin = System::Windows::Forms::Padding(0);
+		panelBotonCrear->Padding = System::Windows::Forms::Padding(0, 26, 0, 0);
 
 		this->buttonCrearPlaylist = crearBotonAccion(L"Crear playlist", gcnew System::EventHandler(this, &MainForm::buttonCrearPlaylist_Click), true);
-		this->buttonCrearPlaylist->Anchor = static_cast<AnchorStyles>(AnchorStyles::Left | AnchorStyles::Bottom | AnchorStyles::Right);
-		this->buttonCrearPlaylist->Location = System::Drawing::Point(0, 26);
-		this->buttonCrearPlaylist->Size = System::Drawing::Size(150, 36);
+		this->buttonCrearPlaylist->Dock = DockStyle::Top;
+		this->buttonCrearPlaylist->Height = 38;
 		this->buttonCrearPlaylist->Margin = System::Windows::Forms::Padding(0);
 		panelBotonCrear->Controls->Add(this->buttonCrearPlaylist);
 
@@ -2312,12 +2419,12 @@ namespace UPlayTF {
 		this->labelPlaylistSeleccionada->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
 		this->labelPlaylistSeleccionada->ForeColor = Color::White;
 		this->labelPlaylistSeleccionada->Location = System::Drawing::Point(0, 6);
-		this->labelPlaylistSeleccionada->Size = System::Drawing::Size(410, 28);
+		this->labelPlaylistSeleccionada->Size = System::Drawing::Size(390, 28);
 		this->labelPlaylistSeleccionada->Text = L"Canciones de la playlist";
 
 		Panel^ panelCabeceraPlaylist = gcnew Panel();
 		panelCabeceraPlaylist->Dock = DockStyle::Top;
-		panelCabeceraPlaylist->Height = 42;
+		panelCabeceraPlaylist->Height = 46;
 
 		panelCabeceraPlaylist->Controls->Add(this->labelPlaylistSeleccionada);
 
@@ -2325,7 +2432,7 @@ namespace UPlayTF {
 		labelOrdenPlaylist->AutoSize = true;
 		labelOrdenPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.25f);
 		labelOrdenPlaylist->ForeColor = Color::FromArgb(185, 193, 193);
-		labelOrdenPlaylist->Location = System::Drawing::Point(430, 11);
+		labelOrdenPlaylist->Location = System::Drawing::Point(402, 12);
 		labelOrdenPlaylist->Text = L"Ordenar playlist:";
 		panelCabeceraPlaylist->Controls->Add(labelOrdenPlaylist);
 
@@ -2334,8 +2441,8 @@ namespace UPlayTF {
 		this->comboBoxOrdenPlaylist->BackColor = Color::FromArgb(24, 32, 32);
 		this->comboBoxOrdenPlaylist->ForeColor = Color::White;
 		this->comboBoxOrdenPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
-		this->comboBoxOrdenPlaylist->Location = System::Drawing::Point(546, 7);
-		this->comboBoxOrdenPlaylist->Size = System::Drawing::Size(158, 28);
+		this->comboBoxOrdenPlaylist->Location = System::Drawing::Point(518, 8);
+		this->comboBoxOrdenPlaylist->Size = System::Drawing::Size(172, 28);
 		this->comboBoxOrdenPlaylist->Items->AddRange(gcnew cli::array<Object^> { L"Original", L"Titulo", L"Artista", L"Duracion" });
 		this->comboBoxOrdenPlaylist->SelectedIndexChanged += gcnew System::EventHandler(this, &MainForm::comboBoxOrdenPlaylist_SelectedIndexChanged);
 		this->comboBoxOrdenPlaylist->SelectedIndex = this->modoOrdenPlaylistActual;
@@ -2353,15 +2460,15 @@ namespace UPlayTF {
 		flujoAccionesPlaylist->Padding = System::Windows::Forms::Padding(0, 8, 0, 0);
 
 		this->buttonReproducirCancionPlaylist = crearBotonAccion(L"Reproducir playlist", gcnew System::EventHandler(this, &MainForm::buttonReproducirCancionPlaylist_Click), false);
-		this->buttonReproducirCancionPlaylist->Size = System::Drawing::Size(190, 34);
+		this->buttonReproducirCancionPlaylist->Size = System::Drawing::Size(186, 36);
 		this->buttonReproducirCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
 		this->buttonQuitarCancionPlaylist = crearBotonAccion(L"Quitar de playlist", gcnew System::EventHandler(this, &MainForm::buttonQuitarCancionPlaylist_Click), false);
-		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(168, 34);
+		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(170, 36);
 		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
 		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), true);
-		this->buttonAbrirAgregarCancionesPlaylist->Size = System::Drawing::Size(170, 34);
+		this->buttonAbrirAgregarCancionesPlaylist->Size = System::Drawing::Size(182, 36);
 		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0);
 
 		flujoAccionesPlaylist->Controls->Add(this->buttonReproducirCancionPlaylist);
@@ -2378,6 +2485,7 @@ namespace UPlayTF {
 		this->dataGridViewCancionesPlaylist->Columns[L"colGenero"]->FillWeight = 12;
 		this->dataGridViewCancionesPlaylist->Columns[L"colDuracion"]->FillWeight = 10;
 		this->dataGridViewCancionesPlaylist->Columns[L"colReproducciones"]->FillWeight = 16;
+		this->dataGridViewCancionesPlaylist->Columns[L"colReproducciones"]->MinimumWidth = 126;
 		this->dataGridViewCancionesPlaylist->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCancionesPlaylist_CellDoubleClick);
 
 		panelCancionesPlaylist->Controls->Add(this->dataGridViewCancionesPlaylist);
@@ -2642,10 +2750,10 @@ namespace UPlayTF {
 		layoutPrincipal->ColumnCount = 1;
 		layoutPrincipal->RowCount = 4;
 		layoutPrincipal->BackColor = Color::Transparent;
-		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 58));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 60));
 		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 40));
 		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
-		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 56));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 60));
 
 		Panel^ panelFiltros = gcnew Panel();
 		panelFiltros->BackColor = Color::FromArgb(24, 32, 32);
@@ -2659,7 +2767,7 @@ namespace UPlayTF {
 		layoutFiltros->ColumnCount = 2;
 		layoutFiltros->RowCount = 1;
 		layoutFiltros->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
-		layoutFiltros->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 132));
+		layoutFiltros->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 150));
 
 		FlowLayoutPanel^ flujoFiltros = gcnew FlowLayoutPanel();
 		flujoFiltros->Dock = DockStyle::Left;
@@ -2669,16 +2777,16 @@ namespace UPlayTF {
 		flujoFiltros->Padding = System::Windows::Forms::Padding(0);
 
 		this->buttonRecomendadasParaMi = crearBotonAccion(L"Para ti", gcnew System::EventHandler(this, &MainForm::buttonRecomendadasParaMi_Click), true);
-		this->buttonRecomendadasParaMi->Size = System::Drawing::Size(132, 34);
+		this->buttonRecomendadasParaMi->Size = System::Drawing::Size(138, 36);
 		this->buttonRecomendadasParaMi->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
 		this->buttonDescubrimientoRecomendacion = crearBotonAccion(L"Descubrimiento", gcnew System::EventHandler(this, &MainForm::buttonDescubrimientoRecomendacion_Click), false);
-		this->buttonDescubrimientoRecomendacion->Size = System::Drawing::Size(162, 34);
+		this->buttonDescubrimientoRecomendacion->Size = System::Drawing::Size(174, 36);
 		this->buttonDescubrimientoRecomendacion->Margin = System::Windows::Forms::Padding(0);
 
 		this->buttonActualizarRecomendaciones = crearBotonAccion(L"Actualizar", gcnew System::EventHandler(this, &MainForm::buttonActualizarRecomendaciones_Click), false);
 		this->buttonActualizarRecomendaciones->Dock = DockStyle::Fill;
-		this->buttonActualizarRecomendaciones->Margin = System::Windows::Forms::Padding(0);
+		this->buttonActualizarRecomendaciones->Margin = System::Windows::Forms::Padding(0, 0, 0, 2);
 
 		flujoFiltros->Controls->Add(this->buttonRecomendadasParaMi);
 		flujoFiltros->Controls->Add(this->buttonDescubrimientoRecomendacion);
@@ -2711,10 +2819,10 @@ namespace UPlayTF {
 		layoutAcciones->Dock = DockStyle::Fill;
 		layoutAcciones->ColumnCount = 3;
 		layoutAcciones->RowCount = 1;
-		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 170));
-		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 180));
-		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 160));
-		layoutAcciones->Padding = System::Windows::Forms::Padding(0, 10, 0, 0);
+		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 188));
+		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 184));
+		layoutAcciones->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 148));
+		layoutAcciones->Padding = System::Windows::Forms::Padding(0, 12, 0, 0);
 
 		this->buttonReproducirRecomendacion = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirRecomendacion_Click), true);
 		this->buttonReproducirRecomendacion->Dock = DockStyle::Fill;
@@ -2742,10 +2850,11 @@ namespace UPlayTF {
 		this->dataGridViewRecomendaciones->Columns[L"colDuracion"]->FillWeight = 8;
 		this->dataGridViewRecomendaciones->Columns[L"colReproducciones"]->FillWeight = 12;
 		this->dataGridViewRecomendaciones->Columns[L"colFavorito"]->FillWeight = 9;
-		this->dataGridViewRecomendaciones->Columns[L"colMotivo"]->FillWeight = 22;
-		this->dataGridViewRecomendaciones->Columns[L"colReproducciones"]->MinimumWidth = 118;
-		this->dataGridViewRecomendaciones->Columns[L"colFavorito"]->MinimumWidth = 90;
-		this->dataGridViewRecomendaciones->Columns[L"colMotivo"]->MinimumWidth = 170;
+		this->dataGridViewRecomendaciones->Columns[L"colMotivo"]->FillWeight = 24;
+		this->dataGridViewRecomendaciones->Columns[L"colDuracion"]->MinimumWidth = 88;
+		this->dataGridViewRecomendaciones->Columns[L"colReproducciones"]->MinimumWidth = 124;
+		this->dataGridViewRecomendaciones->Columns[L"colFavorito"]->MinimumWidth = 96;
+		this->dataGridViewRecomendaciones->Columns[L"colMotivo"]->MinimumWidth = 190;
 		this->dataGridViewRecomendaciones->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellDoubleClick);
 
 		panelTabla->Controls->Add(this->dataGridViewRecomendaciones);

@@ -102,4 +102,15 @@
       <Filter>Header Files</Filter>
     </ClInclude>
   </ItemGroup>
+  <ItemGroup>
+    <Image Include="Assets\fondo_uplay.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\uplay_logo.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+    <Image Include="Assets\uplay_splash_bg.png">
+      <Filter>Resource Files</Filter>
+    </Image>
+  </ItemGroup>
 </Project>
