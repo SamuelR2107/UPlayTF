@@ -130,7 +130,15 @@ GestorMusical::GestorMusical()
 		{
 			return cancion.getCodigo();
 		}),
-	hayCancionActual(false)
+	hayCancionActual(false),
+	indiceHashListo(false),
+	avlListos(false),
+	arbolReproduccionesListo(false),
+	arbolReproduccionesDesactualizado(false),
+	rankingListo(false),
+	rankingDesactualizado(false),
+	grafoListo(false),
+	recomendacionesDesactualizadas(false)
 {
 }
 
@@ -142,7 +150,8 @@ void GestorMusical::agregarCancionDemo(
 	const string& genero,
 	int duracionSegundos,
 	int anio,
-	int reproducciones)
+	int reproducciones,
+	bool esFavorita)
 {
 	canciones.agregarFinal(Cancion(
 		codigo,
@@ -155,7 +164,7 @@ void GestorMusical::agregarCancionDemo(
 		reproducciones,
 		"Assets/logo_uplay.png",
 		"",
-		false));
+		esFavorita));
 }
 
 void GestorMusical::agregarPlaylistDemo(const string& nombre, const string& descripcion)
@@ -498,7 +507,9 @@ void GestorMusical::establecerCancionActual(Cancion* cancion)
 	registrarReproduccion(*cancion);
 	actualizarFavoritosInternos();
 	sincronizarPlaylistsConCanciones();
-	reconstruirRanking();
+	rankingDesactualizado = true;
+	arbolReproduccionesDesactualizado = true;
+	recomendacionesDesactualizadas = true;
 }
 
 void GestorMusical::registrarReproduccion(const Cancion& cancion)
@@ -518,6 +529,30 @@ bool GestorMusical::textosIguales(const string& textoA, const string& textoB)
 	return normalizarTexto(textoA) == normalizarTexto(textoB);
 }
 
+void GestorMusical::asegurarRankingActualizado()
+{
+	if (!rankingListo || rankingDesactualizado)
+	{
+		reconstruirRanking();
+	}
+}
+
+void GestorMusical::asegurarGrafoActualizado()
+{
+	if (!grafoListo || recomendacionesDesactualizadas)
+	{
+		construirGrafoRecomendaciones();
+	}
+}
+
+void GestorMusical::asegurarArbolesActualizados()
+{
+	if (!avlListos || !arbolReproduccionesListo || arbolReproduccionesDesactualizado)
+	{
+		reconstruirIndicesArboles();
+	}
+}
+
 void GestorMusical::cargarDatosIniciales()
 {
 	canciones.limpiar();
@@ -529,8 +564,18 @@ void GestorMusical::cargarDatosIniciales()
 	arbolPorReproducciones.limpiar();
 	avlPorTitulo.limpiar();
 	avlPorArtista.limpiar();
+	rankingReproducciones.limpiar();
+	grafoRecomendaciones.limpiar();
 	cancionActual = Cancion();
 	hayCancionActual = false;
+	indiceHashListo = false;
+	avlListos = false;
+	arbolReproduccionesListo = false;
+	arbolReproduccionesDesactualizado = false;
+	rankingListo = false;
+	rankingDesactualizado = false;
+	grafoListo = false;
+	recomendacionesDesactualizadas = false;
 	usuarioActivo = PerfilUsuario("USR001", "Samuel Rodriguez", "Samuel Rodriguez");
 
 	agregarCancionDemo("C001", "Sayonara", "Alvaro Diaz", "Sayonara", "Urbano", 176, 2024, 18);
@@ -547,14 +592,115 @@ void GestorMusical::cargarDatosIniciales()
 	agregarCancionDemo("C012", "Ojitos Lindos", "Bad Bunny", "Un Verano Sin Ti", "Urbano", 258, 2022, 21);
 	agregarCancionDemo("C013", "Viva La Vida", "Coldplay", "Viva La Vida", "Pop", 242, 2008, 16);
 	agregarCancionDemo("C014", "Hotel California", "Eagles", "Hotel California", "Rock", 390, 1976, 20);
+	agregarCancionDemo("C015", "Blank Space", "Taylor Swift", "1989", "Pop", 231, 2014, 118, true);
+	agregarCancionDemo("C016", "Style", "Taylor Swift", "1989", "Pop", 231, 2014, 104);
+	agregarCancionDemo("C017", "Out Of The Woods", "Taylor Swift", "1989", "Pop", 235, 2014, 72);
+	agregarCancionDemo("C018", "Shake It Off", "Taylor Swift", "1989", "Pop", 219, 2014, 152);
+	agregarCancionDemo("C019", "Wildest Dreams", "Taylor Swift", "1989", "Pop", 220, 2014, 98);
+	agregarCancionDemo("C020", "Clean", "Taylor Swift", "1989", "Pop", 271, 2014, 47);
+	agregarCancionDemo("C021", "Dont Start Now", "Dua Lipa", "Future Nostalgia", "Pop", 183, 2020, 134, true);
+	agregarCancionDemo("C022", "Physical", "Dua Lipa", "Future Nostalgia", "Pop", 193, 2020, 91);
+	agregarCancionDemo("C023", "Break My Heart", "Dua Lipa", "Future Nostalgia", "Pop", 222, 2020, 83);
+	agregarCancionDemo("C024", "Love Again", "Dua Lipa", "Future Nostalgia", "Pop", 258, 2020, 74);
+	agregarCancionDemo("C025", "Hallucinate", "Dua Lipa", "Future Nostalgia", "Pop", 208, 2020, 59);
+	agregarCancionDemo("C026", "Cool", "Dua Lipa", "Future Nostalgia", "Pop", 209, 2020, 36);
+	agregarCancionDemo("C027", "brutal", "Olivia Rodrigo", "SOUR", "Pop Rock", 143, 2021, 86);
+	agregarCancionDemo("C028", "traitor", "Olivia Rodrigo", "SOUR", "Pop Rock", 229, 2021, 79);
+	agregarCancionDemo("C029", "drivers license", "Olivia Rodrigo", "SOUR", "Pop Rock", 242, 2021, 146);
+	agregarCancionDemo("C030", "deja vu", "Olivia Rodrigo", "SOUR", "Pop Rock", 215, 2021, 111);
+	agregarCancionDemo("C031", "good 4 u", "Olivia Rodrigo", "SOUR", "Pop Rock", 178, 2021, 128, true);
+	agregarCancionDemo("C032", "favorite crime", "Olivia Rodrigo", "SOUR", "Pop Rock", 152, 2021, 44);
+	agregarCancionDemo("C033", "Castle On The Hill", "Ed Sheeran", "Divide", "Pop", 261, 2017, 94);
+	agregarCancionDemo("C034", "Dive", "Ed Sheeran", "Divide", "Pop", 238, 2017, 52);
+	agregarCancionDemo("C035", "Perfect", "Ed Sheeran", "Divide", "Pop", 263, 2017, 161, true);
+	agregarCancionDemo("C036", "Galway Girl", "Ed Sheeran", "Divide", "Pop", 170, 2017, 84);
+	agregarCancionDemo("C037", "Happier", "Ed Sheeran", "Divide", "Pop", 207, 2017, 58);
+	agregarCancionDemo("C038", "New Man", "Ed Sheeran", "Divide", "Pop", 189, 2017, 35);
+	agregarCancionDemo("C039", "Whatever It Takes", "Imagine Dragons", "Evolve", "Pop Rock", 201, 2017, 88);
+	agregarCancionDemo("C040", "Believer", "Imagine Dragons", "Evolve", "Pop Rock", 204, 2017, 172, true);
+	agregarCancionDemo("C041", "Walking The Wire", "Imagine Dragons", "Evolve", "Pop Rock", 232, 2017, 47);
+	agregarCancionDemo("C042", "Thunder", "Imagine Dragons", "Evolve", "Pop Rock", 187, 2017, 139);
+	agregarCancionDemo("C043", "Rise Up", "Imagine Dragons", "Evolve", "Pop Rock", 232, 2017, 31);
+	agregarCancionDemo("C044", "Next To Me", "Imagine Dragons", "Evolve", "Pop Rock", 230, 2018, 41);
+	agregarCancionDemo("C045", "Sin Sobresaltos", "Soda Stereo", "Signos", "Rock", 248, 1986, 26);
+	agregarCancionDemo("C046", "El Rito", "Soda Stereo", "Signos", "Rock", 256, 1986, 33);
+	agregarCancionDemo("C047", "Profugos", "Soda Stereo", "Signos", "Rock", 307, 1986, 118, true);
+	agregarCancionDemo("C048", "No Existes", "Soda Stereo", "Signos", "Rock", 222, 1986, 24);
+	agregarCancionDemo("C049", "Persiana Americana", "Soda Stereo", "Signos", "Rock", 293, 1986, 127);
+	agregarCancionDemo("C050", "En Camino", "Soda Stereo", "Signos", "Rock", 235, 1986, 22);
+	agregarCancionDemo("C051", "Mejor No Hablemos De Amor", "Enanitos Verdes", "Big Bang", "Rock", 214, 1994, 38);
+	agregarCancionDemo("C052", "Lamento Boliviano", "Enanitos Verdes", "Big Bang", "Rock", 224, 1994, 143);
+	agregarCancionDemo("C053", "Celdas", "Enanitos Verdes", "Big Bang", "Rock", 241, 1994, 16);
+	agregarCancionDemo("C054", "Yo Pagaria", "Enanitos Verdes", "Big Bang", "Rock", 233, 1994, 18);
+	agregarCancionDemo("C055", "Piel De Nopal", "Enanitos Verdes", "Big Bang", "Rock", 215, 1994, 12);
+	agregarCancionDemo("C056", "Mi Primer Dia Sin Ti", "Enanitos Verdes", "Big Bang", "Rock", 212, 1994, 61);
+	agregarCancionDemo("C057", "Libre", "Amen", "Libre", "Rock", 244, 2004, 34);
+	agregarCancionDemo("C058", "Se Que Tu No Estas Solo", "Amen", "Libre", "Rock", 268, 2004, 57);
+	agregarCancionDemo("C059", "Fumar El Amor", "Amen", "Libre", "Rock", 237, 2004, 19);
+	agregarCancionDemo("C060", "Lento", "Amen", "Libre", "Rock", 255, 2004, 27);
+	agregarCancionDemo("C061", "Echale La Culpa Al Rock And Roll", "Amen", "Libre", "Rock", 216, 2004, 11);
+	agregarCancionDemo("C062", "Te Quiero", "Amen", "Libre", "Rock", 226, 2004, 29);
+	agregarCancionDemo("C063", "Te Vi En Mis Pesadillas", "Alvaro Diaz", "Sayonara", "Urbano", 207, 2024, 63);
+	agregarCancionDemo("C064", "Kawa", "Alvaro Diaz", "Sayonara", "Urbano", 199, 2024, 54);
+	agregarCancionDemo("C065", "Gatitas Sandungueras Vol 1", "Alvaro Diaz", "Sayonara", "Urbano", 213, 2024, 49);
+	agregarCancionDemo("C066", "PLN", "Alvaro Diaz", "Sayonara", "Urbano", 176, 2024, 28);
+	agregarCancionDemo("C067", "Fatal Fantassy", "Alvaro Diaz", "Sayonara", "Urbano", 225, 2024, 34);
+	agregarCancionDemo("C068", "SICHEF", "Alvaro Diaz", "Omakase", "Urbano", 194, 2023, 22);
+	agregarCancionDemo("C069", "MDF", "Alvaro Diaz", "Omakase", "Urbano", 181, 2023, 14);
+	agregarCancionDemo("C070", "SELEDA", "Alvaro Diaz", "Omakase", "Urbano", 203, 2023, 17);
+	agregarCancionDemo("C071", "BIMEL", "Alvaro Diaz", "Omakase", "Urbano", 188, 2023, 12);
+	agregarCancionDemo("C072", "Pienso En Ti", "Alvaro Diaz", "Omakase", "Urbano", 226, 2023, 25);
+	agregarCancionDemo("C073", "Perdiste El Emmy", "Alvaro Diaz", "Omakase", "Urbano", 219, 2023, 18);
+	agregarCancionDemo("C074", "Treinel", "Alvaro Diaz", "Omakase", "Urbano", 204, 2023, 9);
+	agregarCancionDemo("C075", "Media Luna", "Mora", "Estrella", "Urbano", 201, 2023, 67);
+	agregarCancionDemo("C076", "Pasajero", "Mora", "Estrella", "Urbano", 214, 2023, 39);
+	agregarCancionDemo("C077", "Polvora", "Mora", "Estrella", "Urbano", 202, 2023, 42);
+	agregarCancionDemo("C078", "Donde Se Aprende A Querer", "Mora", "Estrella", "Urbano", 233, 2023, 31);
+	agregarCancionDemo("C079", "Reina", "Mora", "Estrella", "Urbano", 221, 2023, 26);
+	agregarCancionDemo("C080", "Fantasias", "Mora", "Estrella", "Urbano", 206, 2023, 33);
+	agregarCancionDemo("C081", "El Chacal", "Mora", "Estrella", "Urbano", 190, 2023, 15);
+	agregarCancionDemo("C082", "Ahora Que", "Quevedo", "Donde Quiero Estar", "Urbano", 199, 2023, 48);
+	agregarCancionDemo("C083", "Yankee", "Quevedo", "Donde Quiero Estar", "Urbano", 201, 2023, 57);
+	agregarCancionDemo("C084", "Vista Al Mar", "Quevedo", "Donde Quiero Estar", "Urbano", 181, 2023, 44);
+	agregarCancionDemo("C085", "Playa Del Ingles", "Quevedo", "Donde Quiero Estar", "Urbano", 230, 2023, 124, true);
+	agregarCancionDemo("C086", "Sin Senal", "Quevedo", "Donde Quiero Estar", "Urbano", 214, 2023, 37);
+	agregarCancionDemo("C087", "Dame", "Quevedo", "Donde Quiero Estar", "Urbano", 188, 2023, 23);
+	agregarCancionDemo("C088", "Lisboa", "Quevedo", "Donde Quiero Estar", "Urbano", 207, 2023, 18);
+	agregarCancionDemo("C089", "Otras Se Pierden", "Morat", "Balas Perdidas", "Pop Latino", 223, 2018, 64);
+	agregarCancionDemo("C090", "Acuerdate De Mi", "Morat", "Balas Perdidas", "Pop Latino", 211, 2018, 28);
+	agregarCancionDemo("C091", "Besos En Guerra", "Morat", "Balas Perdidas", "Pop Latino", 228, 2018, 118, true);
+	agregarCancionDemo("C092", "Cuando El Amor Se Escapa", "Morat", "Balas Perdidas", "Pop Latino", 213, 2018, 26);
+	agregarCancionDemo("C093", "No Se Va", "Morat", "Balas Perdidas", "Pop Latino", 227, 2018, 132);
+	agregarCancionDemo("C094", "Mi Vida Entera", "Morat", "Balas Perdidas", "Pop Latino", 217, 2018, 41);
+	agregarCancionDemo("C095", "Mi Nuevo Vicio", "Morat", "Sobre El Amor Y Sus Efectos Secundarios", "Pop Latino", 196, 2016, 89);
+	agregarCancionDemo("C096", "En Un Solo Dia", "Morat", "Sobre El Amor Y Sus Efectos Secundarios", "Pop Latino", 212, 2016, 21);
+	agregarCancionDemo("C097", "Aprender A Quererte", "Morat", "Sobre El Amor Y Sus Efectos Secundarios", "Pop Latino", 224, 2016, 96);
+	agregarCancionDemo("C098", "Yo Mas Te Adoro", "Morat", "Sobre El Amor Y Sus Efectos Secundarios", "Pop Latino", 214, 2016, 17);
+	agregarCancionDemo("C099", "Di Que No Te Vas", "Morat", "Sobre El Amor Y Sus Efectos Secundarios", "Pop Latino", 212, 2016, 52);
+	agregarCancionDemo("C100", "Como Te Atreves", "Morat", "Sobre El Amor Y Sus Efectos Secundarios", "Pop Latino", 223, 2016, 145);
+	agregarCancionDemo("C101", "Llamada Perdida", "Morat", "Si Ayer Fuera Hoy", "Pop Latino", 196, 2022, 58);
+	agregarCancionDemo("C102", "Segundos Platos", "Morat", "Si Ayer Fuera Hoy", "Pop Latino", 214, 2022, 19);
+	agregarCancionDemo("C103", "Salir Con Vida", "Morat", "Si Ayer Fuera Hoy", "Pop Latino", 219, 2022, 24);
+	agregarCancionDemo("C104", "Debi Suponerlo", "Morat", "Si Ayer Fuera Hoy", "Pop Latino", 207, 2022, 16);
+	agregarCancionDemo("C105", "506", "Morat", "Si Ayer Fuera Hoy", "Pop Latino", 204, 2022, 82);
+	agregarCancionDemo("C106", "Santa Fe", "Morat", "Si Ayer Fuera Hoy", "Pop Latino", 221, 2022, 27);
+	agregarCancionDemo("C107", "Best Song Ever", "One Direction", "Midnight Memories", "Pop", 200, 2013, 121);
+	agregarCancionDemo("C108", "Story Of My Life", "One Direction", "Midnight Memories", "Pop", 245, 2013, 152);
+	agregarCancionDemo("C109", "Diana", "One Direction", "Midnight Memories", "Pop", 184, 2013, 51);
+	agregarCancionDemo("C110", "Midnight Memories", "One Direction", "Midnight Memories", "Pop", 176, 2013, 48);
+	agregarCancionDemo("C111", "You And I", "One Direction", "Midnight Memories", "Pop", 238, 2013, 73);
+	agregarCancionDemo("C112", "Strong", "One Direction", "Midnight Memories", "Pop", 188, 2013, 29);
+	agregarCancionDemo("C113", "Kill My Mind", "Louis Tomlinson", "Walls", "Pop Rock", 200, 2020, 43);
+	agregarCancionDemo("C114", "Dont Let It Break Your Heart", "Louis Tomlinson", "Walls", "Pop Rock", 214, 2020, 32);
+	agregarCancionDemo("C115", "Two Of Us", "Louis Tomlinson", "Walls", "Pop Rock", 219, 2020, 61);
+	agregarCancionDemo("C116", "We Made It", "Louis Tomlinson", "Walls", "Pop Rock", 201, 2020, 35);
+	agregarCancionDemo("C117", "Too Young", "Louis Tomlinson", "Walls", "Pop Rock", 193, 2020, 14);
+	agregarCancionDemo("C118", "Walls", "Louis Tomlinson", "Walls", "Pop Rock", 219, 2020, 54, true);
 
 	actualizarFavoritosInternos();
 	cargarPlaylistsIniciales();
 	sincronizarPlaylistsConCanciones();
 	reconstruirIndiceBusquedaRapida();
-	reconstruirIndicesArboles();
-	reconstruirRanking();
-	construirGrafoRecomendaciones();
 }
 
 void GestorMusical::cargarPlaylistsIniciales()
@@ -566,24 +712,80 @@ void GestorMusical::cargarPlaylistsIniciales()
 	agregarPlaylistDemo("Pop internacional", "Seleccion pop de distintos momentos.");
 	agregarPlaylistDemo("Rock y clasicos", "Canciones esenciales para volver a escuchar.");
 	agregarPlaylistDemo("Relajado", "Una seleccion suave para bajar el ritmo.");
+	agregarPlaylistDemo("Morat mix", "Recorrido por varias etapas de Morat.");
+	agregarPlaylistDemo("Descubrimiento", "Canciones con pocas reproducciones para explorar.");
 
 	agregarCancionAPlaylist("PL001", "C003");
 	agregarCancionAPlaylist("PL001", "C004");
 	agregarCancionAPlaylist("PL001", "C013");
+	agregarCancionAPlaylist("PL001", "C020");
+	agregarCancionAPlaylist("PL001", "C037");
+	agregarCancionAPlaylist("PL001", "C047");
+	agregarCancionAPlaylist("PL001", "C075");
+	agregarCancionAPlaylist("PL001", "C089");
+	agregarCancionAPlaylist("PL001", "C115");
 	agregarCancionAPlaylist("PL002", "C001");
 	agregarCancionAPlaylist("PL002", "C002");
 	agregarCancionAPlaylist("PL002", "C012");
+	agregarCancionAPlaylist("PL002", "C063");
+	agregarCancionAPlaylist("PL002", "C064");
+	agregarCancionAPlaylist("PL002", "C068");
+	agregarCancionAPlaylist("PL002", "C075");
+	agregarCancionAPlaylist("PL002", "C082");
+	agregarCancionAPlaylist("PL002", "C085");
 	agregarCancionAPlaylist("PL003", "C003");
 	agregarCancionAPlaylist("PL003", "C005");
 	agregarCancionAPlaylist("PL003", "C009");
 	agregarCancionAPlaylist("PL003", "C010");
+	agregarCancionAPlaylist("PL003", "C015");
+	agregarCancionAPlaylist("PL003", "C016");
+	agregarCancionAPlaylist("PL003", "C018");
+	agregarCancionAPlaylist("PL003", "C021");
+	agregarCancionAPlaylist("PL003", "C022");
+	agregarCancionAPlaylist("PL003", "C029");
+	agregarCancionAPlaylist("PL003", "C031");
+	agregarCancionAPlaylist("PL003", "C035");
+	agregarCancionAPlaylist("PL003", "C107");
+	agregarCancionAPlaylist("PL003", "C108");
+	agregarCancionAPlaylist("PL003", "C118");
 	agregarCancionAPlaylist("PL004", "C006");
 	agregarCancionAPlaylist("PL004", "C007");
 	agregarCancionAPlaylist("PL004", "C011");
 	agregarCancionAPlaylist("PL004", "C014");
+	agregarCancionAPlaylist("PL004", "C047");
+	agregarCancionAPlaylist("PL004", "C049");
+	agregarCancionAPlaylist("PL004", "C052");
+	agregarCancionAPlaylist("PL004", "C056");
+	agregarCancionAPlaylist("PL004", "C057");
+	agregarCancionAPlaylist("PL004", "C058");
 	agregarCancionAPlaylist("PL005", "C004");
 	agregarCancionAPlaylist("PL005", "C008");
 	agregarCancionAPlaylist("PL005", "C013");
+	agregarCancionAPlaylist("PL005", "C019");
+	agregarCancionAPlaylist("PL005", "C028");
+	agregarCancionAPlaylist("PL005", "C032");
+	agregarCancionAPlaylist("PL005", "C056");
+	agregarCancionAPlaylist("PL005", "C072");
+	agregarCancionAPlaylist("PL005", "C111");
+	agregarCancionAPlaylist("PL006", "C089");
+	agregarCancionAPlaylist("PL006", "C091");
+	agregarCancionAPlaylist("PL006", "C093");
+	agregarCancionAPlaylist("PL006", "C095");
+	agregarCancionAPlaylist("PL006", "C097");
+	agregarCancionAPlaylist("PL006", "C100");
+	agregarCancionAPlaylist("PL006", "C101");
+	agregarCancionAPlaylist("PL006", "C105");
+	agregarCancionAPlaylist("PL007", "C026");
+	agregarCancionAPlaylist("PL007", "C043");
+	agregarCancionAPlaylist("PL007", "C055");
+	agregarCancionAPlaylist("PL007", "C061");
+	agregarCancionAPlaylist("PL007", "C069");
+	agregarCancionAPlaylist("PL007", "C074");
+	agregarCancionAPlaylist("PL007", "C081");
+	agregarCancionAPlaylist("PL007", "C090");
+	agregarCancionAPlaylist("PL007", "C098");
+	agregarCancionAPlaylist("PL007", "C104");
+	agregarCancionAPlaylist("PL007", "C117");
 }
 
 PerfilUsuario& GestorMusical::obtenerUsuarioActivo()
@@ -631,6 +833,8 @@ void GestorMusical::reconstruirIndiceBusquedaRapida()
 			indexarCancionEnHash(*cancion);
 		}
 	}
+
+	indiceHashListo = true;
 }
 
 ListaSimple<Cancion> GestorMusical::buscarCancionesHash(const string& texto)
@@ -639,6 +843,11 @@ ListaSimple<Cancion> GestorMusical::buscarCancionesHash(const string& texto)
 	if (texto.empty())
 	{
 		return resultados;
+	}
+
+	if (!indiceHashListo)
+	{
+		reconstruirIndiceBusquedaRapida();
 	}
 
 	ListaSimple<string> codigosAgregados;
@@ -700,17 +909,21 @@ void GestorMusical::reconstruirIndicesArboles()
 			avlPorArtista.insertar(*cancion);
 		}
 	}
+
+	avlListos = true;
+	arbolReproduccionesListo = true;
+	arbolReproduccionesDesactualizado = false;
 }
 
 ListaSimple<Cancion> GestorMusical::obtenerCancionesOrdenadasPorReproduccionesArbol()
 {
-	reconstruirIndicesArboles();
+	asegurarArbolesActualizados();
 	return invertirListaCanciones(arbolPorReproducciones.recorridoInOrden());
 }
 
 ListaSimple<Cancion> GestorMusical::obtenerCancionesOrdenadasPorTituloAVL()
 {
-	if (avlPorTitulo.estaVacio() && !canciones.estaVacia())
+	if (!avlListos && !canciones.estaVacia())
 	{
 		reconstruirIndicesArboles();
 	}
@@ -720,7 +933,7 @@ ListaSimple<Cancion> GestorMusical::obtenerCancionesOrdenadasPorTituloAVL()
 
 ListaSimple<Cancion> GestorMusical::obtenerCancionesOrdenadasPorArtistaAVL()
 {
-	if (avlPorArtista.estaVacio() && !canciones.estaVacia())
+	if (!avlListos && !canciones.estaVacia())
 	{
 		reconstruirIndicesArboles();
 	}
@@ -730,7 +943,7 @@ ListaSimple<Cancion> GestorMusical::obtenerCancionesOrdenadasPorArtistaAVL()
 
 ListaSimple<Cancion> GestorMusical::buscarCancionesPorTituloAVL(const string& titulo)
 {
-	if (avlPorTitulo.estaVacio() && !canciones.estaVacia())
+	if (!avlListos && !canciones.estaVacia())
 	{
 		reconstruirIndicesArboles();
 	}
@@ -746,7 +959,7 @@ ListaSimple<Cancion> GestorMusical::buscarCancionesPorTituloAVL(const string& ti
 
 ListaSimple<Cancion> GestorMusical::buscarCancionesPorArtistaAVL(const string& artista)
 {
-	if (avlPorArtista.estaVacio() && !canciones.estaVacia())
+	if (!avlListos && !canciones.estaVacia())
 	{
 		reconstruirIndicesArboles();
 	}
@@ -878,7 +1091,7 @@ int GestorMusical::contarHistorial() const
 
 ListaSimple<Cancion> GestorMusical::obtenerRankingPorReproducciones()
 {
-	reconstruirRanking();
+	asegurarRankingActualizado();
 	return rankingReproducciones.heapSort();
 }
 
@@ -890,7 +1103,7 @@ ListaSimple<Cancion> GestorMusical::obtenerTopCanciones(int cantidad)
 		return resultado;
 	}
 
-	reconstruirRanking();
+	asegurarRankingActualizado();
 	Heap<Cancion> copia(rankingReproducciones);
 	while (!copia.estaVacio() && resultado.contar() < cantidad)
 	{
@@ -904,6 +1117,8 @@ void GestorMusical::reconstruirRanking()
 {
 	// El ranking se mantiene con un MaxHeap propio y se reconstruye desde el catalogo actual.
 	rankingReproducciones.construirDesdeLista(canciones);
+	rankingListo = true;
+	rankingDesactualizado = false;
 }
 
 void GestorMusical::construirGrafoRecomendaciones()
@@ -980,6 +1195,9 @@ void GestorMusical::construirGrafoRecomendaciones()
 			}
 		}
 	}
+
+	grafoListo = true;
+	recomendacionesDesactualizadas = false;
 }
 
 ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesPorCancion(const string& codigoCancion)
@@ -990,10 +1208,7 @@ ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesPorCancio
 		return recomendaciones;
 	}
 
-	if (grafoRecomendaciones.contarVertices() == 0)
-	{
-		construirGrafoRecomendaciones();
-	}
+	asegurarGrafoActualizado();
 
 	ListaSimple<RelacionGrafo<Cancion>> relacionados = grafoRecomendaciones.bfs(codigoCancion, 2);
 	for (int indice = 0; indice < relacionados.contar(); ++indice)
@@ -1033,10 +1248,7 @@ ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesParaTi(in
 		return acumuladas;
 	}
 
-	if (grafoRecomendaciones.contarVertices() == 0)
-	{
-		construirGrafoRecomendaciones();
-	}
+	asegurarGrafoActualizado();
 
 	ListaSimple<string> excluidos;
 
@@ -1097,6 +1309,8 @@ ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesPorFavori
 		return recomendaciones;
 	}
 
+	asegurarGrafoActualizado();
+
 	ListaSimple<string> excluidos;
 	for (int indice = 0; indice < favoritos.contar(); ++indice)
 	{
@@ -1133,6 +1347,8 @@ ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesPorHistor
 	{
 		return recomendaciones;
 	}
+
+	asegurarGrafoActualizado();
 
 	ListaSimple<Reproduccion> ultimas = obtenerUltimasReproducciones(5);
 	ListaSimple<string> excluidos;
@@ -1193,6 +1409,8 @@ ListaSimple<RecomendacionCancion> GestorMusical::obtenerRecomendacionesDescubrim
 		return recomendaciones;
 	}
 
+	asegurarGrafoActualizado();
+
 	ListaSimple<string> gustosBase;
 	for (int indice = 0; indice < favoritos.contar(); ++indice)
 	{
@@ -1250,7 +1468,8 @@ bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcio
 	}
 
 	agregarPlaylistDemo(nombre, descripcion);
-	construirGrafoRecomendaciones();
+	grafoListo = false;
+	recomendacionesDesactualizadas = true;
 	return true;
 }
 
@@ -1276,7 +1495,8 @@ bool GestorMusical::agregarCancionAPlaylist(const string& codigoPlaylist, const 
 	const bool agregada = playlist->agregarCancion(*cancion);
 	if (agregada)
 	{
-		construirGrafoRecomendaciones();
+		grafoListo = false;
+		recomendacionesDesactualizadas = true;
 	}
 
 	return agregada;
@@ -1293,7 +1513,8 @@ bool GestorMusical::quitarCancionDePlaylist(const string& codigoPlaylist, const 
 	const bool eliminada = playlist->quitarCancionPorCodigo(codigoCancion);
 	if (eliminada)
 	{
-		construirGrafoRecomendaciones();
+		grafoListo = false;
+		recomendacionesDesactualizadas = true;
 	}
 
 	return eliminada;
@@ -1386,6 +1607,7 @@ void GestorMusical::limpiarColaReproduccion()
 void GestorMusical::limpiarHistorial()
 {
 	historial.limpiar();
+	recomendacionesDesactualizadas = true;
 }
 
 bool GestorMusical::reproducirCancionPorTitulo(const string& titulo)
@@ -1423,6 +1645,7 @@ bool GestorMusical::alternarFavoritoPorTitulo(const string& titulo)
 	cancion->alternarFavorito();
 	actualizarFavoritosInternos();
 	sincronizarPlaylistsConCanciones();
+	recomendacionesDesactualizadas = true;
 	return true;
 }
 
@@ -1437,6 +1660,7 @@ bool GestorMusical::alternarFavoritoPorCodigo(const string& codigo)
 	cancion->alternarFavorito();
 	actualizarFavoritosInternos();
 	sincronizarPlaylistsConCanciones();
+	recomendacionesDesactualizadas = true;
 	return true;
 }
 

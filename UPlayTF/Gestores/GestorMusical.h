@@ -53,6 +53,14 @@ private:
 	Grafo<Cancion> grafoRecomendaciones;
 	Cancion cancionActual;
 	bool hayCancionActual;
+	bool indiceHashListo;
+	bool avlListos;
+	bool arbolReproduccionesListo;
+	bool arbolReproduccionesDesactualizado;
+	bool rankingListo;
+	bool rankingDesactualizado;
+	bool grafoListo;
+	bool recomendacionesDesactualizadas;
 
 	void agregarCancionDemo(
 		const string& codigo,
@@ -62,7 +70,8 @@ private:
 		const string& genero,
 		int duracionSegundos,
 		int anio,
-		int reproducciones);
+		int reproducciones,
+		bool esFavorita = false);
 	void agregarPlaylistDemo(const string& nombre, const string& descripcion);
 	void actualizarFavoritosInternos();
 	void sincronizarPlaylistsConCanciones();
@@ -85,6 +94,9 @@ private:
 	Playlist* buscarPlaylistPorNombreInterno(const string& nombre);
 	void establecerCancionActual(Cancion* cancion);
 	void registrarReproduccion(const Cancion& cancion);
+	void asegurarRankingActualizado();
+	void asegurarGrafoActualizado();
+	void asegurarArbolesActualizados();
 	static bool textosIguales(const string& textoA, const string& textoB);
 
 public:

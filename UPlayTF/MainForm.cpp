@@ -680,6 +680,7 @@ namespace UPlayTF {
 			return;
 		}
 
+		tabla->SuspendLayout();
 		tabla->Rows->Clear();
 
 		for (int indice = 0; indice < lista.contar(); ++indice)
@@ -690,6 +691,7 @@ namespace UPlayTF {
 				agregarCancionATabla(tabla, *cancion);
 			}
 		}
+		tabla->ResumeLayout();
 	}
 
 	void MainForm::poblarTablaCanciones(DataGridView^ tabla, ListaDoble<::Cancion>& lista)
@@ -699,6 +701,7 @@ namespace UPlayTF {
 			return;
 		}
 
+		tabla->SuspendLayout();
 		tabla->Rows->Clear();
 
 		for (int indice = 0; indice < lista.contar(); ++indice)
@@ -709,6 +712,7 @@ namespace UPlayTF {
 				agregarCancionATabla(tabla, *cancion);
 			}
 		}
+		tabla->ResumeLayout();
 	}
 
 	ListaSimple<::Cancion> MainForm::obtenerCancionesCatalogoSegunOrdenActual()
@@ -801,9 +805,9 @@ namespace UPlayTF {
 			return;
 		}
 
-		this->gestor->reconstruirRanking();
+		this->dataGridViewRanking->SuspendLayout();
 		this->dataGridViewRanking->Rows->Clear();
-		ListaSimple<::Cancion> ranking = this->gestor->obtenerRankingPorReproducciones();
+		ListaSimple<::Cancion> ranking = this->gestor->obtenerTopCanciones(30);
 
 		for (int indice = 0; indice < ranking.contar(); ++indice)
 		{
@@ -813,6 +817,7 @@ namespace UPlayTF {
 				agregarCancionRankingATabla(this->dataGridViewRanking, indice + 1, *cancion);
 			}
 		}
+		this->dataGridViewRanking->ResumeLayout();
 	}
 
 	void MainForm::cargarCancionesBaseRecomendaciones()
@@ -876,6 +881,7 @@ namespace UPlayTF {
 			return;
 		}
 
+		this->dataGridViewRecomendaciones->SuspendLayout();
 		this->dataGridViewRecomendaciones->Rows->Clear();
 		for (int indice = 0; indice < recomendaciones.contar(); ++indice)
 		{
@@ -885,6 +891,7 @@ namespace UPlayTF {
 				agregarRecomendacionATabla(this->dataGridViewRecomendaciones, *recomendacion);
 			}
 		}
+		this->dataGridViewRecomendaciones->ResumeLayout();
 
 		if (this->labelEstadoRecomendaciones != nullptr)
 		{
