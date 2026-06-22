@@ -47,6 +47,7 @@ namespace UPlayTF {
 			this->buttonLimpiarCancionesPlaylist = nullptr;
 			this->buttonVolverPlaylists = nullptr;
 			this->buttonAgregarCancionPlaylist = nullptr;
+			this->labelEstadoAgregarCancionesPlaylist = nullptr;
 			this->dataGridViewCancionesDisponiblesPlaylist = nullptr;
 			this->buttonReproducirFavorito = nullptr;
 			this->dataGridViewFavoritos = nullptr;
@@ -137,6 +138,7 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonLimpiarCancionesPlaylist;
 		System::Windows::Forms::Button^ buttonVolverPlaylists;
 		System::Windows::Forms::Button^ buttonAgregarCancionPlaylist;
+		System::Windows::Forms::Label^ labelEstadoAgregarCancionesPlaylist;
 		System::Windows::Forms::DataGridView^ dataGridViewCancionesDisponiblesPlaylist;
 
 		System::Windows::Forms::Button^ buttonReproducirFavorito;
@@ -160,6 +162,7 @@ namespace UPlayTF {
 		void reanudarReproduccion();
 		void detenerReproduccion();
 		void actualizarEstadoBusqueda(System::String^ mensaje);
+		void actualizarEstadoAgregarCancionesPlaylist(System::String^ mensaje, bool esExito);
 
 		System::String^ convertirAStringClr(const std::string& texto);
 		std::string convertirAStdString(System::String^ texto);
@@ -237,6 +240,7 @@ namespace UPlayTF {
 		System::Void dataGridViewPlaylists_SelectionChanged(System::Object^ sender, System::EventArgs^ e);
 		System::Void dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 		System::Void dataGridViewCancionesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
+		System::Void dataGridViewCancionesDisponiblesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 
 #pragma region Windows Form Designer generated code
 		/// <summary>

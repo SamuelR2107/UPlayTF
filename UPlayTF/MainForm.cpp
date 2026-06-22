@@ -130,6 +130,7 @@ namespace UPlayTF {
 		this->buttonLimpiarCancionesPlaylist = nullptr;
 		this->buttonVolverPlaylists = nullptr;
 		this->buttonAgregarCancionPlaylist = nullptr;
+		this->labelEstadoAgregarCancionesPlaylist = nullptr;
 		this->dataGridViewCancionesDisponiblesPlaylist = nullptr;
 		this->buttonReproducirFavorito = nullptr;
 		this->dataGridViewFavoritos = nullptr;
@@ -202,6 +203,19 @@ namespace UPlayTF {
 		{
 			this->labelEstadoBusqueda->Text = mensaje;
 		}
+	}
+
+	void MainForm::actualizarEstadoAgregarCancionesPlaylist(String^ mensaje, bool esExito)
+	{
+		if (this->labelEstadoAgregarCancionesPlaylist == nullptr)
+		{
+			return;
+		}
+
+		this->labelEstadoAgregarCancionesPlaylist->ForeColor = esExito
+			? Color::FromArgb(0, 245, 200)
+			: Color::FromArgb(255, 196, 102);
+		this->labelEstadoAgregarCancionesPlaylist->Text = mensaje;
 	}
 
 	String^ MainForm::convertirAStringClr(const std::string& texto)
@@ -666,23 +680,27 @@ namespace UPlayTF {
 
 		if (codigoPlaylist.empty())
 		{
-			MessageBox::Show(L"Selecciona una playlist antes de agregar canciones.", L"UPlay");
+			actualizarEstadoAgregarCancionesPlaylist(L"Selecciona una playlist primero.", false);
 			return;
 		}
 
 		if (codigoCancion.empty())
 		{
-			MessageBox::Show(L"Selecciona una cancion disponible para agregar.", L"UPlay");
+			actualizarEstadoAgregarCancionesPlaylist(L"Selecciona una cancion para agregar.", false);
 			return;
 		}
 
 		if (!this->gestor->agregarCancionAPlaylist(codigoPlaylist, codigoCancion))
 		{
-			MessageBox::Show(L"La cancion ya existe en esa playlist o no se pudo agregar.", L"UPlay");
+			actualizarEstadoAgregarCancionesPlaylist(L"Esta cancion ya existe en la playlist.", false);
 			return;
 		}
 
 		cargarPlaylistsEnTabla();
+		cargarCancionesPlaylistEnTabla(codigoPlaylist);
+		actualizarEstadoAgregarCancionesPlaylist(
+			L"Cancion agregada correctamente a " + obtenerNombrePlaylistActiva() + L".",
+			true);
 	}
 
 	void MainForm::quitarCancionDePlaylistSeleccionada()
@@ -1420,6 +1438,15 @@ namespace UPlayTF {
 		this->buttonAgregarCancionPlaylist->Size = System::Drawing::Size(180, 34);
 		panelAgregarAccion->Controls->Add(this->buttonAgregarCancionPlaylist);
 
+		this->labelEstadoAgregarCancionesPlaylist = gcnew Label();
+		this->labelEstadoAgregarCancionesPlaylist->AutoSize = false;
+		this->labelEstadoAgregarCancionesPlaylist->Location = System::Drawing::Point(196, 10);
+		this->labelEstadoAgregarCancionesPlaylist->Size = System::Drawing::Size(560, 28);
+		this->labelEstadoAgregarCancionesPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		this->labelEstadoAgregarCancionesPlaylist->ForeColor = Color::FromArgb(180, 188, 188);
+		this->labelEstadoAgregarCancionesPlaylist->Text = L"Selecciona una cancion para agregar.";
+		panelAgregarAccion->Controls->Add(this->labelEstadoAgregarCancionesPlaylist);
+
 		this->dataGridViewCancionesDisponiblesPlaylist = gcnew DataGridView();
 		configurarTablaCanciones(this->dataGridViewCancionesDisponiblesPlaylist);
 		this->dataGridViewCancionesDisponiblesPlaylist->Columns[L"colTitulo"]->FillWeight = 24;
@@ -1429,6 +1456,7 @@ namespace UPlayTF {
 		this->dataGridViewCancionesDisponiblesPlaylist->Columns[L"colDuracion"]->FillWeight = 10;
 		this->dataGridViewCancionesDisponiblesPlaylist->Columns[L"colReproducciones"]->FillWeight = 10;
 		this->dataGridViewCancionesDisponiblesPlaylist->Columns[L"colFavorito"]->FillWeight = 8;
+		this->dataGridViewCancionesDisponiblesPlaylist->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCancionesDisponiblesPlaylist_CellDoubleClick);
 
 		panelTabla->Controls->Add(this->dataGridViewCancionesDisponiblesPlaylist);
 		panelTabla->Controls->Add(panelAgregarAccion);
@@ -1781,5 +1809,15 @@ namespace UPlayTF {
 		}
 
 		reproducirCancionPlaylistSeleccionada();
+	}
+
+	System::Void MainForm::dataGridViewCancionesDisponiblesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e)
+	{
+		if (e == nullptr || e->RowIndex < 0)
+		{
+			return;
+		}
+
+		agregarCancionAPlaylistSeleccionada();
 	}
 }
