@@ -71,6 +71,9 @@
     <ClInclude Include="Estructuras\NodoDoble.h">
       <Filter>Header Files\Estructuras</Filter>
     </ClInclude>
+    <ClInclude Include="Estructuras\Ordenamientos.h">
+      <Filter>Header Files\Estructuras</Filter>
+    </ClInclude>
     <ClInclude Include="Estructuras\ListaDoble.h">
       <Filter>Header Files\Estructuras</Filter>
     </ClInclude>

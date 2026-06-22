@@ -166,6 +166,7 @@ namespace UPlayTF {
 		this->buttonQuitarCancionPlaylist = nullptr;
 		this->buttonAgregarColaPlaylist = nullptr;
 		this->buttonAbrirAgregarCancionesPlaylist = nullptr;
+		this->comboBoxOrdenPlaylist = nullptr;
 		this->dataGridViewCancionesPlaylist = nullptr;
 		this->textBoxFiltroCancionesPlaylist = nullptr;
 		this->buttonFiltrarCancionesPlaylist = nullptr;
@@ -1211,13 +1212,31 @@ namespace UPlayTF {
 			return;
 		}
 
-		ListaDoble<::Cancion>* cancionesPlaylist = this->gestor->obtenerCancionesDePlaylist(codigoPlaylist);
-		if (cancionesPlaylist == nullptr)
+		if (this->modoOrdenPlaylistActual == 0)
 		{
-			return;
-		}
+			ListaDoble<::Cancion>* cancionesPlaylist = this->gestor->obtenerCancionesDePlaylist(codigoPlaylist);
+			if (cancionesPlaylist == nullptr)
+			{
+				return;
+			}
 
-		poblarTablaCanciones(this->dataGridViewCancionesPlaylist, *cancionesPlaylist);
+			poblarTablaCanciones(this->dataGridViewCancionesPlaylist, *cancionesPlaylist);
+		}
+		else
+		{
+			std::string criterio = "titulo";
+			if (this->modoOrdenPlaylistActual == 2)
+			{
+				criterio = "artista";
+			}
+			else if (this->modoOrdenPlaylistActual == 3)
+			{
+				criterio = "duracion";
+			}
+
+			ListaSimple<::Cancion> cancionesOrdenadas = this->gestor->obtenerCancionesPlaylistOrdenadas(codigoPlaylist, criterio);
+			poblarTablaCanciones(this->dataGridViewCancionesPlaylist, cancionesOrdenadas);
+		}
 		this->dataGridViewCancionesPlaylist->Columns[L"colFavorito"]->Visible = false;
 
 		::Playlist* playlist = this->gestor->buscarPlaylistPorCodigo(codigoPlaylist);
@@ -1390,32 +1409,33 @@ namespace UPlayTF {
 			return;
 		}
 
-		ListaDoble<::Cancion>* cancionesPlaylist = this->gestor->obtenerCancionesDePlaylist(codigoPlaylist);
-		if (cancionesPlaylist == nullptr || cancionesPlaylist->estaVacia())
+		if (this->dataGridViewCancionesPlaylist == nullptr || this->dataGridViewCancionesPlaylist->Rows->Count == 0)
 		{
 			MessageBox::Show(L"Esta playlist no tiene canciones para reproducir.", L"UPlay");
 			return;
 		}
 
-		::Cancion* primeraCancion = cancionesPlaylist->obtenerPorPosicion(0);
-		if (primeraCancion == nullptr)
+		Object^ codigoInicialValor = this->dataGridViewCancionesPlaylist->Rows[0]->Cells[L"colCodigo"]->Value;
+		if (codigoInicialValor == nullptr)
 		{
 			MessageBox::Show(L"Esta playlist no tiene canciones para reproducir.", L"UPlay");
 			return;
 		}
+
+		const std::string codigoInicial = convertirAStdString(codigoInicialValor->ToString());
 
 		this->gestor->limpiarColaReproduccion();
 
-		for (int indice = 1; indice < cancionesPlaylist->contar(); ++indice)
+		for (int indice = 1; indice < this->dataGridViewCancionesPlaylist->Rows->Count; ++indice)
 		{
-			::Cancion* cancion = cancionesPlaylist->obtenerPorPosicion(indice);
-			if (cancion != nullptr)
+			Object^ valorCodigo = this->dataGridViewCancionesPlaylist->Rows[indice]->Cells[L"colCodigo"]->Value;
+			if (valorCodigo != nullptr)
 			{
-				this->gestor->agregarAColaPorCodigo(cancion->getCodigo());
+				this->gestor->agregarAColaPorCodigo(convertirAStdString(valorCodigo->ToString()));
 			}
 		}
 
-		if (this->gestor->reproducirCancionDePlaylist(codigoPlaylist, primeraCancion->getCodigo()))
+		if (this->gestor->reproducirCancionDePlaylist(codigoPlaylist, codigoInicial))
 		{
 			iniciarReproduccionActual();
 			actualizarPantallasCanciones();
@@ -2262,19 +2282,37 @@ namespace UPlayTF {
 
 		this->labelPlaylistSeleccionada = gcnew Label();
 		this->labelPlaylistSeleccionada->AutoSize = false;
-		this->labelPlaylistSeleccionada->Dock = DockStyle::Top;
 		this->labelPlaylistSeleccionada->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
 		this->labelPlaylistSeleccionada->ForeColor = Color::White;
-		this->labelPlaylistSeleccionada->Height = 30;
+		this->labelPlaylistSeleccionada->Location = System::Drawing::Point(0, 6);
+		this->labelPlaylistSeleccionada->Size = System::Drawing::Size(410, 28);
 		this->labelPlaylistSeleccionada->Text = L"Canciones de la playlist";
 
 		Panel^ panelCabeceraPlaylist = gcnew Panel();
 		panelCabeceraPlaylist->Dock = DockStyle::Top;
-		panelCabeceraPlaylist->Height = 34;
+		panelCabeceraPlaylist->Height = 42;
 
-		this->labelPlaylistSeleccionada->Dock = DockStyle::Fill;
-		this->labelPlaylistSeleccionada->Width = 400;
 		panelCabeceraPlaylist->Controls->Add(this->labelPlaylistSeleccionada);
+
+		Label^ labelOrdenPlaylist = gcnew Label();
+		labelOrdenPlaylist->AutoSize = true;
+		labelOrdenPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.25f);
+		labelOrdenPlaylist->ForeColor = Color::FromArgb(185, 193, 193);
+		labelOrdenPlaylist->Location = System::Drawing::Point(430, 11);
+		labelOrdenPlaylist->Text = L"Ordenar playlist:";
+		panelCabeceraPlaylist->Controls->Add(labelOrdenPlaylist);
+
+		this->comboBoxOrdenPlaylist = gcnew ComboBox();
+		this->comboBoxOrdenPlaylist->DropDownStyle = ComboBoxStyle::DropDownList;
+		this->comboBoxOrdenPlaylist->BackColor = Color::FromArgb(24, 32, 32);
+		this->comboBoxOrdenPlaylist->ForeColor = Color::White;
+		this->comboBoxOrdenPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		this->comboBoxOrdenPlaylist->Location = System::Drawing::Point(546, 7);
+		this->comboBoxOrdenPlaylist->Size = System::Drawing::Size(158, 28);
+		this->comboBoxOrdenPlaylist->Items->AddRange(gcnew cli::array<Object^> { L"Original", L"Titulo", L"Artista", L"Duracion" });
+		this->comboBoxOrdenPlaylist->SelectedIndexChanged += gcnew System::EventHandler(this, &MainForm::comboBoxOrdenPlaylist_SelectedIndexChanged);
+		this->comboBoxOrdenPlaylist->SelectedIndex = this->modoOrdenPlaylistActual;
+		panelCabeceraPlaylist->Controls->Add(this->comboBoxOrdenPlaylist);
 
 		Panel^ panelAccionesPlaylist = gcnew Panel();
 		panelAccionesPlaylist->Dock = DockStyle::Bottom;
@@ -2923,6 +2961,17 @@ namespace UPlayTF {
 		}
 
 		mostrarPlaylistsAgregarCanciones();
+	}
+
+	System::Void MainForm::comboBoxOrdenPlaylist_SelectedIndexChanged(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->comboBoxOrdenPlaylist == nullptr)
+		{
+			return;
+		}
+
+		this->modoOrdenPlaylistActual = this->comboBoxOrdenPlaylist->SelectedIndex;
+		cargarCancionesPlaylistEnTabla(obtenerCodigoPlaylistSeleccionada());
 	}
 
 	System::Void MainForm::buttonVolverPlaylists_Click(System::Object^ sender, System::EventArgs^ e)

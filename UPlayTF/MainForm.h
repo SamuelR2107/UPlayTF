@@ -57,6 +57,7 @@ namespace UPlayTF {
 			this->buttonQuitarCancionPlaylist = nullptr;
 			this->buttonAgregarColaPlaylist = nullptr;
 			this->buttonAbrirAgregarCancionesPlaylist = nullptr;
+			this->comboBoxOrdenPlaylist = nullptr;
 			this->dataGridViewCancionesPlaylist = nullptr;
 			this->textBoxFiltroCancionesPlaylist = nullptr;
 			this->buttonFiltrarCancionesPlaylist = nullptr;
@@ -93,6 +94,7 @@ namespace UPlayTF {
 			this->reproduciendo = false;
 			this->actualizandoPlaylistUI = false;
 			this->modoOrdenCatalogoActual = 0;
+			this->modoOrdenPlaylistActual = 0;
 
 			InitializeComponent();
 			inicializarGestor();
@@ -186,6 +188,7 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonQuitarCancionPlaylist;
 		System::Windows::Forms::Button^ buttonAgregarColaPlaylist;
 		System::Windows::Forms::Button^ buttonAbrirAgregarCancionesPlaylist;
+		System::Windows::Forms::ComboBox^ comboBoxOrdenPlaylist;
 		System::Windows::Forms::DataGridView^ dataGridViewCancionesPlaylist;
 		System::Windows::Forms::TextBox^ textBoxFiltroCancionesPlaylist;
 		System::Windows::Forms::Button^ buttonFiltrarCancionesPlaylist;
@@ -225,6 +228,7 @@ namespace UPlayTF {
 		bool reproduciendo;
 		bool actualizandoPlaylistUI;
 		int modoOrdenCatalogoActual;
+		int modoOrdenPlaylistActual;
 
 		void inicializarGestor();
 		void configurarEstiloBase();
@@ -338,6 +342,7 @@ namespace UPlayTF {
 		System::Void buttonFiltrarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAbrirAgregarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void comboBoxOrdenPlaylist_SelectedIndexChanged(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonVolverPlaylists_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAgregarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);

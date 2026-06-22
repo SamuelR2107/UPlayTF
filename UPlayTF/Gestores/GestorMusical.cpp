@@ -5,6 +5,7 @@
 #include <ctime>
 #include <iomanip>
 #include <sstream>
+#include <vector>
 
 using namespace std;
 
@@ -294,22 +295,22 @@ int GestorMusical::calcularPuntajeMotivo(const string& motivo, const Cancion& ca
 
 	if (motivoNormalizado.find("mismo artista") != string::npos)
 	{
-		puntaje += 4;
+		puntaje += 5;
 	}
 
 	if (motivoNormalizado.find("mismo album") != string::npos)
 	{
-		puntaje += 3;
+		puntaje += 4;
 	}
 
 	if (motivoNormalizado.find("mismo genero") != string::npos)
 	{
-		puntaje += 2;
+		puntaje += 3;
 	}
 
 	if (motivoNormalizado.find("misma playlist") != string::npos)
 	{
-		puntaje += 2;
+		puntaje += 3;
 	}
 
 	if (motivoNormalizado.find("favorito") != string::npos)
@@ -324,7 +325,7 @@ int GestorMusical::calcularPuntajeMotivo(const string& motivo, const Cancion& ca
 
 	if (motivoNormalizado.find("playlist") != string::npos)
 	{
-		puntaje += 2;
+		puntaje += 3;
 	}
 
 	if (motivoNormalizado.find("descubrimiento") != string::npos)
@@ -339,7 +340,7 @@ int GestorMusical::calcularPuntajeMotivo(const string& motivo, const Cancion& ca
 
 	if (cancion.getReproducciones() <= 5)
 	{
-		puntaje += 2;
+		puntaje += 1;
 	}
 	else if (cancion.getReproducciones() <= 12)
 	{
@@ -390,7 +391,20 @@ ListaSimple<RecomendacionCancion> GestorMusical::ordenarYLimitarRecomendaciones(
 		return ordenadas;
 	}
 
-	Heap<RecomendacionCancion> heap([priorizarPocoReproducidas](const RecomendacionCancion& izquierda, const RecomendacionCancion& derecha)
+	vector<RecomendacionCancion> datos;
+	datos.reserve(recomendaciones.contar());
+
+	for (int indice = 0; indice < recomendaciones.contar(); ++indice)
+	{
+		const RecomendacionCancion* recomendacion = recomendaciones.obtenerPorPosicion(indice);
+		if (recomendacion != nullptr)
+		{
+			datos.push_back(*recomendacion);
+		}
+	}
+
+	// Comparador lambda para priorizar recomendaciones con MergeSort propio.
+	Ordenamientos<RecomendacionCancion>::mergeSort(datos, [priorizarPocoReproducidas](const RecomendacionCancion& izquierda, const RecomendacionCancion& derecha)
 		{
 			if (izquierda.puntaje != derecha.puntaje)
 			{
@@ -407,18 +421,9 @@ ListaSimple<RecomendacionCancion> GestorMusical::ordenarYLimitarRecomendaciones(
 			return izquierda.cancion.getTitulo() < derecha.cancion.getTitulo();
 		});
 
-	for (int indice = 0; indice < recomendaciones.contar(); ++indice)
+	for (size_t indice = 0; indice < datos.size() && ordenadas.contar() < limite; ++indice)
 	{
-		const RecomendacionCancion* recomendacion = recomendaciones.obtenerPorPosicion(indice);
-		if (recomendacion != nullptr)
-		{
-			heap.insertar(*recomendacion);
-		}
-	}
-
-	while (!heap.estaVacio() && ordenadas.contar() < limite)
-	{
-		ordenadas.agregarFinal(heap.extraerMax());
+		ordenadas.agregarFinal(datos[indice]);
 	}
 
 	return ordenadas;
@@ -753,6 +758,82 @@ ListaSimple<Cancion> GestorMusical::buscarCancionesPorArtistaAVL(const string& a
 	}
 
 	return buscarCancionesPorTexto(artista);
+}
+
+ListaSimple<Cancion> GestorMusical::obtenerCancionesPlaylistOrdenadas(const string& codigoPlaylist, const string& criterio)
+{
+	ListaSimple<Cancion> resultado;
+	ListaDoble<Cancion>* cancionesPlaylist = obtenerCancionesDePlaylist(codigoPlaylist);
+	if (cancionesPlaylist == nullptr)
+	{
+		return resultado;
+	}
+
+	vector<Cancion> datos;
+	datos.reserve(cancionesPlaylist->contar());
+
+	for (int indice = 0; indice < cancionesPlaylist->contar(); ++indice)
+	{
+		Cancion* cancion = cancionesPlaylist->obtenerPorPosicion(indice);
+		if (cancion != nullptr)
+		{
+			datos.push_back(*cancion);
+		}
+	}
+
+	const string criterioNormalizado = normalizarTexto(criterio);
+
+	if (criterioNormalizado == "titulo")
+	{
+		// Comparador lambda para ordenar playlist por titulo.
+		Ordenamientos<Cancion>::mergeSort(datos, [](const Cancion& izquierda, const Cancion& derecha)
+			{
+				if (izquierda.getTitulo() != derecha.getTitulo())
+				{
+					return izquierda.getTitulo() < derecha.getTitulo();
+				}
+
+				return izquierda.getCodigo() < derecha.getCodigo();
+			});
+	}
+	else if (criterioNormalizado == "artista")
+	{
+		// Comparador lambda para ordenar playlist por artista.
+		Ordenamientos<Cancion>::quickSort(datos, [](const Cancion& izquierda, const Cancion& derecha)
+			{
+				if (izquierda.getArtista() != derecha.getArtista())
+				{
+					return izquierda.getArtista() < derecha.getArtista();
+				}
+
+				if (izquierda.getTitulo() != derecha.getTitulo())
+				{
+					return izquierda.getTitulo() < derecha.getTitulo();
+				}
+
+				return izquierda.getCodigo() < derecha.getCodigo();
+			});
+	}
+	else if (criterioNormalizado == "duracion")
+	{
+		// Comparador lambda para ordenar playlist por duracion.
+		Ordenamientos<Cancion>::shellSort(datos, [](const Cancion& izquierda, const Cancion& derecha)
+			{
+				if (izquierda.getDuracionSegundos() != derecha.getDuracionSegundos())
+				{
+					return izquierda.getDuracionSegundos() < derecha.getDuracionSegundos();
+				}
+
+				return izquierda.getTitulo() < derecha.getTitulo();
+			});
+	}
+
+	for (size_t indice = 0; indice < datos.size(); ++indice)
+	{
+		resultado.agregarFinal(datos[indice]);
+	}
+
+	return resultado;
 }
 
 ListaSimple<Cancion>& GestorMusical::obtenerFavoritos()

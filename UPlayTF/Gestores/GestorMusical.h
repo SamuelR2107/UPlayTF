@@ -15,6 +15,7 @@
 #include "../Estructuras/Grafo.h"
 #include "../Estructuras/Heap.h"
 #include "../Estructuras/Pila.h"
+#include "../Estructuras/Ordenamientos.h"
 
 using namespace std;
 
@@ -104,6 +105,7 @@ public:
 	ListaSimple<Cancion> obtenerCancionesOrdenadasPorArtistaAVL();
 	ListaSimple<Cancion> buscarCancionesPorTituloAVL(const string& titulo);
 	ListaSimple<Cancion> buscarCancionesPorArtistaAVL(const string& artista);
+	ListaSimple<Cancion> obtenerCancionesPlaylistOrdenadas(const string& codigoPlaylist, const string& criterio);
 	ListaSimple<Cancion>& obtenerFavoritos();
 	ListaSimple<Playlist>& obtenerPlaylists();
 	Cola<Cancion>& obtenerColaReproduccion();
