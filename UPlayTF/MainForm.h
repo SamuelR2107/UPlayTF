@@ -215,6 +215,7 @@ namespace UPlayTF {
 		void cargarColaEnTabla();
 		void actualizarResumenBiblioteca();
 		void reproducirCancionSeleccionada(System::Windows::Forms::DataGridView^ tabla);
+		void reproducirPlaylistSeleccionada();
 		void reproducirCancionPlaylistSeleccionada();
 		void alternarFavoritoSeleccionado(System::Windows::Forms::DataGridView^ tabla);
 		void agregarCancionAPlaylistSeleccionada();

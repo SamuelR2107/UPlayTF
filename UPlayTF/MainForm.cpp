@@ -894,6 +894,52 @@ namespace UPlayTF {
 		}
 	}
 
+	void MainForm::reproducirPlaylistSeleccionada()
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		const std::string codigoPlaylist = obtenerCodigoPlaylistSeleccionada();
+		if (codigoPlaylist.empty())
+		{
+			MessageBox::Show(L"Selecciona una playlist primero.", L"UPlay");
+			return;
+		}
+
+		ListaDoble<::Cancion>* cancionesPlaylist = this->gestor->obtenerCancionesDePlaylist(codigoPlaylist);
+		if (cancionesPlaylist == nullptr || cancionesPlaylist->estaVacia())
+		{
+			MessageBox::Show(L"Esta playlist no tiene canciones para reproducir.", L"UPlay");
+			return;
+		}
+
+		::Cancion* primeraCancion = cancionesPlaylist->obtenerPorPosicion(0);
+		if (primeraCancion == nullptr)
+		{
+			MessageBox::Show(L"Esta playlist no tiene canciones para reproducir.", L"UPlay");
+			return;
+		}
+
+		this->gestor->limpiarColaReproduccion();
+
+		for (int indice = 1; indice < cancionesPlaylist->contar(); ++indice)
+		{
+			::Cancion* cancion = cancionesPlaylist->obtenerPorPosicion(indice);
+			if (cancion != nullptr)
+			{
+				this->gestor->agregarAColaPorCodigo(cancion->getCodigo());
+			}
+		}
+
+		if (this->gestor->reproducirCancionDePlaylist(codigoPlaylist, primeraCancion->getCodigo()))
+		{
+			iniciarReproduccionActual();
+			actualizarPantallasCanciones();
+		}
+	}
+
 	void MainForm::agregarCancionAPlaylistSeleccionada()
 	{
 		if (this->gestor == nullptr)
@@ -1590,43 +1636,49 @@ namespace UPlayTF {
 		layoutCrear->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 		layoutCrear->Padding = System::Windows::Forms::Padding(0, 10, 0, 0);
 
-		Panel^ panelCampoNombre = gcnew Panel();
+		TableLayoutPanel^ panelCampoNombre = gcnew TableLayoutPanel();
 		panelCampoNombre->Dock = DockStyle::Fill;
 		panelCampoNombre->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
+		panelCampoNombre->ColumnCount = 1;
+		panelCampoNombre->RowCount = 2;
+		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 24));
+		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 34));
 
 		Label^ labelNombre = gcnew Label();
-		labelNombre->Dock = DockStyle::Top;
-		labelNombre->Height = 24;
+		labelNombre->Dock = DockStyle::Fill;
 		labelNombre->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
 		labelNombre->ForeColor = Color::FromArgb(185, 193, 193);
 		labelNombre->Text = L"Nombre";
 		labelNombre->TextAlign = ContentAlignment::MiddleLeft;
 
 		this->textBoxNombrePlaylist = crearCajaTextoBase();
-		this->textBoxNombrePlaylist->Dock = DockStyle::Top;
+		this->textBoxNombrePlaylist->Dock = DockStyle::Fill;
 		this->textBoxNombrePlaylist->Margin = System::Windows::Forms::Padding(0);
 
-		panelCampoNombre->Controls->Add(this->textBoxNombrePlaylist);
-		panelCampoNombre->Controls->Add(labelNombre);
+		panelCampoNombre->Controls->Add(labelNombre, 0, 0);
+		panelCampoNombre->Controls->Add(this->textBoxNombrePlaylist, 0, 1);
 
-		Panel^ panelCampoDescripcion = gcnew Panel();
+		TableLayoutPanel^ panelCampoDescripcion = gcnew TableLayoutPanel();
 		panelCampoDescripcion->Dock = DockStyle::Fill;
 		panelCampoDescripcion->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
+		panelCampoDescripcion->ColumnCount = 1;
+		panelCampoDescripcion->RowCount = 2;
+		panelCampoDescripcion->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 24));
+		panelCampoDescripcion->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 34));
 
 		Label^ labelDescripcion = gcnew Label();
-		labelDescripcion->Dock = DockStyle::Top;
-		labelDescripcion->Height = 24;
+		labelDescripcion->Dock = DockStyle::Fill;
 		labelDescripcion->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
 		labelDescripcion->ForeColor = Color::FromArgb(185, 193, 193);
 		labelDescripcion->Text = L"Descripcion";
 		labelDescripcion->TextAlign = ContentAlignment::MiddleLeft;
 
 		this->textBoxDescripcionPlaylist = crearCajaTextoBase();
-		this->textBoxDescripcionPlaylist->Dock = DockStyle::Top;
+		this->textBoxDescripcionPlaylist->Dock = DockStyle::Fill;
 		this->textBoxDescripcionPlaylist->Margin = System::Windows::Forms::Padding(0);
 
-		panelCampoDescripcion->Controls->Add(this->textBoxDescripcionPlaylist);
-		panelCampoDescripcion->Controls->Add(labelDescripcion);
+		panelCampoDescripcion->Controls->Add(labelDescripcion, 0, 0);
+		panelCampoDescripcion->Controls->Add(this->textBoxDescripcionPlaylist, 0, 1);
 
 		Panel^ panelBotonCrear = gcnew Panel();
 		panelBotonCrear->Dock = DockStyle::Fill;
@@ -1651,9 +1703,9 @@ namespace UPlayTF {
 		layoutCrear->Controls->Add(panelCampoDescripcion, 1, 0);
 		layoutCrear->Controls->Add(panelBotonCrear, 2, 0);
 
-		panelCrear->Controls->Add(labelCrear);
 		panelCrear->Controls->Add(layoutCrear);
 		panelCrear->Controls->Add(labelAyudaCrear);
+		panelCrear->Controls->Add(labelCrear);
 
 		TableLayoutPanel^ layoutPrincipal = gcnew TableLayoutPanel();
 		layoutPrincipal->Dock = DockStyle::Fill;
@@ -1689,6 +1741,7 @@ namespace UPlayTF {
 		this->dataGridViewPlaylists->Columns[L"colNombrePlaylist"]->FillWeight = 34;
 		this->dataGridViewPlaylists->Columns[L"colDescripcionPlaylist"]->FillWeight = 46;
 		this->dataGridViewPlaylists->Columns[L"colCantidadPlaylist"]->FillWeight = 20;
+		this->dataGridViewPlaylists->Columns[L"colCantidadPlaylist"]->MinimumWidth = 96;
 
 		panelPlaylists->Controls->Add(this->dataGridViewPlaylists);
 		panelPlaylists->Controls->Add(labelTusPlaylists);
@@ -1709,37 +1762,26 @@ namespace UPlayTF {
 		this->labelPlaylistSeleccionada->Height = 30;
 		this->labelPlaylistSeleccionada->Text = L"Canciones de la playlist";
 
-		TableLayoutPanel^ panelCabeceraPlaylist = gcnew TableLayoutPanel();
+		Panel^ panelCabeceraPlaylist = gcnew Panel();
 		panelCabeceraPlaylist->Dock = DockStyle::Top;
-		panelCabeceraPlaylist->Height = 42;
-		panelCabeceraPlaylist->ColumnCount = 2;
-		panelCabeceraPlaylist->RowCount = 1;
-		panelCabeceraPlaylist->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
-		panelCabeceraPlaylist->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 178));
-		panelCabeceraPlaylist->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		panelCabeceraPlaylist->Height = 34;
 
 		this->labelPlaylistSeleccionada->Dock = DockStyle::Fill;
 		this->labelPlaylistSeleccionada->Width = 400;
-
-		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), true);
-		this->buttonAbrirAgregarCancionesPlaylist->Dock = DockStyle::Fill;
-		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(8, 0, 0, 0);
-
-		panelCabeceraPlaylist->Controls->Add(this->labelPlaylistSeleccionada, 0, 0);
-		panelCabeceraPlaylist->Controls->Add(this->buttonAbrirAgregarCancionesPlaylist, 1, 0);
+		panelCabeceraPlaylist->Controls->Add(this->labelPlaylistSeleccionada);
 
 		Panel^ panelAccionesPlaylist = gcnew Panel();
 		panelAccionesPlaylist->Dock = DockStyle::Bottom;
 		panelAccionesPlaylist->Height = 52;
 
 		FlowLayoutPanel^ flujoAccionesPlaylist = gcnew FlowLayoutPanel();
-		flujoAccionesPlaylist->Dock = DockStyle::Fill;
+		flujoAccionesPlaylist->Dock = DockStyle::Left;
 		flujoAccionesPlaylist->AutoSize = true;
 		flujoAccionesPlaylist->WrapContents = false;
 		flujoAccionesPlaylist->Margin = System::Windows::Forms::Padding(0);
 		flujoAccionesPlaylist->Padding = System::Windows::Forms::Padding(0, 8, 0, 0);
 
-		this->buttonReproducirCancionPlaylist = crearBotonAccion(L"Reproducir seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirCancionPlaylist_Click), false);
+		this->buttonReproducirCancionPlaylist = crearBotonAccion(L"Reproducir playlist", gcnew System::EventHandler(this, &MainForm::buttonReproducirCancionPlaylist_Click), false);
 		this->buttonReproducirCancionPlaylist->Size = System::Drawing::Size(190, 34);
 		this->buttonReproducirCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
@@ -1747,13 +1789,13 @@ namespace UPlayTF {
 		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(168, 34);
 		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
-		this->buttonAgregarColaPlaylist = crearBotonAccion(L"A cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaPlaylist_Click), false);
-		this->buttonAgregarColaPlaylist->Size = System::Drawing::Size(96, 34);
-		this->buttonAgregarColaPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), true);
+		this->buttonAbrirAgregarCancionesPlaylist->Size = System::Drawing::Size(170, 34);
+		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0);
 
 		flujoAccionesPlaylist->Controls->Add(this->buttonReproducirCancionPlaylist);
-		flujoAccionesPlaylist->Controls->Add(this->buttonAgregarColaPlaylist);
 		flujoAccionesPlaylist->Controls->Add(this->buttonQuitarCancionPlaylist);
+		flujoAccionesPlaylist->Controls->Add(this->buttonAbrirAgregarCancionesPlaylist);
 		panelAccionesPlaylist->Controls->Add(flujoAccionesPlaylist);
 
 		this->dataGridViewCancionesPlaylist = gcnew DataGridView();
@@ -2174,7 +2216,7 @@ namespace UPlayTF {
 
 	System::Void MainForm::buttonReproducirCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		reproducirCancionPlaylistSeleccionada();
+		reproducirPlaylistSeleccionada();
 	}
 
 	System::Void MainForm::buttonQuitarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
@@ -2242,6 +2284,15 @@ namespace UPlayTF {
 
 		if (this->progresoActual >= this->duracionActual)
 		{
+			this->timerReproduccion->Stop();
+			this->reproduciendo = false;
+
+			if (this->gestor != nullptr && this->gestor->obtenerColaReproduccion().contar() > 0)
+			{
+				reproducirSiguienteDesdeCola();
+				return;
+			}
+
 			detenerReproduccion();
 		}
 	}
