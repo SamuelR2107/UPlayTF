@@ -89,6 +89,21 @@ namespace UPlayTF {
 			cargarFavoritosEnTabla();
 		}
 
+		if (this->dataGridViewHistorialBiblioteca != nullptr)
+		{
+			cargarHistorialEnTabla();
+		}
+
+		if (this->dataGridViewColaBiblioteca != nullptr)
+		{
+			cargarColaEnTabla();
+		}
+
+		if (this->labelResumenPlaylists != nullptr)
+		{
+			actualizarResumenBiblioteca();
+		}
+
 		if (this->dataGridViewPlaylists != nullptr)
 		{
 			cargarPlaylistsEnTabla();
@@ -108,14 +123,25 @@ namespace UPlayTF {
 		this->buttonBuscarCatalogo = nullptr;
 		this->buttonLimpiarCatalogo = nullptr;
 		this->buttonReproducirCatalogo = nullptr;
+		this->buttonAgregarColaCatalogo = nullptr;
 		this->buttonFavoritoCatalogo = nullptr;
 		this->dataGridViewCatalogo = nullptr;
 		this->textBoxBusquedaGeneral = nullptr;
 		this->buttonBuscarGeneral = nullptr;
 		this->buttonLimpiarGeneral = nullptr;
 		this->buttonReproducirBusqueda = nullptr;
+		this->buttonAgregarColaBusqueda = nullptr;
 		this->labelEstadoBusqueda = nullptr;
 		this->dataGridViewBuscar = nullptr;
+		this->labelResumenPlaylists = nullptr;
+		this->labelResumenFavoritos = nullptr;
+		this->labelResumenCola = nullptr;
+		this->labelResumenHistorial = nullptr;
+		this->buttonReproducirSiguienteBiblioteca = nullptr;
+		this->buttonLimpiarColaBiblioteca = nullptr;
+		this->buttonLimpiarHistorialBiblioteca = nullptr;
+		this->dataGridViewHistorialBiblioteca = nullptr;
+		this->dataGridViewColaBiblioteca = nullptr;
 		this->textBoxNombrePlaylist = nullptr;
 		this->textBoxDescripcionPlaylist = nullptr;
 		this->buttonCrearPlaylist = nullptr;
@@ -123,6 +149,7 @@ namespace UPlayTF {
 		this->labelPlaylistSeleccionada = nullptr;
 		this->buttonReproducirCancionPlaylist = nullptr;
 		this->buttonQuitarCancionPlaylist = nullptr;
+		this->buttonAgregarColaPlaylist = nullptr;
 		this->buttonAbrirAgregarCancionesPlaylist = nullptr;
 		this->dataGridViewCancionesPlaylist = nullptr;
 		this->textBoxFiltroCancionesPlaylist = nullptr;
@@ -133,6 +160,7 @@ namespace UPlayTF {
 		this->labelEstadoAgregarCancionesPlaylist = nullptr;
 		this->dataGridViewCancionesDisponiblesPlaylist = nullptr;
 		this->buttonReproducirFavorito = nullptr;
+		this->buttonAgregarColaFavorito = nullptr;
 		this->dataGridViewFavoritos = nullptr;
 	}
 
@@ -381,6 +409,91 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colCantidadPlaylist", L"Canciones");
 	}
 
+	void MainForm::configurarTablaHistorial(DataGridView^ tabla)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		tabla->AllowUserToAddRows = false;
+		tabla->AllowUserToDeleteRows = false;
+		tabla->AllowUserToResizeRows = false;
+		tabla->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
+		tabla->BackgroundColor = Color::FromArgb(24, 32, 32);
+		tabla->BorderStyle = BorderStyle::None;
+		tabla->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
+		tabla->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(11, 15, 16);
+		tabla->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
+		tabla->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(11, 15, 16);
+		tabla->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->ColumnHeadersHeight = 40;
+		tabla->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
+		tabla->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 32);
+		tabla->DefaultCellStyle->ForeColor = Color::FromArgb(220, 227, 227);
+		tabla->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 120, 102);
+		tabla->DefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->Dock = DockStyle::Fill;
+		tabla->EnableHeadersVisualStyles = false;
+		tabla->GridColor = Color::FromArgb(44, 60, 60);
+		tabla->MultiSelect = false;
+		tabla->ReadOnly = true;
+		tabla->RowHeadersVisible = false;
+		tabla->RowTemplate->Height = 34;
+		tabla->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		tabla->Columns->Clear();
+
+		tabla->Columns->Add(L"colTituloHistorial", L"Titulo");
+		tabla->Columns->Add(L"colArtistaHistorial", L"Artista");
+		tabla->Columns->Add(L"colAlbumHistorial", L"Album");
+		tabla->Columns->Add(L"colGeneroHistorial", L"Genero");
+		tabla->Columns->Add(L"colDuracionHistorial", L"Duracion");
+		tabla->Columns->Add(L"colFechaHistorial", L"Fecha/Hora");
+	}
+
+	void MainForm::configurarTablaCola(DataGridView^ tabla)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		tabla->AllowUserToAddRows = false;
+		tabla->AllowUserToDeleteRows = false;
+		tabla->AllowUserToResizeRows = false;
+		tabla->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
+		tabla->BackgroundColor = Color::FromArgb(24, 32, 32);
+		tabla->BorderStyle = BorderStyle::None;
+		tabla->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
+		tabla->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(11, 15, 16);
+		tabla->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
+		tabla->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(11, 15, 16);
+		tabla->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->ColumnHeadersHeight = 40;
+		tabla->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
+		tabla->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 32);
+		tabla->DefaultCellStyle->ForeColor = Color::FromArgb(220, 227, 227);
+		tabla->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 120, 102);
+		tabla->DefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->Dock = DockStyle::Fill;
+		tabla->EnableHeadersVisualStyles = false;
+		tabla->GridColor = Color::FromArgb(44, 60, 60);
+		tabla->MultiSelect = false;
+		tabla->ReadOnly = true;
+		tabla->RowHeadersVisible = false;
+		tabla->RowTemplate->Height = 34;
+		tabla->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		tabla->Columns->Clear();
+
+		tabla->Columns->Add(L"colCodigoCola", L"Codigo");
+		tabla->Columns[L"colCodigoCola"]->Visible = false;
+		tabla->Columns->Add(L"colTituloCola", L"Titulo");
+		tabla->Columns->Add(L"colArtistaCola", L"Artista");
+		tabla->Columns->Add(L"colAlbumCola", L"Album");
+		tabla->Columns->Add(L"colGeneroCola", L"Genero");
+		tabla->Columns->Add(L"colDuracionCola", L"Duracion");
+	}
+
 	void MainForm::agregarCancionATabla(DataGridView^ tabla, const ::Cancion& cancion)
 	{
 		if (tabla == nullptr)
@@ -398,6 +511,40 @@ namespace UPlayTF {
 		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancion.convertirDuracionTexto());
 		fila->Cells[L"colReproducciones"]->Value = System::Convert::ToString(cancion.getReproducciones());
 		fila->Cells[L"colFavorito"]->Value = cancion.getEsFavorita() ? L"Si" : L"No";
+	}
+
+	void MainForm::agregarReproduccionATabla(DataGridView^ tabla, const ::Reproduccion& reproduccion)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		const int indiceFila = tabla->Rows->Add();
+		DataGridViewRow^ fila = tabla->Rows[indiceFila];
+		fila->Cells[L"colTituloHistorial"]->Value = convertirAStringClr(reproduccion.getTitulo());
+		fila->Cells[L"colArtistaHistorial"]->Value = convertirAStringClr(reproduccion.getArtista());
+		fila->Cells[L"colAlbumHistorial"]->Value = convertirAStringClr(reproduccion.getAlbum());
+		fila->Cells[L"colGeneroHistorial"]->Value = convertirAStringClr(reproduccion.getGenero());
+		fila->Cells[L"colDuracionHistorial"]->Value = convertirAStringClr(reproduccion.convertirDuracionTexto());
+		fila->Cells[L"colFechaHistorial"]->Value = convertirAStringClr(reproduccion.getFechaHoraTexto());
+	}
+
+	void MainForm::agregarCancionColaATabla(DataGridView^ tabla, const ::Cancion& cancion)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		const int indiceFila = tabla->Rows->Add();
+		DataGridViewRow^ fila = tabla->Rows[indiceFila];
+		fila->Cells[L"colCodigoCola"]->Value = convertirAStringClr(cancion.getCodigo());
+		fila->Cells[L"colTituloCola"]->Value = convertirAStringClr(cancion.getTitulo());
+		fila->Cells[L"colArtistaCola"]->Value = convertirAStringClr(cancion.getArtista());
+		fila->Cells[L"colAlbumCola"]->Value = convertirAStringClr(cancion.getAlbum());
+		fila->Cells[L"colGeneroCola"]->Value = convertirAStringClr(cancion.getGenero());
+		fila->Cells[L"colDuracionCola"]->Value = convertirAStringClr(cancion.convertirDuracionTexto());
 	}
 
 	void MainForm::poblarTablaCanciones(DataGridView^ tabla, ListaSimple<::Cancion>& lista)
@@ -487,6 +634,72 @@ namespace UPlayTF {
 
 		ListaSimple<::Cancion>& listaFavoritos = this->gestor->obtenerFavoritos();
 		poblarTablaCanciones(this->dataGridViewFavoritos, listaFavoritos);
+	}
+
+	void MainForm::cargarHistorialEnTabla()
+	{
+		if (this->gestor == nullptr || this->dataGridViewHistorialBiblioteca == nullptr)
+		{
+			return;
+		}
+
+		this->dataGridViewHistorialBiblioteca->Rows->Clear();
+		ListaSimple<::Reproduccion> ultimas = this->gestor->obtenerUltimasReproducciones(10);
+		for (int indice = 0; indice < ultimas.contar(); ++indice)
+		{
+			::Reproduccion* reproduccion = ultimas.obtenerPorPosicion(indice);
+			if (reproduccion != nullptr)
+			{
+				agregarReproduccionATabla(this->dataGridViewHistorialBiblioteca, *reproduccion);
+			}
+		}
+	}
+
+	void MainForm::cargarColaEnTabla()
+	{
+		if (this->gestor == nullptr || this->dataGridViewColaBiblioteca == nullptr)
+		{
+			return;
+		}
+
+		this->dataGridViewColaBiblioteca->Rows->Clear();
+		Cola<::Cancion>& cola = this->gestor->obtenerColaReproduccion();
+		for (int indice = 0; indice < cola.contar(); ++indice)
+		{
+			::Cancion* cancion = cola.obtenerPorPosicion(indice);
+			if (cancion != nullptr)
+			{
+				agregarCancionColaATabla(this->dataGridViewColaBiblioteca, *cancion);
+			}
+		}
+	}
+
+	void MainForm::actualizarResumenBiblioteca()
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		if (this->labelResumenPlaylists != nullptr)
+		{
+			this->labelResumenPlaylists->Text = L"Playlists\n" + Convert::ToString(this->gestor->obtenerPlaylists().contar());
+		}
+
+		if (this->labelResumenFavoritos != nullptr)
+		{
+			this->labelResumenFavoritos->Text = L"Favoritos\n" + Convert::ToString(this->gestor->obtenerFavoritos().contar());
+		}
+
+		if (this->labelResumenCola != nullptr)
+		{
+			this->labelResumenCola->Text = L"En cola\n" + Convert::ToString(this->gestor->obtenerColaReproduccion().contar());
+		}
+
+		if (this->labelResumenHistorial != nullptr)
+		{
+			this->labelResumenHistorial->Text = L"Historial\n" + Convert::ToString(this->gestor->obtenerHistorial().contar());
+		}
 	}
 
 	void MainForm::cargarPlaylistsEnTabla()
@@ -732,6 +945,53 @@ namespace UPlayTF {
 		}
 
 		cargarPlaylistsEnTabla();
+	}
+
+	void MainForm::agregarCancionSeleccionadaACola(DataGridView^ tabla)
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		const std::string codigo = obtenerCodigoSeleccionado(tabla);
+		if (codigo.empty())
+		{
+			MessageBox::Show(L"Selecciona una cancion primero.", L"UPlay");
+			return;
+		}
+
+		if (this->gestor->agregarAColaPorCodigo(codigo))
+		{
+			if (this->dataGridViewColaBiblioteca != nullptr)
+			{
+				cargarColaEnTabla();
+			}
+
+			if (this->labelResumenCola != nullptr)
+			{
+				actualizarResumenBiblioteca();
+			}
+
+			MessageBox::Show(L"Cancion agregada a la cola.", L"UPlay");
+		}
+	}
+
+	void MainForm::reproducirSiguienteDesdeCola()
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		if (!this->gestor->reproducirSiguienteEnCola())
+		{
+			MessageBox::Show(L"No hay canciones en la cola.", L"UPlay");
+			return;
+		}
+
+		iniciarReproduccionActual();
+		actualizarPantallasCanciones();
 	}
 
 	void MainForm::limpiarPanelContenido()
@@ -1006,7 +1266,10 @@ namespace UPlayTF {
 		this->buttonLimpiarGeneral->Size = System::Drawing::Size(124, 36);
 		this->buttonReproducirBusqueda = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirBusqueda_Click), false);
 		this->buttonReproducirBusqueda->Location = System::Drawing::Point(652, 50);
-		this->buttonReproducirBusqueda->Size = System::Drawing::Size(140, 36);
+		this->buttonReproducirBusqueda->Size = System::Drawing::Size(136, 36);
+		this->buttonAgregarColaBusqueda = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaBusqueda_Click), false);
+		this->buttonAgregarColaBusqueda->Location = System::Drawing::Point(800, 50);
+		this->buttonAgregarColaBusqueda->Size = System::Drawing::Size(150, 36);
 
 		panelHero->Controls->Add(labelHero);
 		panelHero->Controls->Add(labelAyuda);
@@ -1014,6 +1277,7 @@ namespace UPlayTF {
 		panelHero->Controls->Add(this->buttonBuscarGeneral);
 		panelHero->Controls->Add(this->buttonLimpiarGeneral);
 		panelHero->Controls->Add(this->buttonReproducirBusqueda);
+		panelHero->Controls->Add(this->buttonAgregarColaBusqueda);
 
 		FlowLayoutPanel^ panelCategorias = gcnew FlowLayoutPanel();
 		panelCategorias->Dock = DockStyle::Top;
@@ -1096,11 +1360,15 @@ namespace UPlayTF {
 		this->buttonReproducirCatalogo = crearBotonAccion(L"Reproducir seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirCatalogo_Click), false);
 		this->buttonReproducirCatalogo->Location = System::Drawing::Point(0, 10);
 		this->buttonReproducirCatalogo->Size = System::Drawing::Size(220, 34);
+		this->buttonAgregarColaCatalogo = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaCatalogo_Click), false);
+		this->buttonAgregarColaCatalogo->Location = System::Drawing::Point(236, 10);
+		this->buttonAgregarColaCatalogo->Size = System::Drawing::Size(180, 34);
 		this->buttonFavoritoCatalogo = crearBotonAccion(L"Agregar/Quitar favorito", gcnew System::EventHandler(this, &MainForm::buttonFavoritoCatalogo_Click), false);
-		this->buttonFavoritoCatalogo->Location = System::Drawing::Point(236, 10);
+		this->buttonFavoritoCatalogo->Location = System::Drawing::Point(432, 10);
 		this->buttonFavoritoCatalogo->Size = System::Drawing::Size(220, 34);
 
 		panelAcciones->Controls->Add(this->buttonReproducirCatalogo);
+		panelAcciones->Controls->Add(this->buttonAgregarColaCatalogo);
 		panelAcciones->Controls->Add(this->buttonFavoritoCatalogo);
 
 		Panel^ panelTabla = gcnew Panel();
@@ -1126,30 +1394,216 @@ namespace UPlayTF {
 	void MainForm::mostrarBiblioteca()
 	{
 		actualizarBotonActivo(this->buttonBiblioteca);
+		limpiarPanelContenido();
 
-		String^ cancionActualTexto = L"No hay reproduccion activa.";
-		int cantidadPlaylists = 0;
-		int cantidadFavoritos = 0;
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
 
-		if (this->gestor != nullptr)
-		{
-			cantidadPlaylists = this->gestor->obtenerPlaylists().contar();
-			cantidadFavoritos = this->gestor->obtenerFavoritos().contar();
-
-			if (this->gestor->existeCancionActual())
-			{
-				const Cancion cancionActual = this->gestor->obtenerCancionActual();
-				cancionActualTexto = convertirAStringClr(cancionActual.getTitulo() + " - " + cancionActual.getArtista());
-			}
-		}
-
-		mostrarPantallaSimple(
+		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Tu Biblioteca",
-			L"Resumen rapido de tus playlists, favoritos y reproduccion actual.",
-			L"Playlists activas: " + System::Convert::ToString(cantidadPlaylists)
-			+ L"\nFavoritos actuales: " + System::Convert::ToString(cantidadFavoritos)
-			+ L"\nReproduccion actual: " + cancionActualTexto
+			L"Resumen real de tu musica, historial de reproduccion y cola actual."
 		);
+
+		TableLayoutPanel^ layoutPrincipal = gcnew TableLayoutPanel();
+		layoutPrincipal->Dock = DockStyle::Fill;
+		layoutPrincipal->ColumnCount = 1;
+		layoutPrincipal->RowCount = 3;
+		layoutPrincipal->BackColor = Color::Transparent;
+		layoutPrincipal->Padding = System::Windows::Forms::Padding(0);
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 118));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 56.0f));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 44.0f));
+
+		FlowLayoutPanel^ panelResumen = gcnew FlowLayoutPanel();
+		panelResumen->Dock = DockStyle::Fill;
+		panelResumen->WrapContents = false;
+		panelResumen->AutoScroll = false;
+		panelResumen->Padding = System::Windows::Forms::Padding(0, 0, 0, 18);
+		panelResumen->Margin = System::Windows::Forms::Padding(0);
+
+		Panel^ tarjetaPlaylists = gcnew Panel();
+		tarjetaPlaylists->BackColor = Color::FromArgb(24, 32, 32);
+		tarjetaPlaylists->BorderStyle = BorderStyle::FixedSingle;
+		tarjetaPlaylists->Size = System::Drawing::Size(225, 92);
+		tarjetaPlaylists->Margin = System::Windows::Forms::Padding(0, 0, 16, 0);
+		tarjetaPlaylists->Padding = System::Windows::Forms::Padding(16, 14, 16, 14);
+		Label^ labelTituloPlaylists = gcnew Label();
+		labelTituloPlaylists->Dock = DockStyle::Top;
+		labelTituloPlaylists->Height = 24;
+		labelTituloPlaylists->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		labelTituloPlaylists->ForeColor = Color::FromArgb(185, 193, 193);
+		labelTituloPlaylists->Text = L"Playlists";
+		this->labelResumenPlaylists = gcnew Label();
+		this->labelResumenPlaylists->Dock = DockStyle::Fill;
+		this->labelResumenPlaylists->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 18);
+		this->labelResumenPlaylists->ForeColor = Color::White;
+		this->labelResumenPlaylists->TextAlign = ContentAlignment::MiddleLeft;
+		this->labelResumenPlaylists->Text = L"0";
+		tarjetaPlaylists->Controls->Add(this->labelResumenPlaylists);
+		tarjetaPlaylists->Controls->Add(labelTituloPlaylists);
+
+		Panel^ tarjetaFavoritos = gcnew Panel();
+		tarjetaFavoritos->BackColor = Color::FromArgb(24, 32, 32);
+		tarjetaFavoritos->BorderStyle = BorderStyle::FixedSingle;
+		tarjetaFavoritos->Size = System::Drawing::Size(225, 92);
+		tarjetaFavoritos->Margin = System::Windows::Forms::Padding(0, 0, 16, 0);
+		tarjetaFavoritos->Padding = System::Windows::Forms::Padding(16, 14, 16, 14);
+		Label^ labelTituloFavoritos = gcnew Label();
+		labelTituloFavoritos->Dock = DockStyle::Top;
+		labelTituloFavoritos->Height = 24;
+		labelTituloFavoritos->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		labelTituloFavoritos->ForeColor = Color::FromArgb(185, 193, 193);
+		labelTituloFavoritos->Text = L"Favoritos";
+		this->labelResumenFavoritos = gcnew Label();
+		this->labelResumenFavoritos->Dock = DockStyle::Fill;
+		this->labelResumenFavoritos->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 18);
+		this->labelResumenFavoritos->ForeColor = Color::White;
+		this->labelResumenFavoritos->TextAlign = ContentAlignment::MiddleLeft;
+		this->labelResumenFavoritos->Text = L"0";
+		tarjetaFavoritos->Controls->Add(this->labelResumenFavoritos);
+		tarjetaFavoritos->Controls->Add(labelTituloFavoritos);
+
+		Panel^ tarjetaCola = gcnew Panel();
+		tarjetaCola->BackColor = Color::FromArgb(24, 32, 32);
+		tarjetaCola->BorderStyle = BorderStyle::FixedSingle;
+		tarjetaCola->Size = System::Drawing::Size(225, 92);
+		tarjetaCola->Margin = System::Windows::Forms::Padding(0, 0, 16, 0);
+		tarjetaCola->Padding = System::Windows::Forms::Padding(16, 14, 16, 14);
+		Label^ labelTituloCola = gcnew Label();
+		labelTituloCola->Dock = DockStyle::Top;
+		labelTituloCola->Height = 24;
+		labelTituloCola->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		labelTituloCola->ForeColor = Color::FromArgb(185, 193, 193);
+		labelTituloCola->Text = L"En cola";
+		this->labelResumenCola = gcnew Label();
+		this->labelResumenCola->Dock = DockStyle::Fill;
+		this->labelResumenCola->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 18);
+		this->labelResumenCola->ForeColor = Color::White;
+		this->labelResumenCola->TextAlign = ContentAlignment::MiddleLeft;
+		this->labelResumenCola->Text = L"0";
+		tarjetaCola->Controls->Add(this->labelResumenCola);
+		tarjetaCola->Controls->Add(labelTituloCola);
+
+		Panel^ tarjetaHistorial = gcnew Panel();
+		tarjetaHistorial->BackColor = Color::FromArgb(24, 32, 32);
+		tarjetaHistorial->BorderStyle = BorderStyle::FixedSingle;
+		tarjetaHistorial->Size = System::Drawing::Size(225, 92);
+		tarjetaHistorial->Margin = System::Windows::Forms::Padding(0);
+		tarjetaHistorial->Padding = System::Windows::Forms::Padding(16, 14, 16, 14);
+		Label^ labelTituloHistorial = gcnew Label();
+		labelTituloHistorial->Dock = DockStyle::Top;
+		labelTituloHistorial->Height = 24;
+		labelTituloHistorial->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		labelTituloHistorial->ForeColor = Color::FromArgb(185, 193, 193);
+		labelTituloHistorial->Text = L"En historial";
+		this->labelResumenHistorial = gcnew Label();
+		this->labelResumenHistorial->Dock = DockStyle::Fill;
+		this->labelResumenHistorial->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 18);
+		this->labelResumenHistorial->ForeColor = Color::White;
+		this->labelResumenHistorial->TextAlign = ContentAlignment::MiddleLeft;
+		this->labelResumenHistorial->Text = L"0";
+		tarjetaHistorial->Controls->Add(this->labelResumenHistorial);
+		tarjetaHistorial->Controls->Add(labelTituloHistorial);
+
+		panelResumen->Controls->Add(tarjetaPlaylists);
+		panelResumen->Controls->Add(tarjetaFavoritos);
+		panelResumen->Controls->Add(tarjetaCola);
+		panelResumen->Controls->Add(tarjetaHistorial);
+
+		TableLayoutPanel^ layoutCentro = gcnew TableLayoutPanel();
+		layoutCentro->Dock = DockStyle::Fill;
+		layoutCentro->ColumnCount = 1;
+		layoutCentro->RowCount = 2;
+		layoutCentro->BackColor = Color::Transparent;
+		layoutCentro->Margin = System::Windows::Forms::Padding(0, 0, 0, 18);
+		layoutCentro->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 30));
+		layoutCentro->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+
+		Label^ labelHistorial = gcnew Label();
+		labelHistorial->Dock = DockStyle::Fill;
+		labelHistorial->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
+		labelHistorial->ForeColor = Color::White;
+		labelHistorial->Text = L"Ultimas reproducidas";
+		labelHistorial->TextAlign = ContentAlignment::MiddleLeft;
+
+		Panel^ panelHistorial = gcnew Panel();
+		panelHistorial->Dock = DockStyle::Fill;
+		panelHistorial->BackColor = Color::FromArgb(24, 32, 32);
+		panelHistorial->BorderStyle = BorderStyle::FixedSingle;
+		panelHistorial->Padding = System::Windows::Forms::Padding(16);
+
+		Panel^ panelAccionesHistorial = gcnew Panel();
+		panelAccionesHistorial->Dock = DockStyle::Bottom;
+		panelAccionesHistorial->Height = 52;
+
+		this->buttonLimpiarHistorialBiblioteca = crearBotonAccion(L"Limpiar historial", gcnew System::EventHandler(this, &MainForm::buttonLimpiarHistorialBiblioteca_Click), false);
+		this->buttonLimpiarHistorialBiblioteca->Location = System::Drawing::Point(0, 8);
+		this->buttonLimpiarHistorialBiblioteca->Size = System::Drawing::Size(160, 34);
+		panelAccionesHistorial->Controls->Add(this->buttonLimpiarHistorialBiblioteca);
+
+		this->dataGridViewHistorialBiblioteca = gcnew DataGridView();
+		configurarTablaHistorial(this->dataGridViewHistorialBiblioteca);
+		panelHistorial->Controls->Add(this->dataGridViewHistorialBiblioteca);
+		panelHistorial->Controls->Add(panelAccionesHistorial);
+
+		layoutCentro->Controls->Add(labelHistorial, 0, 0);
+		layoutCentro->Controls->Add(panelHistorial, 0, 1);
+
+		TableLayoutPanel^ layoutInferior = gcnew TableLayoutPanel();
+		layoutInferior->Dock = DockStyle::Fill;
+		layoutInferior->ColumnCount = 1;
+		layoutInferior->RowCount = 2;
+		layoutInferior->BackColor = Color::Transparent;
+		layoutInferior->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 30));
+		layoutInferior->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+
+		Label^ labelCola = gcnew Label();
+		labelCola->Dock = DockStyle::Fill;
+		labelCola->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
+		labelCola->ForeColor = Color::White;
+		labelCola->Text = L"Cola de reproduccion";
+		labelCola->TextAlign = ContentAlignment::MiddleLeft;
+
+		Panel^ panelCola = gcnew Panel();
+		panelCola->Dock = DockStyle::Fill;
+		panelCola->BackColor = Color::FromArgb(24, 32, 32);
+		panelCola->BorderStyle = BorderStyle::FixedSingle;
+		panelCola->Padding = System::Windows::Forms::Padding(16);
+
+		Panel^ panelAccionesCola = gcnew Panel();
+		panelAccionesCola->Dock = DockStyle::Bottom;
+		panelAccionesCola->Height = 52;
+
+		this->buttonReproducirSiguienteBiblioteca = crearBotonAccion(L"Reproducir siguiente en cola", gcnew System::EventHandler(this, &MainForm::buttonReproducirSiguienteBiblioteca_Click), true);
+		this->buttonReproducirSiguienteBiblioteca->Location = System::Drawing::Point(0, 8);
+		this->buttonReproducirSiguienteBiblioteca->Size = System::Drawing::Size(220, 34);
+
+		this->buttonLimpiarColaBiblioteca = crearBotonAccion(L"Limpiar cola", gcnew System::EventHandler(this, &MainForm::buttonLimpiarColaBiblioteca_Click), false);
+		this->buttonLimpiarColaBiblioteca->Location = System::Drawing::Point(236, 8);
+		this->buttonLimpiarColaBiblioteca->Size = System::Drawing::Size(140, 34);
+
+		panelAccionesCola->Controls->Add(this->buttonReproducirSiguienteBiblioteca);
+		panelAccionesCola->Controls->Add(this->buttonLimpiarColaBiblioteca);
+
+		this->dataGridViewColaBiblioteca = gcnew DataGridView();
+		configurarTablaCola(this->dataGridViewColaBiblioteca);
+		panelCola->Controls->Add(this->dataGridViewColaBiblioteca);
+		panelCola->Controls->Add(panelAccionesCola);
+
+		layoutInferior->Controls->Add(labelCola, 0, 0);
+		layoutInferior->Controls->Add(panelCola, 0, 1);
+
+		layoutPrincipal->Controls->Add(panelResumen, 0, 0);
+		layoutPrincipal->Controls->Add(layoutCentro, 0, 1);
+		layoutPrincipal->Controls->Add(layoutInferior, 0, 2);
+
+		raiz->Controls->Add(layoutPrincipal);
+		raiz->Controls->Add(encabezado);
+		this->panelContenido->Controls->Add(raiz);
+
+		actualizarResumenBiblioteca();
+		cargarHistorialEnTabla();
+		cargarColaEnTabla();
 	}
 
 	void MainForm::mostrarPlaylists()
@@ -1320,12 +1774,17 @@ namespace UPlayTF {
 		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(180, 34);
 		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
+		this->buttonAgregarColaPlaylist = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaPlaylist_Click), false);
+		this->buttonAgregarColaPlaylist->Size = System::Drawing::Size(150, 34);
+		this->buttonAgregarColaPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
 		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), true);
 		this->buttonAbrirAgregarCancionesPlaylist->Size = System::Drawing::Size(170, 34);
 		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0);
 
 		flujoAccionesPlaylist->Controls->Add(this->buttonReproducirCancionPlaylist);
 		flujoAccionesPlaylist->Controls->Add(this->buttonQuitarCancionPlaylist);
+		flujoAccionesPlaylist->Controls->Add(this->buttonAgregarColaPlaylist);
 		flujoAccionesPlaylist->Controls->Add(this->buttonAbrirAgregarCancionesPlaylist);
 		panelAccionesPlaylist->Controls->Add(flujoAccionesPlaylist);
 
@@ -1491,7 +1950,11 @@ namespace UPlayTF {
 		this->buttonReproducirFavorito = crearBotonAccion(L"Reproducir favorita seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirFavorito_Click), false);
 		this->buttonReproducirFavorito->Location = System::Drawing::Point(0, 10);
 		this->buttonReproducirFavorito->Size = System::Drawing::Size(260, 34);
+		this->buttonAgregarColaFavorito = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaFavorito_Click), false);
+		this->buttonAgregarColaFavorito->Location = System::Drawing::Point(276, 10);
+		this->buttonAgregarColaFavorito->Size = System::Drawing::Size(150, 34);
 		panelAcciones->Controls->Add(this->buttonReproducirFavorito);
+		panelAcciones->Controls->Add(this->buttonAgregarColaFavorito);
 
 		Panel^ panelTabla = gcnew Panel();
 		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
@@ -1606,7 +2069,7 @@ namespace UPlayTF {
 
 	System::Void MainForm::buttonSiguiente_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		MessageBox::Show(L"El boton Siguiente quedara conectado en una fase posterior.", L"UPlay");
+		reproducirSiguienteDesdeCola();
 	}
 
 	System::Void MainForm::buttonBuscarCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
@@ -1627,6 +2090,11 @@ namespace UPlayTF {
 	System::Void MainForm::buttonReproducirCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		reproducirCancionSeleccionada(this->dataGridViewCatalogo);
+	}
+
+	System::Void MainForm::buttonAgregarColaCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		agregarCancionSeleccionadaACola(this->dataGridViewCatalogo);
 	}
 
 	System::Void MainForm::buttonFavoritoCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
@@ -1652,6 +2120,11 @@ namespace UPlayTF {
 	System::Void MainForm::buttonReproducirBusqueda_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		reproducirCancionSeleccionada(this->dataGridViewBuscar);
+	}
+
+	System::Void MainForm::buttonAgregarColaBusqueda_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		agregarCancionSeleccionadaACola(this->dataGridViewBuscar);
 	}
 
 	System::Void MainForm::buttonCrearPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
@@ -1741,9 +2214,46 @@ namespace UPlayTF {
 		quitarCancionDePlaylistSeleccionada();
 	}
 
+	System::Void MainForm::buttonAgregarColaPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		agregarCancionSeleccionadaACola(this->dataGridViewCancionesPlaylist);
+	}
+
 	System::Void MainForm::buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		reproducirCancionSeleccionada(this->dataGridViewFavoritos);
+	}
+
+	System::Void MainForm::buttonAgregarColaFavorito_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		agregarCancionSeleccionadaACola(this->dataGridViewFavoritos);
+	}
+
+	System::Void MainForm::buttonReproducirSiguienteBiblioteca_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		reproducirSiguienteDesdeCola();
+	}
+
+	System::Void MainForm::buttonLimpiarColaBiblioteca_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		this->gestor->limpiarColaReproduccion();
+		actualizarPantallasCanciones();
+	}
+
+	System::Void MainForm::buttonLimpiarHistorialBiblioteca_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		this->gestor->limpiarHistorial();
+		actualizarPantallasCanciones();
 	}
 
 	System::Void MainForm::timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e)

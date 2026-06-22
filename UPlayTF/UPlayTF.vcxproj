@@ -132,9 +132,11 @@
     <ClInclude Include="Entidades\PerfilUsuario.h" />
     <ClInclude Include="Entidades\Playlist.h" />
     <ClInclude Include="Entidades\Reproduccion.h" />
+    <ClInclude Include="Estructuras\Cola.h" />
     <ClInclude Include="Estructuras\ListaDoble.h" />
     <ClInclude Include="Estructuras\ListaSimple.h" />
     <ClInclude Include="Estructuras\NodoDoble.h" />
+    <ClInclude Include="Estructuras\Pila.h" />
     <ClInclude Include="Gestores\GestorMusical.h" />
     <ClInclude Include="MainForm.h">
       <FileType>CppForm</FileType>

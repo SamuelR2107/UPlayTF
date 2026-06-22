@@ -2,6 +2,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <ctime>
 #include <iomanip>
 #include <sstream>
 
@@ -15,6 +16,29 @@ namespace
 		transform(resultado.begin(), resultado.end(), resultado.begin(),
 			[](unsigned char caracter) { return static_cast<char>(tolower(caracter)); });
 		return resultado;
+	}
+
+	string obtenerMarcaTiempoActual()
+	{
+		time_t ahora = time(nullptr);
+		tm tiempoLocal{};
+#ifdef _WIN32
+		localtime_s(&tiempoLocal, &ahora);
+#else
+		tiempoLocal = *localtime(&ahora);
+#endif
+
+		ostringstream salida;
+		salida << setw(2) << setfill('0') << tiempoLocal.tm_mday
+			<< "/"
+			<< setw(2) << setfill('0') << (tiempoLocal.tm_mon + 1)
+			<< "/"
+			<< (tiempoLocal.tm_year + 1900)
+			<< " "
+			<< setw(2) << setfill('0') << tiempoLocal.tm_hour
+			<< ":"
+			<< setw(2) << setfill('0') << tiempoLocal.tm_min;
+		return salida.str();
 	}
 }
 
@@ -162,8 +186,21 @@ void GestorMusical::establecerCancionActual(Cancion* cancion)
 	cancion->aumentarReproduccion();
 	cancionActual = *cancion;
 	hayCancionActual = true;
+	registrarReproduccion(*cancion);
 	actualizarFavoritosInternos();
 	sincronizarPlaylistsConCanciones();
+}
+
+void GestorMusical::registrarReproduccion(const Cancion& cancion)
+{
+	historial.apilar(Reproduccion(
+		cancion.getCodigo(),
+		cancion.getTitulo(),
+		cancion.getArtista(),
+		cancion.getAlbum(),
+		cancion.getGenero(),
+		cancion.getDuracionSegundos(),
+		obtenerMarcaTiempoActual()));
 }
 
 bool GestorMusical::textosIguales(const string& textoA, const string& textoB)
@@ -176,6 +213,8 @@ void GestorMusical::cargarDatosIniciales()
 	canciones.limpiar();
 	favoritos.limpiar();
 	playlists.limpiar();
+	historial.limpiar();
+	colaReproduccion.limpiar();
 	cancionActual = Cancion();
 	hayCancionActual = false;
 	usuarioActivo = PerfilUsuario("USR001", "Samuel Rodriguez", "Samuel Rodriguez");
@@ -265,6 +304,16 @@ ListaSimple<Playlist>& GestorMusical::obtenerPlaylists()
 	return playlists;
 }
 
+Cola<Cancion>& GestorMusical::obtenerColaReproduccion()
+{
+	return colaReproduccion;
+}
+
+Pila<Reproduccion>& GestorMusical::obtenerHistorial()
+{
+	return historial;
+}
+
 bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcion)
 {
 	if (nombre.empty() || buscarPlaylistPorNombreInterno(nombre) != nullptr)
@@ -329,6 +378,73 @@ bool GestorMusical::reproducirCancionDePlaylist(const string& codigoPlaylist, co
 	}
 
 	return reproducirCancionPorCodigo(codigoCancion);
+}
+
+bool GestorMusical::agregarAColaPorCodigo(const string& codigoCancion)
+{
+	Cancion* cancion = buscarCancionPorCodigoInterno(codigoCancion);
+	if (cancion == nullptr)
+	{
+		return false;
+	}
+
+	colaReproduccion.encolar(*cancion);
+	return true;
+}
+
+bool GestorMusical::agregarAColaPorTitulo(const string& titulo)
+{
+	Cancion* cancion = buscarCancionPorTituloInterno(titulo);
+	if (cancion == nullptr)
+	{
+		return false;
+	}
+
+	colaReproduccion.encolar(*cancion);
+	return true;
+}
+
+bool GestorMusical::reproducirSiguienteEnCola()
+{
+	Cancion* siguiente = colaReproduccion.frente();
+	if (siguiente == nullptr)
+	{
+		return false;
+	}
+
+	const string codigo = siguiente->getCodigo();
+	colaReproduccion.desencolar();
+	return reproducirCancionPorCodigo(codigo);
+}
+
+ListaSimple<Reproduccion> GestorMusical::obtenerUltimasReproducciones(int cantidad)
+{
+	ListaSimple<Reproduccion> resultado;
+	if (cantidad <= 0)
+	{
+		return resultado;
+	}
+
+	for (int indice = 0; indice < historial.contar() && indice < cantidad; ++indice)
+	{
+		Reproduccion* reproduccion = historial.obtenerPorPosicion(indice);
+		if (reproduccion != nullptr)
+		{
+			resultado.agregarFinal(*reproduccion);
+		}
+	}
+
+	return resultado;
+}
+
+void GestorMusical::limpiarColaReproduccion()
+{
+	colaReproduccion.limpiar();
+}
+
+void GestorMusical::limpiarHistorial()
+{
+	historial.limpiar();
 }
 
 bool GestorMusical::reproducirCancionPorTitulo(const string& titulo)
