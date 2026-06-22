@@ -40,10 +40,45 @@ namespace
 			<< setw(2) << setfill('0') << tiempoLocal.tm_min;
 		return salida.str();
 	}
+
+	bool contieneTextoNormalizado(const ListaSimple<string>& lista, const string& texto)
+	{
+		const string textoNormalizado = normalizarTexto(texto);
+		for (int indice = 0; indice < lista.contar(); ++indice)
+		{
+			const string* actual = lista.obtenerPorPosicion(indice);
+			if (actual != nullptr && normalizarTexto(*actual) == textoNormalizado)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	void agregarTextoUnico(ListaSimple<string>& lista, const string& texto)
+	{
+		if (!texto.empty() && !contieneTextoNormalizado(lista, texto))
+		{
+			lista.agregarFinal(texto);
+		}
+	}
+
+	void agregarPalabrasUnicas(ListaSimple<string>& lista, const string& texto)
+	{
+		istringstream entrada(texto);
+		string palabra;
+
+		while (entrada >> palabra)
+		{
+			agregarTextoUnico(lista, palabra);
+		}
+	}
 }
 
 GestorMusical::GestorMusical()
-	: rankingReproducciones([](const Cancion& cancionA, const Cancion& cancionB)
+	: indiceBusquedaRapida(211),
+	rankingReproducciones([](const Cancion& cancionA, const Cancion& cancionB)
 		{
 			return cancionA.getReproducciones() > cancionB.getReproducciones();
 		}),
@@ -124,6 +159,31 @@ void GestorMusical::sincronizarPlaylistsConCanciones()
 			{
 				*cancionPlaylist = *cancionBase;
 			}
+		}
+	}
+}
+
+void GestorMusical::indexarCancionEnHash(const Cancion& cancion)
+{
+	ListaSimple<string> claves;
+
+	agregarTextoUnico(claves, cancion.getCodigo());
+	agregarTextoUnico(claves, cancion.getTitulo());
+	agregarTextoUnico(claves, cancion.getArtista());
+	agregarTextoUnico(claves, cancion.getAlbum());
+	agregarTextoUnico(claves, cancion.getGenero());
+
+	agregarPalabrasUnicas(claves, cancion.getTitulo());
+	agregarPalabrasUnicas(claves, cancion.getArtista());
+	agregarPalabrasUnicas(claves, cancion.getAlbum());
+	agregarPalabrasUnicas(claves, cancion.getGenero());
+
+	for (int indice = 0; indice < claves.contar(); ++indice)
+	{
+		string* clave = claves.obtenerPorPosicion(indice);
+		if (clave != nullptr)
+		{
+			indiceBusquedaRapida.insertar(*clave, cancion);
 		}
 	}
 }
@@ -417,6 +477,7 @@ void GestorMusical::cargarDatosIniciales()
 	playlists.limpiar();
 	historial.limpiar();
 	colaReproduccion.limpiar();
+	indiceBusquedaRapida.limpiar();
 	cancionActual = Cancion();
 	hayCancionActual = false;
 	usuarioActivo = PerfilUsuario("USR001", "Samuel Rodriguez", "Samuel Rodriguez");
@@ -439,6 +500,7 @@ void GestorMusical::cargarDatosIniciales()
 	actualizarFavoritosInternos();
 	cargarPlaylistsIniciales();
 	sincronizarPlaylistsConCanciones();
+	reconstruirIndiceBusquedaRapida();
 	reconstruirRanking();
 	construirGrafoRecomendaciones();
 }
@@ -496,6 +558,72 @@ ListaSimple<Cancion> GestorMusical::buscarCancionesPorTexto(const string& texto)
 	}
 
 	return resultados;
+}
+
+void GestorMusical::construirIndiceBusquedaRapida()
+{
+	reconstruirIndiceBusquedaRapida();
+}
+
+void GestorMusical::reconstruirIndiceBusquedaRapida()
+{
+	// HashTable generica propia con funcion hash polinomial y encadenamiento separado.
+	// Se usa como indice rapido por titulo, artista, album, genero y palabras individuales.
+	indiceBusquedaRapida.limpiar();
+
+	for (int indice = 0; indice < canciones.contar(); ++indice)
+	{
+		Cancion* cancion = canciones.obtenerPorPosicion(indice);
+		if (cancion != nullptr)
+		{
+			indexarCancionEnHash(*cancion);
+		}
+	}
+}
+
+ListaSimple<Cancion> GestorMusical::buscarCancionesHash(const string& texto)
+{
+	ListaSimple<Cancion> resultados;
+	if (texto.empty())
+	{
+		return resultados;
+	}
+
+	ListaSimple<string> codigosAgregados;
+	ListaSimple<Cancion> coincidenciasDirectas = indiceBusquedaRapida.buscar(texto);
+
+	for (int indice = 0; indice < coincidenciasDirectas.contar(); ++indice)
+	{
+		Cancion* cancion = coincidenciasDirectas.obtenerPorPosicion(indice);
+		if (cancion != nullptr && !contieneCodigo(codigosAgregados, cancion->getCodigo()))
+		{
+			resultados.agregarFinal(*cancion);
+			codigosAgregados.agregarFinal(cancion->getCodigo());
+		}
+	}
+
+	istringstream entrada(texto);
+	string palabra;
+	while (entrada >> palabra)
+	{
+		ListaSimple<Cancion> coincidenciasPalabra = indiceBusquedaRapida.buscar(palabra);
+		for (int indice = 0; indice < coincidenciasPalabra.contar(); ++indice)
+		{
+			Cancion* cancion = coincidenciasPalabra.obtenerPorPosicion(indice);
+			if (cancion != nullptr && !contieneCodigo(codigosAgregados, cancion->getCodigo()))
+			{
+				resultados.agregarFinal(*cancion);
+				codigosAgregados.agregarFinal(cancion->getCodigo());
+			}
+		}
+	}
+
+	if (!resultados.estaVacia())
+	{
+		return resultados;
+	}
+
+	return buscarCancionesPorTexto(texto);
 }
 
 ListaSimple<Cancion>& GestorMusical::obtenerFavoritos()

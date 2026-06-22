@@ -7,6 +7,7 @@
 #include "../Entidades/Playlist.h"
 #include "../Entidades/Reproduccion.h"
 #include "../Estructuras/Cola.h"
+#include "../Estructuras/HashTable.h"
 #include "../Estructuras/ListaDoble.h"
 #include "../Estructuras/ListaSimple.h"
 #include "../Estructuras/Grafo.h"
@@ -41,6 +42,7 @@ private:
 	ListaSimple<Playlist> playlists;
 	Pila<Reproduccion> historial;
 	Cola<Cancion> colaReproduccion;
+	HashTable<Cancion> indiceBusquedaRapida;
 	Heap<Cancion> rankingReproducciones;
 	Grafo<Cancion> grafoRecomendaciones;
 	Cancion cancionActual;
@@ -58,6 +60,7 @@ private:
 	void agregarPlaylistDemo(const string& nombre, const string& descripcion);
 	void actualizarFavoritosInternos();
 	void sincronizarPlaylistsConCanciones();
+	void indexarCancionEnHash(const Cancion& cancion);
 	void agregarRelacionCanciones(const string& codigoOrigen, const string& codigoDestino, const string& motivo);
 	void agregarRecomendacionUnica(ListaSimple<RecomendacionCancion>& lista, const Cancion& cancion, const string& motivo, int puntaje = 0);
 	void agregarCodigoUnico(ListaSimple<string>& codigos, const string& codigo);
@@ -86,6 +89,9 @@ public:
 	PerfilUsuario& obtenerUsuarioActivo();
 	ListaSimple<Cancion>& obtenerCanciones();
 	ListaSimple<Cancion> buscarCancionesPorTexto(const string& texto);
+	void construirIndiceBusquedaRapida();
+	void reconstruirIndiceBusquedaRapida();
+	ListaSimple<Cancion> buscarCancionesHash(const string& texto);
 	ListaSimple<Cancion>& obtenerFavoritos();
 	ListaSimple<Playlist>& obtenerPlaylists();
 	Cola<Cancion>& obtenerColaReproduccion();

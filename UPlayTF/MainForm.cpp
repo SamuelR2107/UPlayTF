@@ -737,12 +737,12 @@ namespace UPlayTF {
 			return;
 		}
 
-		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesPorTexto(filtro);
+		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesHash(filtro);
 		poblarTablaCanciones(this->dataGridViewBuscar, resultados);
 
 		String^ textoBuscado = convertirAStringClr(filtro);
 		String^ cantidadTexto = resultados.contar() == 1 ? L"1 cancion" : System::Convert::ToString(resultados.contar()) + L" canciones";
-		actualizarEstadoBusqueda(L"Resultados para: \"" + textoBuscado + L"\" (" + cantidadTexto + L")");
+		actualizarEstadoBusqueda(L"Indice hash activo. Resultados para: \"" + textoBuscado + L"\" (" + cantidadTexto + L")");
 	}
 
 	void MainForm::cargarRankingEnTabla()

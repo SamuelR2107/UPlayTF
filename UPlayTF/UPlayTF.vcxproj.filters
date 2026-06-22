@@ -77,6 +77,9 @@
     <ClInclude Include="Estructuras\Heap.h">
       <Filter>Header Files\Estructuras</Filter>
     </ClInclude>
+    <ClInclude Include="Estructuras\HashTable.h">
+      <Filter>Header Files\Estructuras</Filter>
+    </ClInclude>
     <ClInclude Include="Estructuras\Grafo.h">
       <Filter>Header Files\Estructuras</Filter>
     </ClInclude>
