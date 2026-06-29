@@ -89,6 +89,8 @@ namespace UPlayTF {
 			this->labelEstadoRecomendaciones = nullptr;
 			this->dataGridViewRecomendaciones = nullptr;
 			this->codigosCancionBaseRecomendaciones = gcnew List<String^>();
+			this->recomendacionesParaTiCache = gcnew List<RecomendacionCacheItem^>();
+			this->recomendacionesDescubrimientoCache = gcnew List<RecomendacionCacheItem^>();
 			this->codigosSugeridosRecientes = gcnew List<String^>();
 			this->randomSiguienteInterno = gcnew Random();
 			this->codigoCancionBaseRecomendaciones = String::Empty;
@@ -102,6 +104,8 @@ namespace UPlayTF {
 			this->modoOrdenCatalogoActual = 0;
 			this->modoOrdenPlaylistActual = 0;
 			this->rachaArtistaSugeridoInterno = 0;
+			this->cacheRecomendacionesParaTiValida = false;
+			this->cacheRecomendacionesDescubrimientoValida = false;
 
 			InitializeComponent();
 			inicializarGestor();
@@ -134,6 +138,40 @@ namespace UPlayTF {
 		}
 
 	private:
+		ref struct EstadoVistaTabla
+		{
+			int primeraFilaVisible;
+			int filaActual;
+			int desplazamientoHorizontal;
+			System::String^ codigoSeleccionado;
+
+			EstadoVistaTabla()
+			{
+				primeraFilaVisible = -1;
+				filaActual = -1;
+				desplazamientoHorizontal = 0;
+				codigoSeleccionado = System::String::Empty;
+			}
+		};
+
+		ref struct RecomendacionCacheItem
+		{
+			System::String^ codigo;
+			System::String^ motivo;
+
+			RecomendacionCacheItem()
+			{
+				codigo = System::String::Empty;
+				motivo = System::String::Empty;
+			}
+
+			RecomendacionCacheItem(System::String^ codigoValor, System::String^ motivoValor)
+			{
+				codigo = codigoValor == nullptr ? System::String::Empty : codigoValor;
+				motivo = motivoValor == nullptr ? System::String::Empty : motivoValor;
+			}
+		};
+
 		System::ComponentModel::Container^ components;
 		System::Windows::Forms::Panel^ panelSidebar;
 		System::Windows::Forms::Panel^ panelContenido;
@@ -196,10 +234,13 @@ namespace UPlayTF {
 		System::Windows::Forms::DataGridView^ dataGridViewHistorialBiblioteca;
 		System::Windows::Forms::DataGridView^ dataGridViewColaBiblioteca;
 
+		System::Windows::Forms::Panel^ panelCrearPlaylistFormulario;
+		System::Windows::Forms::Panel^ panelCampoNombrePlaylist;
 		System::Windows::Forms::TextBox^ textBoxNombrePlaylist;
 		System::Windows::Forms::TextBox^ textBoxDescripcionPlaylist;
 		System::Windows::Forms::Button^ buttonCrearPlaylist;
 		System::Windows::Forms::FlowLayoutPanel^ flowLayoutPanelPlaylists;
+		System::Windows::Forms::Panel^ panelTarjetasPlaylists;
 		System::Windows::Forms::DataGridView^ dataGridViewPlaylists;
 		System::Windows::Forms::Label^ labelEstadoPlaylists;
 		System::Windows::Forms::Button^ buttonVolverDetallePlaylist;
@@ -243,6 +284,8 @@ namespace UPlayTF {
 		System::Windows::Forms::Label^ labelEstadoRecomendaciones;
 		System::Windows::Forms::DataGridView^ dataGridViewRecomendaciones;
 		System::Collections::Generic::List<System::String^>^ codigosCancionBaseRecomendaciones;
+		System::Collections::Generic::List<RecomendacionCacheItem^>^ recomendacionesParaTiCache;
+		System::Collections::Generic::List<RecomendacionCacheItem^>^ recomendacionesDescubrimientoCache;
 		System::Collections::Generic::List<System::String^>^ codigosSugeridosRecientes;
 		System::Random^ randomSiguienteInterno;
 
@@ -258,6 +301,8 @@ namespace UPlayTF {
 		int modoOrdenCatalogoActual;
 		int modoOrdenPlaylistActual;
 		int rachaArtistaSugeridoInterno;
+		bool cacheRecomendacionesParaTiValida;
+		bool cacheRecomendacionesDescubrimientoValida;
 
 		void inicializarGestor();
 		void configurarEstiloBase();
@@ -299,6 +344,8 @@ namespace UPlayTF {
 		std::string obtenerCodigoSeleccionado(System::Windows::Forms::DataGridView^ tabla);
 		std::string obtenerCodigoPlaylistSeleccionada();
 		System::String^ obtenerNombrePlaylistActiva();
+		EstadoVistaTabla^ capturarEstadoTabla(System::Windows::Forms::DataGridView^ tabla);
+		void restaurarEstadoTabla(System::Windows::Forms::DataGridView^ tabla, EstadoVistaTabla^ estado);
 
 		void estilizarTabla(System::Windows::Forms::DataGridView^ tabla);
 		void configurarTablaCanciones(System::Windows::Forms::DataGridView^ tabla);
@@ -324,11 +371,15 @@ namespace UPlayTF {
 		System::Windows::Forms::Panel^ crearTarjetaPodioRanking(int puesto, ::Cancion* cancion);
 		void cargarCancionesBaseRecomendaciones();
 		void cargarRecomendacionesEnTabla(ListaSimple<::RecomendacionCancion> recomendaciones, System::String^ mensaje);
+		void guardarCacheRecomendaciones(System::Collections::Generic::List<RecomendacionCacheItem^>^ destino, ListaSimple<::RecomendacionCancion>& recomendaciones);
+		void mostrarRecomendacionesDesdeCache(System::Collections::Generic::List<RecomendacionCacheItem^>^ cache, System::String^ mensaje);
+		void invalidarCacheRecomendaciones();
 		void recargarRecomendacionesActuales();
 		void actualizarFiltroRecomendacionesVisual();
 		System::String^ obtenerMotivoRecomendacionVisible(const ::RecomendacionCancion& recomendacion);
 		void cargarPlaylistsEnTabla();
 		void cargarCardsPlaylists();
+		void actualizarLayoutCardsPlaylists();
 		void cargarCancionesPlaylistEnTabla(const std::string& codigoPlaylist);
 		void cargarCancionesDisponiblesPlaylistEnTabla(const std::string& filtro);
 		System::Windows::Forms::Panel^ crearTarjetaPlaylist(::Playlist* playlist);
@@ -340,6 +391,7 @@ namespace UPlayTF {
 		void cargarColaEnTabla();
 		void actualizarResumenBiblioteca();
 		void actualizarOrdenCatalogoVisual();
+		void actualizarLayoutCrearPlaylist();
 		void reproducirCancionSeleccionada(System::Windows::Forms::DataGridView^ tabla);
 		void reproducirPlaylistSeleccionada();
 		void reproducirCancionPlaylistSeleccionada();
@@ -403,6 +455,7 @@ namespace UPlayTF {
 		System::Void buttonLimpiarGeneral_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirBusqueda_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAgregarColaBusqueda_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void textBoxBusquedaGeneral_TextChanged(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirSiguienteBiblioteca_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarColaBiblioteca_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarHistorialBiblioteca_Click(System::Object^ sender, System::EventArgs^ e);
@@ -415,6 +468,7 @@ namespace UPlayTF {
 		System::Void buttonAgregarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonQuitarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void panelCrearPlaylistFormulario_Resize(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonReproducirFavorito_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAgregarColaFavorito_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAgregarColaPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
@@ -436,6 +490,7 @@ namespace UPlayTF {
 		System::Void playlistCard_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void playlistCard_MouseEnter(System::Object^ sender, System::EventArgs^ e);
 		System::Void playlistCard_MouseLeave(System::Object^ sender, System::EventArgs^ e);
+		System::Void flowLayoutPanelPlaylists_Resize(System::Object^ sender, System::EventArgs^ e);
 		System::Void dataGridViewCanciones_CellClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 		System::Void dataGridViewCanciones_CellFormatting(System::Object^ sender, System::Windows::Forms::DataGridViewCellFormattingEventArgs^ e);
 		System::Void dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);

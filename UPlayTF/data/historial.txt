@@ -209,3 +209,63 @@ C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 12:20
 C066|PLN|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 12:20
 C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|29/06/2026 12:24
 C072|Pienso En Ti|Alvaro Diaz|Omakase|Urbano|226|29/06/2026 12:24
+C024|Love Again|Dua Lipa|Future Nostalgia|Pop|258|29/06/2026 12:32
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|29/06/2026 13:06
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|29/06/2026 13:23
+C079|Reina|Mora|Estrella|Urbano|221|29/06/2026 13:23
+C080|Fantasias|Mora|Estrella|Urbano|206|29/06/2026 13:23
+C085|Playa Del Ingles|Quevedo|Donde Quiero Estar|Urbano|230|29/06/2026 13:23
+C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|219|29/06/2026 13:23
+C018|Shake It Off|Taylor Swift|1989|Pop|219|29/06/2026 13:26
+C110|Midnight Memories|One Direction|Midnight Memories|Pop|176|29/06/2026 13:30
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|29/06/2026 13:33
+C021|Dont Start Now|Dua Lipa|Future Nostalgia|Pop|183|29/06/2026 13:33
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|29/06/2026 13:34
+C005|As It Was|Harry Styles|Harry's House|Pop|167|29/06/2026 13:37
+C009|Levitating|Dua Lipa|Future Nostalgia|Pop|203|29/06/2026 13:40
+C098|Yo Mas Te Adoro|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|214|29/06/2026 15:14
+C030|deja vu|Olivia Rodrigo|SOUR|Pop Rock|215|29/06/2026 15:14
+C069|MDF|Alvaro Diaz|Omakase|Urbano|181|29/06/2026 15:14
+C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|232|29/06/2026 15:15
+C118|Walls|Louis Tomlinson|Walls|Pop Rock|219|29/06/2026 15:15
+C022|Physical|Dua Lipa|Future Nostalgia|Pop|193|29/06/2026 15:15
+C083|Yankee|Quevedo|Donde Quiero Estar|Urbano|201|29/06/2026 15:15
+C068|SICHEF|Alvaro Diaz|Omakase|Urbano|194|29/06/2026 15:15
+C112|Strong|One Direction|Midnight Memories|Pop|188|29/06/2026 15:15
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|204|29/06/2026 15:15
+C086|Sin Senal|Quevedo|Donde Quiero Estar|Urbano|214|29/06/2026 15:15
+C048|No Existes|Soda Stereo|Signos|Rock|222|29/06/2026 15:15
+C102|Segundos Platos|Morat|Si Ayer Fuera Hoy|Pop Latino|214|29/06/2026 15:15
+C099|Di Que No Te Vas|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|212|29/06/2026 15:15
+C066|PLN|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 15:15
+C082|Ahora Que|Quevedo|Donde Quiero Estar|Urbano|199|29/06/2026 15:15
+C070|SELEDA|Alvaro Diaz|Omakase|Urbano|203|29/06/2026 15:15
+C049|Persiana Americana|Soda Stereo|Signos|Rock|293|29/06/2026 15:15
+C020|Clean|Taylor Swift|1989|Pop|271|29/06/2026 15:15
+C023|Break My Heart|Dua Lipa|Future Nostalgia|Pop|222|29/06/2026 15:15
+C017|Out Of The Woods|Taylor Swift|1989|Pop|235|29/06/2026 15:15
+C107|Best Song Ever|One Direction|Midnight Memories|Pop|200|29/06/2026 15:15
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|29/06/2026 15:15
+C005|As It Was|Harry Styles|Harry's House|Pop|167|29/06/2026 15:15
+C110|Midnight Memories|One Direction|Midnight Memories|Pop|176|29/06/2026 15:15
+C112|Strong|One Direction|Midnight Memories|Pop|188|29/06/2026 15:15
+C099|Di Que No Te Vas|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|212|29/06/2026 15:15
+C036|Galway Girl|Ed Sheeran|Divide|Pop|170|29/06/2026 15:15
+C108|Story Of My Life|One Direction|Midnight Memories|Pop|245|29/06/2026 15:15
+C010|Shape of You|Ed Sheeran|Divide|Pop|233|29/06/2026 15:15
+C016|Style|Taylor Swift|1989|Pop|231|29/06/2026 15:15
+C040|Believer|Imagine Dragons|Evolve|Pop Rock|204|29/06/2026 15:15
+C104|Debi Suponerlo|Morat|Si Ayer Fuera Hoy|Pop Latino|207|29/06/2026 15:15
+C013|Viva La Vida|Coldplay|Viva La Vida|Pop|242|29/06/2026 15:15
+C005|As It Was|Harry Styles|Harry's House|Pop|167|29/06/2026 15:15
+C020|Clean|Taylor Swift|1989|Pop|271|29/06/2026 15:15
+C030|deja vu|Olivia Rodrigo|SOUR|Pop Rock|215|29/06/2026 15:18
+C069|MDF|Alvaro Diaz|Omakase|Urbano|181|29/06/2026 15:30
+C032|favorite crime|Olivia Rodrigo|SOUR|Pop Rock|152|29/06/2026 15:30
+C031|good 4 u|Olivia Rodrigo|SOUR|Pop Rock|178|29/06/2026 15:30
+C040|Believer|Imagine Dragons|Evolve|Pop Rock|204|29/06/2026 15:49
+C095|Mi Nuevo Vicio|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|196|29/06/2026 15:49
+C017|Out Of The Woods|Taylor Swift|1989|Pop|235|29/06/2026 15:49
+C037|Happier|Ed Sheeran|Divide|Pop|207|29/06/2026 15:49
+C112|Strong|One Direction|Midnight Memories|Pop|188|29/06/2026 15:49
+C024|Love Again|Dua Lipa|Future Nostalgia|Pop|258|29/06/2026 15:49
