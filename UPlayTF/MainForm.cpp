@@ -1235,24 +1235,30 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colGenero", L"Genero");
 		tabla->Columns->Add(L"colDuracion", L"Duracion");
 		tabla->Columns->Add(L"colReproducciones", L"Reproducciones");
-		tabla->Columns->Add(L"colFavorito", L"Favorito");
+		tabla->Columns->Add(L"colFavorito", L"\u2665");
 		tabla->Columns[L"colTitulo"]->FillWeight = 26;
 		tabla->Columns[L"colArtista"]->FillWeight = 18;
 		tabla->Columns[L"colAlbum"]->FillWeight = 20;
 		tabla->Columns[L"colGenero"]->FillWeight = 11;
 		tabla->Columns[L"colDuracion"]->FillWeight = 9;
 		tabla->Columns[L"colReproducciones"]->FillWeight = 12;
-		tabla->Columns[L"colFavorito"]->FillWeight = 8;
+		tabla->Columns[L"colFavorito"]->FillWeight = 4;
 		tabla->Columns[L"colTitulo"]->MinimumWidth = 186;
 		tabla->Columns[L"colArtista"]->MinimumWidth = 140;
 		tabla->Columns[L"colAlbum"]->MinimumWidth = 164;
 		tabla->Columns[L"colGenero"]->MinimumWidth = 102;
 		tabla->Columns[L"colDuracion"]->MinimumWidth = 88;
 		tabla->Columns[L"colReproducciones"]->MinimumWidth = 132;
-		tabla->Columns[L"colFavorito"]->MinimumWidth = 92;
+		tabla->Columns[L"colFavorito"]->MinimumWidth = 52;
 		tabla->Columns[L"colDuracion"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
 		tabla->Columns[L"colReproducciones"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
 		tabla->Columns[L"colFavorito"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
+		tabla->Columns[L"colFavorito"]->HeaderCell->Style->Alignment = DataGridViewContentAlignment::MiddleCenter;
+		tabla->Columns[L"colFavorito"]->SortMode = DataGridViewColumnSortMode::NotSortable;
+		tabla->Columns[L"colFavorito"]->DefaultCellStyle->Font = gcnew Drawing::Font(L"Segoe UI Symbol", 11.5f, FontStyle::Regular);
+		tabla->Columns[L"colFavorito"]->DefaultCellStyle->Padding = Windows::Forms::Padding(0);
+		tabla->CellClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellClick);
+		tabla->CellFormatting += gcnew DataGridViewCellFormattingEventHandler(this, &MainForm::dataGridViewCanciones_CellFormatting);
 	}
 
 	void MainForm::configurarTablaPlaylists(DataGridView^ tabla)
@@ -1466,7 +1472,10 @@ namespace UPlayTF {
 		fila->Cells[L"colGenero"]->Value = convertirAStringClr(cancionActual.getGenero());
 		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancionActual.convertirDuracionTexto());
 		fila->Cells[L"colReproducciones"]->Value = System::Convert::ToString(cancionActual.getReproducciones());
-		fila->Cells[L"colFavorito"]->Value = cancionActual.getEsFavorita() ? L"Si" : L"No";
+		const bool esFavoritaActual = this->gestor != nullptr && !cancionActual.getCodigo().empty()
+			? this->gestor->esFavoritaPorCodigo(cancionActual.getCodigo())
+			: cancionActual.getEsFavorita();
+		fila->Cells[L"colFavorito"]->Value = obtenerTextoFavorito(esFavoritaActual);
 	}
 
 	void MainForm::agregarReproduccionATabla(DataGridView^ tabla, const ::Reproduccion& reproduccion)
@@ -1530,7 +1539,10 @@ namespace UPlayTF {
 		fila->Cells[L"colGenero"]->Value = convertirAStringClr(cancionActual.getGenero());
 		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancionActual.convertirDuracionTexto());
 		fila->Cells[L"colReproducciones"]->Value = Convert::ToString(cancionActual.getReproducciones());
-		fila->Cells[L"colFavorito"]->Value = cancionActual.getEsFavorita() ? L"Si" : L"No";
+		const bool esFavoritaActual = this->gestor != nullptr && !cancionActual.getCodigo().empty()
+			? this->gestor->esFavoritaPorCodigo(cancionActual.getCodigo())
+			: cancionActual.getEsFavorita();
+		fila->Cells[L"colFavorito"]->Value = obtenerTextoFavorito(esFavoritaActual);
 		if (puesto <= 3)
 		{
 			fila->DefaultCellStyle->BackColor = puesto == 1 ? Color::FromArgb(28, 44, 42) : Color::FromArgb(30, 39, 41);
@@ -2653,6 +2665,45 @@ namespace UPlayTF {
 		{
 			actualizarPantallasCanciones();
 		}
+	}
+
+	bool MainForm::alternarFavoritoDesdeCelda(DataGridView^ tabla, int indiceFila, int indiceColumna)
+	{
+		if (this->gestor == nullptr || tabla == nullptr)
+		{
+			return false;
+		}
+
+		if (indiceFila < 0 || indiceColumna < 0
+			|| indiceFila >= tabla->Rows->Count
+			|| indiceColumna >= tabla->Columns->Count)
+		{
+			return false;
+		}
+
+		if (!String::Equals(tabla->Columns[indiceColumna]->Name, L"colFavorito", StringComparison::Ordinal)
+			|| !tabla->Columns[indiceColumna]->Visible)
+		{
+			return false;
+		}
+
+		Object^ valorCodigo = tabla->Rows[indiceFila]->Cells[L"colCodigo"]->Value;
+		String^ codigoClr = valorCodigo == nullptr ? String::Empty : System::Convert::ToString(valorCodigo);
+		if (String::IsNullOrWhiteSpace(codigoClr))
+		{
+			return true;
+		}
+
+		tabla->ClearSelection();
+		tabla->Rows[indiceFila]->Selected = true;
+		tabla->CurrentCell = tabla->Rows[indiceFila]->Cells[indiceColumna];
+
+		if (this->gestor->alternarFavoritoPorCodigo(convertirAStdString(codigoClr)))
+		{
+			actualizarPantallasCanciones();
+		}
+
+		return true;
 	}
 
 	void MainForm::reproducirCancionPlaylistSeleccionada()
@@ -4128,6 +4179,7 @@ namespace UPlayTF {
 
 		this->dataGridViewFavoritos = gcnew DataGridView();
 		configurarTablaCanciones(this->dataGridViewFavoritos);
+		this->dataGridViewFavoritos->Columns[L"colFavorito"]->Visible = false;
 		this->dataGridViewFavoritos->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellDoubleClick);
 		panelTabla->Controls->Add(this->dataGridViewFavoritos);
 
@@ -4841,6 +4893,36 @@ namespace UPlayTF {
 
 		this->codigoPlaylistActiva = valor->ToString();
 		cargarCancionesPlaylistEnTabla(convertirAStdString(this->codigoPlaylistActiva));
+	}
+
+	System::Void MainForm::dataGridViewCanciones_CellClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e)
+	{
+		DataGridView^ tabla = dynamic_cast<DataGridView^>(sender);
+		alternarFavoritoDesdeCelda(tabla, e == nullptr ? -1 : e->RowIndex, e == nullptr ? -1 : e->ColumnIndex);
+	}
+
+	System::Void MainForm::dataGridViewCanciones_CellFormatting(System::Object^ sender, System::Windows::Forms::DataGridViewCellFormattingEventArgs^ e)
+	{
+		DataGridView^ tabla = dynamic_cast<DataGridView^>(sender);
+		if (tabla == nullptr || e == nullptr || e->RowIndex < 0 || e->ColumnIndex < 0 || e->ColumnIndex >= tabla->Columns->Count)
+		{
+			return;
+		}
+
+		if (!String::Equals(tabla->Columns[e->ColumnIndex]->Name, L"colFavorito", StringComparison::Ordinal))
+		{
+			return;
+		}
+
+		String^ valor = e->Value == nullptr ? String::Empty : System::Convert::ToString(e->Value);
+		const bool esFavorita = String::Equals(valor, obtenerTextoFavorito(true), StringComparison::Ordinal);
+		e->CellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
+		e->CellStyle->Font = gcnew Drawing::Font(L"Segoe UI Symbol", 11.5f, FontStyle::Regular);
+		e->CellStyle->ForeColor = esFavorita
+			? Color::FromArgb(0, 245, 200)
+			: Color::FromArgb(198, 205, 205);
+		e->CellStyle->SelectionForeColor = Color::White;
+		e->CellStyle->Padding = Windows::Forms::Padding(0);
 	}
 
 	System::Void MainForm::dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e)

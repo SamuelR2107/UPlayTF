@@ -344,6 +344,7 @@ namespace UPlayTF {
 		void reproducirPlaylistSeleccionada();
 		void reproducirCancionPlaylistSeleccionada();
 		void reproducirListaRecomendacionesActual();
+		bool alternarFavoritoDesdeCelda(System::Windows::Forms::DataGridView^ tabla, int indiceFila, int indiceColumna);
 		void alternarFavoritoSeleccionado(System::Windows::Forms::DataGridView^ tabla);
 		void agregarCancionAPlaylistSeleccionada();
 		void quitarCancionDePlaylistSeleccionada();
@@ -435,6 +436,8 @@ namespace UPlayTF {
 		System::Void playlistCard_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void playlistCard_MouseEnter(System::Object^ sender, System::EventArgs^ e);
 		System::Void playlistCard_MouseLeave(System::Object^ sender, System::EventArgs^ e);
+		System::Void dataGridViewCanciones_CellClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
+		System::Void dataGridViewCanciones_CellFormatting(System::Object^ sender, System::Windows::Forms::DataGridViewCellFormattingEventArgs^ e);
 		System::Void dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 		System::Void dataGridViewCancionesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 		System::Void dataGridViewCancionesDisponiblesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
