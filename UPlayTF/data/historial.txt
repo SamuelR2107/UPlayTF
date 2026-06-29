@@ -7,3 +7,201 @@ C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|22/06/2026 13:39
 C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|22/06/2026 13:41
 C104|Debi Suponerlo|Morat|Si Ayer Fuera Hoy|Pop Latino|207|22/06/2026 13:42
 C055|Piel De Nopal|Enanitos Verdes|Big Bang|Rock|215|22/06/2026 13:52
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|28/06/2026 17:05
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|28/06/2026 17:05
+C027|brutal|Olivia Rodrigo|SOUR|Pop Rock|143|28/06/2026 17:05
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|28/06/2026 17:06
+C037|Happier|Ed Sheeran|Divide|Pop|207|28/06/2026 17:06
+C062|Te Quiero|Amen|Libre|Rock|226|28/06/2026 17:06
+C102|Segundos Platos|Morat|Si Ayer Fuera Hoy|Pop Latino|214|28/06/2026 17:06
+C093|No Se Va|Morat|Balas Perdidas|Pop Latino|227|28/06/2026 17:06
+C005|As It Was|Harry Styles|Harry's House|Pop|167|28/06/2026 17:06
+C094|Mi Vida Entera|Morat|Balas Perdidas|Pop Latino|217|28/06/2026 17:07
+C101|Llamada Perdida|Morat|Si Ayer Fuera Hoy|Pop Latino|196|28/06/2026 17:07
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|28/06/2026 17:07
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|28/06/2026 17:17
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|28/06/2026 23:37
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|28/06/2026 23:46
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|28/06/2026 23:46
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|28/06/2026 23:46
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|28/06/2026 23:46
+C098|Yo Mas Te Adoro|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|214|28/06/2026 23:50
+C117|Too Young|Louis Tomlinson|Walls|Pop Rock|193|28/06/2026 23:50
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|28/06/2026 23:51
+C014|Hotel California|Eagles|Hotel California|Rock|390|28/06/2026 23:51
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|28/06/2026 23:54
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|213|29/06/2026 00:02
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|29/06/2026 00:02
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
+C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 00:03
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 00:03
+C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 00:03
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
+C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 00:03
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 00:03
+C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 00:03
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
+C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 00:03
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 00:03
+C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 00:03
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
+C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 00:03
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 00:03
+C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 00:03
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
+C026|Cool|Dua Lipa|Future Nostalgia|Pop|209|29/06/2026 00:12
+C036|Galway Girl|Ed Sheeran|Divide|Pop|170|29/06/2026 00:12
+C035|Perfect|Ed Sheeran|Divide|Pop|263|29/06/2026 00:12
+C013|Viva La Vida|Coldplay|Viva La Vida|Pop|242|29/06/2026 00:12
+C033|Castle On The Hill|Ed Sheeran|Divide|Pop|261|29/06/2026 00:12
+C025|Hallucinate|Dua Lipa|Future Nostalgia|Pop|208|29/06/2026 00:12
+C080|Fantasias|Mora|Estrella|Urbano|206|29/06/2026 00:12
+C075|Media Luna|Mora|Estrella|Urbano|201|29/06/2026 00:12
+C118|Walls|Louis Tomlinson|Walls|Pop Rock|219|29/06/2026 00:12
+C058|Se Que Tu No Estas Solo|Amen|Libre|Rock|268|29/06/2026 00:12
+C061|Echale La Culpa Al Rock And Roll|Amen|Libre|Rock|216|29/06/2026 00:12
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:12
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:24
+C093|No Se Va|Morat|Balas Perdidas|Pop Latino|227|29/06/2026 00:24
+C084|Vista Al Mar|Quevedo|Donde Quiero Estar|Urbano|181|29/06/2026 00:24
+C104|Debi Suponerlo|Morat|Si Ayer Fuera Hoy|Pop Latino|207|29/06/2026 00:38
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:43
+C067|Fatal Fantassy|Alvaro Diaz|Sayonara|Urbano|225|29/06/2026 00:43
+C009|Levitating|Dua Lipa|Future Nostalgia|Pop|203|29/06/2026 00:43
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|29/06/2026 00:43
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|29/06/2026 00:43
+C036|Galway Girl|Ed Sheeran|Divide|Pop|170|29/06/2026 00:50
+C018|Shake It Off|Taylor Swift|1989|Pop|219|29/06/2026 00:50
+C110|Midnight Memories|One Direction|Midnight Memories|Pop|176|29/06/2026 00:52
+C016|Style|Taylor Swift|1989|Pop|231|29/06/2026 00:52
+C034|Dive|Ed Sheeran|Divide|Pop|238|29/06/2026 00:52
+C097|Aprender A Quererte|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|224|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C018|Shake It Off|Taylor Swift|1989|Pop|219|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:09
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:10
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:10
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 01:30
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 12:17
+C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 12:17
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 12:17

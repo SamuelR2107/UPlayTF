@@ -11,6 +11,18 @@ namespace UPlayTF {
 
 	namespace
 	{
+		String^ normalizarClavePortada(String^ texto)
+		{
+			if (String::IsNullOrWhiteSpace(texto))
+			{
+				return String::Empty;
+			}
+
+			String^ resultado = texto->Trim()->ToLowerInvariant();
+			resultado = resultado->Replace(L"'", String::Empty);
+			return resultado;
+		}
+
 		String^ resolverRutaAssetVisual(String^ nombreArchivo)
 		{
 			try
@@ -99,6 +111,7 @@ namespace UPlayTF {
 	void MainForm::configurarEstiloBase()
 	{
 		this->DoubleBuffered = true;
+		this->botonSidebarActivo = nullptr;
 		configurarMarcaSidebar();
 
 		cli::array<System::Windows::Forms::Button^>^ botones = gcnew cli::array<System::Windows::Forms::Button^>
@@ -120,6 +133,28 @@ namespace UPlayTF {
 		}
 	}
 
+	void MainForm::aplicarEstiloSidebar(Button^ boton, bool esActivo, bool esHover)
+	{
+		if (boton == nullptr)
+		{
+			return;
+		}
+
+		if (esActivo)
+		{
+			boton->BackColor = Color::FromArgb(18, 34, 34);
+			boton->ForeColor = Color::White;
+			boton->FlatAppearance->BorderSize = 0;
+			boton->Padding = System::Windows::Forms::Padding(22, 0, 0, 0);
+			return;
+		}
+
+		boton->BackColor = esHover ? Color::FromArgb(16, 22, 22) : Color::FromArgb(6, 10, 10);
+		boton->ForeColor = Color::FromArgb(220, 227, 227);
+		boton->FlatAppearance->BorderSize = 0;
+		boton->Padding = System::Windows::Forms::Padding(20, 0, 0, 0);
+	}
+
 	void MainForm::configurarMarcaSidebar()
 	{
 		if (this->pictureBoxMarca == nullptr || this->labelMarca == nullptr)
@@ -127,7 +162,7 @@ namespace UPlayTF {
 			return;
 		}
 
-		Image^ logo = cargarImagenAssetVisual(L"logo_uplay.png");
+		Image^ logo = cargarImagenAssetVisual(L"uplay_logo.png");
 		if (logo != nullptr)
 		{
 			this->pictureBoxMarca->Image = logo;
@@ -142,14 +177,278 @@ namespace UPlayTF {
 		}
 	}
 
+	String^ MainForm::obtenerRutaPortada(String^ album, String^ titulo, String^ artista)
+	{
+		String^ nombreArchivo = nullptr;
+		String^ albumNormalizado = normalizarClavePortada(album);
+		String^ tituloNormalizado = normalizarClavePortada(titulo);
+		String^ artistaNormalizado = normalizarClavePortada(artista);
+
+		if (albumNormalizado == L"1989")
+		{
+			nombreArchivo = L"1989.png";
+		}
+		else if (albumNormalizado == L"after hours")
+		{
+			nombreArchivo = L"after_hours.png";
+		}
+		else if (albumNormalizado == L"balas perdidas")
+		{
+			nombreArchivo = L"balas_perdidas.png";
+		}
+		else if (albumNormalizado == L"big bang")
+		{
+			nombreArchivo = L"big_bang.png";
+		}
+		else if (albumNormalizado == L"divide")
+		{
+			nombreArchivo = L"divide.png";
+		}
+		else if (albumNormalizado == L"donde quiero estar")
+		{
+			nombreArchivo = L"donde_quiero_estar.png";
+		}
+		else if (albumNormalizado == L"estrella")
+		{
+			nombreArchivo = L"estrella.png";
+		}
+		else if (albumNormalizado == L"evolve")
+		{
+			nombreArchivo = L"evolve.png";
+		}
+		else if (albumNormalizado == L"future nostalgia")
+		{
+			nombreArchivo = L"future_nostalgia.png";
+		}
+		else if (albumNormalizado == L"harrys house")
+		{
+			nombreArchivo = L"harrys_house.png";
+		}
+		else if (albumNormalizado == L"hotel california")
+		{
+			nombreArchivo = L"hotel_california.png";
+		}
+		else if (albumNormalizado == L"libre")
+		{
+			nombreArchivo = L"libre.png";
+		}
+		else if (albumNormalizado == L"midnight memories")
+		{
+			nombreArchivo = L"midnight_memories.png";
+		}
+		else if (albumNormalizado == L"nadie sabe" || albumNormalizado->Contains(L"nadie sabe"))
+		{
+			nombreArchivo = L"nadie_sabe.png";
+		}
+		else if (albumNormalizado == L"omakase")
+		{
+			nombreArchivo = L"omakase.png";
+		}
+		else if (albumNormalizado == L"sayonara")
+		{
+			nombreArchivo = L"sayonara.png";
+		}
+		else if (albumNormalizado == L"signos")
+		{
+			nombreArchivo = L"signos.png";
+		}
+		else if (albumNormalizado == L"si ayer fuera hoy")
+		{
+			nombreArchivo = L"si_ayer_fuera_hoy.png";
+		}
+		else if (albumNormalizado == L"sobre el amor y sus efectos secundarios")
+		{
+			nombreArchivo = L"sobre_el_amor_y_sus_efectos_secundarios.png";
+		}
+		else if (albumNormalizado == L"sour")
+		{
+			nombreArchivo = L"sour.png";
+		}
+		else if (albumNormalizado == L"tragos amargos")
+		{
+			nombreArchivo = L"tragos_amargos.png";
+		}
+		else if (albumNormalizado == L"un verano sin ti")
+		{
+			nombreArchivo = L"un_verano_sin_ti.png";
+		}
+		else if (albumNormalizado == L"viva la vida")
+		{
+			nombreArchivo = L"viva_la_vida.png";
+		}
+		else if (albumNormalizado == L"walls")
+		{
+			nombreArchivo = L"walls.png";
+		}
+
+		if (String::IsNullOrWhiteSpace(nombreArchivo))
+		{
+			if (tituloNormalizado == L"tragos amargos")
+			{
+				nombreArchivo = L"tragos_amargos.png";
+			}
+			else if (tituloNormalizado == L"viva la vida")
+			{
+				nombreArchivo = L"viva_la_vida.png";
+			}
+			else if (tituloNormalizado == L"hotel california")
+			{
+				nombreArchivo = L"hotel_california.png";
+			}
+			else if (tituloNormalizado == L"as it was")
+			{
+				nombreArchivo = L"harrys_house.png";
+			}
+			else if (tituloNormalizado == L"monaco")
+			{
+				nombreArchivo = L"nadie_sabe.png";
+			}
+			else if (tituloNormalizado == L"ojitos lindos")
+			{
+				nombreArchivo = L"un_verano_sin_ti.png";
+			}
+		}
+
+		if (String::IsNullOrWhiteSpace(nombreArchivo) && artistaNormalizado == L"eagles")
+		{
+			nombreArchivo = L"hotel_california.png";
+		}
+
+		if (!String::IsNullOrWhiteSpace(nombreArchivo))
+		{
+			String^ rutaCovers = resolverRutaAssetVisual(Path::Combine(L"Covers", nombreArchivo));
+			if (!String::IsNullOrWhiteSpace(rutaCovers))
+			{
+				return rutaCovers;
+			}
+		}
+
+		return resolverRutaAssetVisual(L"uplay_logo.png");
+	}
+
+	Image^ MainForm::cargarImagenSegura(String^ ruta)
+	{
+		String^ rutaFinal = ruta;
+		if (String::IsNullOrWhiteSpace(rutaFinal) || !File::Exists(rutaFinal))
+		{
+			rutaFinal = resolverRutaAssetVisual(L"uplay_logo.png");
+		}
+
+		if (String::IsNullOrWhiteSpace(rutaFinal) || !File::Exists(rutaFinal))
+		{
+			return nullptr;
+		}
+
+		try
+		{
+			cli::array<Byte>^ contenido = File::ReadAllBytes(rutaFinal);
+			MemoryStream^ flujo = gcnew MemoryStream(contenido);
+			Image^ temporal = Image::FromStream(flujo);
+			Bitmap^ copia = gcnew Bitmap(temporal);
+			delete temporal;
+			delete flujo;
+			return copia;
+		}
+		catch (Exception^)
+		{
+			String^ rutaFallback = resolverRutaAssetVisual(L"uplay_logo.png");
+			if (String::IsNullOrWhiteSpace(rutaFallback) || !File::Exists(rutaFallback) || rutaFallback == rutaFinal)
+			{
+				return nullptr;
+			}
+
+			try
+			{
+				cli::array<Byte>^ contenido = File::ReadAllBytes(rutaFallback);
+				MemoryStream^ flujo = gcnew MemoryStream(contenido);
+				Image^ temporal = Image::FromStream(flujo);
+				Bitmap^ copia = gcnew Bitmap(temporal);
+				delete temporal;
+				delete flujo;
+				return copia;
+			}
+			catch (Exception^)
+			{
+				return nullptr;
+			}
+		}
+	}
+
 	void MainForm::actualizarBotonActivo(Button^ botonActivo)
 	{
+		this->botonSidebarActivo = botonActivo;
 		for each (Button ^ boton in this->botonesSidebar)
 		{
 			const bool esActivo = boton == botonActivo;
-			boton->BackColor = esActivo ? Color::FromArgb(24, 32, 32) : Color::FromArgb(6, 10, 10);
-			boton->ForeColor = esActivo ? Color::FromArgb(0, 245, 200) : Color::FromArgb(220, 227, 227);
+			aplicarEstiloSidebar(boton, esActivo, false);
 		}
+	}
+
+	String^ MainForm::convertirSegundosATexto(int segundos)
+	{
+		if (segundos < 0)
+		{
+			segundos = 0;
+		}
+
+		const int minutos = segundos / 60;
+		const int segundosRestantes = segundos % 60;
+		return String::Format(L"{0:D2}:{1:D2}", minutos, segundosRestantes);
+	}
+
+	String^ MainForm::obtenerTextoPlayPausa(bool estaReproduciendo)
+	{
+		return estaReproduciendo ? L"\u23F8" : L"\u25B6";
+	}
+
+	String^ MainForm::obtenerTextoSiguiente()
+	{
+		return L"\u23ED";
+	}
+
+	String^ MainForm::obtenerTextoFavorito(bool esFavorita)
+	{
+		return esFavorita ? L"\u2665" : L"\u2661";
+	}
+
+	void MainForm::actualizarTiempoReproductor()
+	{
+		if (this->labelTiempoActualReproductor == nullptr || this->labelDuracionTotalReproductor == nullptr)
+		{
+			return;
+		}
+
+		if (this->gestor != nullptr && this->gestor->existeCancionActual())
+		{
+			int duracionVisible = this->duracionActual;
+			if (duracionVisible <= 0)
+			{
+				const Cancion cancionActual = this->gestor->obtenerCancionActual();
+				duracionVisible = cancionActual.getDuracionSegundos();
+			}
+
+			if (duracionVisible < 0)
+			{
+				duracionVisible = 0;
+			}
+
+			int progresoVisible = this->progresoActual;
+			if (progresoVisible < 0)
+			{
+				progresoVisible = 0;
+			}
+			if (duracionVisible > 0 && progresoVisible > duracionVisible)
+			{
+				progresoVisible = duracionVisible;
+			}
+
+			this->labelTiempoActualReproductor->Text = convertirSegundosATexto(progresoVisible);
+			this->labelDuracionTotalReproductor->Text = convertirSegundosATexto(duracionVisible);
+			return;
+		}
+
+		this->labelTiempoActualReproductor->Text = L"00:00";
+		this->labelDuracionTotalReproductor->Text = L"00:00";
 	}
 
 	void MainForm::actualizarEstadoReproductor()
@@ -158,16 +457,380 @@ namespace UPlayTF {
 		{
 			const Cancion cancion = this->gestor->obtenerCancionActual();
 			this->labelEstadoReproductor->Text = convertirAStringClr(cancion.getTitulo() + " - " + cancion.getArtista());
-			this->buttonPlayPause->Text = this->reproduciendo ? L"Pausa" : L"Play";
+			String^ album = convertirAStringClr(cancion.getAlbum());
+			String^ genero = convertirAStringClr(cancion.getGenero());
+			if (String::IsNullOrWhiteSpace(album))
+			{
+				album = L"Album desconocido";
+			}
+			if (String::IsNullOrWhiteSpace(genero))
+			{
+				genero = L"Genero desconocido";
+			}
+			this->labelDetalleReproductor->Text = album + L" | " + genero;
+			if (this->pictureBoxPortadaReproductor != nullptr)
+			{
+				Image^ anterior = this->pictureBoxPortadaReproductor->Image;
+				this->pictureBoxPortadaReproductor->Image = cargarImagenSegura(
+					obtenerRutaPortada(
+						convertirAStringClr(cancion.getAlbum()),
+						convertirAStringClr(cancion.getTitulo()),
+						convertirAStringClr(cancion.getArtista())));
+				if (anterior != nullptr)
+				{
+					delete anterior;
+				}
+			}
+			this->buttonPlayPause->Enabled = true;
+			this->buttonPlayPause->Text = obtenerTextoPlayPausa(this->reproduciendo);
+			if (this->buttonFavoritoReproductor != nullptr)
+			{
+				const bool esFavorita = this->gestor->esFavoritaPorCodigo(cancion.getCodigo());
+				this->buttonFavoritoReproductor->Enabled = true;
+				this->buttonFavoritoReproductor->Text = obtenerTextoFavorito(esFavorita);
+				this->buttonFavoritoReproductor->BackColor = esFavorita
+					? Color::FromArgb(0, 245, 200)
+					: Color::FromArgb(11, 15, 16);
+				this->buttonFavoritoReproductor->ForeColor = esFavorita
+					? Color::Black
+					: Color::White;
+			}
 		}
 		else
 		{
 			this->labelEstadoReproductor->Text = L"No hay cancion reproduciendose";
-			this->buttonPlayPause->Text = L"Play";
+			this->labelDetalleReproductor->Text = L"Selecciona una cancion para comenzar";
+			if (this->pictureBoxPortadaReproductor != nullptr)
+			{
+				Image^ anterior = this->pictureBoxPortadaReproductor->Image;
+				this->pictureBoxPortadaReproductor->Image = cargarImagenSegura(resolverRutaAssetVisual(L"uplay_logo.png"));
+				if (anterior != nullptr)
+				{
+					delete anterior;
+				}
+			}
+			this->buttonPlayPause->Enabled = false;
+			this->buttonPlayPause->Text = obtenerTextoPlayPausa(false);
 			this->progressBarReproduccion->Minimum = 0;
 			this->progressBarReproduccion->Maximum = 100;
 			this->progressBarReproduccion->Value = 0;
+			if (this->buttonFavoritoReproductor != nullptr)
+			{
+				this->buttonFavoritoReproductor->Enabled = false;
+				this->buttonFavoritoReproductor->Text = obtenerTextoFavorito(false);
+				this->buttonFavoritoReproductor->BackColor = Color::FromArgb(11, 15, 16);
+				this->buttonFavoritoReproductor->ForeColor = Color::White;
+			}
 		}
+
+		actualizarTiempoReproductor();
+
+		if (this->labelColaReproductor != nullptr)
+		{
+			const int cantidadCola = this->gestor != nullptr ? this->gestor->contarCola() : 0;
+			this->labelColaReproductor->Text = L"Cola: " + Convert::ToString(cantidadCola);
+		}
+
+		if (this->buttonSiguiente != nullptr)
+		{
+			const bool hayCancionesDisponibles = this->gestor != nullptr && this->gestor->obtenerCanciones().contar() > 0;
+			this->buttonSiguiente->Enabled = hayCancionesDisponibles;
+			this->buttonSiguiente->Text = obtenerTextoSiguiente();
+		}
+	}
+
+	bool MainForm::codigoFueReproducidoRecientemente(const std::string& codigo, int limite)
+	{
+		if (this->gestor == nullptr || codigo.empty() || limite <= 0)
+		{
+			return false;
+		}
+
+		ListaSimple<::Reproduccion> recientes = this->gestor->obtenerUltimasReproducciones(limite);
+		for (int indice = 0; indice < recientes.contar(); ++indice)
+		{
+			::Reproduccion* reproduccion = recientes.obtenerPorPosicion(indice);
+			if (reproduccion != nullptr && reproduccion->getCodigoCancion() == codigo)
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	std::string MainForm::obtenerCodigoSiguienteSugerido()
+	{
+		if (this->gestor == nullptr)
+		{
+			return std::string();
+		}
+
+		ListaSimple<::Cancion>& canciones = this->gestor->obtenerCanciones();
+		if (canciones.contar() == 0)
+		{
+			return std::string();
+		}
+
+		const bool hayCancionActual = this->gestor->existeCancionActual();
+		::Cancion cancionActual;
+		if (hayCancionActual)
+		{
+			cancionActual = this->gestor->obtenerCancionActual();
+		}
+
+		ListaSimple<::Reproduccion> recientes = this->gestor->obtenerUltimasReproducciones(3);
+		ListaSimple<::Cancion>& favoritos = this->gestor->obtenerFavoritos();
+		List<String^>^ candidatosGeneroDistintoArtista = gcnew List<String^>();
+		List<String^>^ candidatosRelacionados = gcnew List<String^>();
+		List<String^>^ candidatosMismoArtista = gcnew List<String^>();
+		List<String^>^ candidatosPopulares = gcnew List<String^>();
+		List<String^>^ candidatosDescubrimiento = gcnew List<String^>();
+
+		const bool bloquearUltimoArtista = this->rachaArtistaSugeridoInterno >= 2
+			&& !String::IsNullOrWhiteSpace(this->ultimoArtistaSugeridoInterno);
+
+		for (int indice = 0; indice < canciones.contar(); ++indice)
+		{
+			::Cancion* candidata = canciones.obtenerPorPosicion(indice);
+			if (candidata == nullptr || candidata->getCodigo().empty())
+			{
+				continue;
+			}
+
+			if (hayCancionActual && candidata->getCodigo() == cancionActual.getCodigo())
+			{
+				continue;
+			}
+
+			if (codigoFueReproducidoRecientemente(candidata->getCodigo(), 3) || codigoFueSugeridoRecientemente(candidata->getCodigo()))
+			{
+				continue;
+			}
+
+			const bool mismoArtistaActual = hayCancionActual
+				&& !candidata->getArtista().empty()
+				&& candidata->getArtista() == cancionActual.getArtista();
+			const bool mismoGeneroActual = hayCancionActual
+				&& !candidata->getGenero().empty()
+				&& candidata->getGenero() == cancionActual.getGenero();
+			const bool mismoAlbumActual = hayCancionActual
+				&& !candidata->getAlbum().empty()
+				&& candidata->getAlbum() == cancionActual.getAlbum();
+
+			String^ artistaCandidatoClr = convertirAStringClr(candidata->getArtista());
+			const bool bloquearPorRachaArtista = bloquearUltimoArtista
+				&& !String::IsNullOrWhiteSpace(artistaCandidatoClr)
+				&& String::Equals(artistaCandidatoClr, this->ultimoArtistaSugeridoInterno, StringComparison::OrdinalIgnoreCase);
+
+			bool relacionadaHistorialFavoritos = false;
+			for (int indiceReciente = 0; indiceReciente < recientes.contar(); ++indiceReciente)
+			{
+				::Reproduccion* reproduccion = recientes.obtenerPorPosicion(indiceReciente);
+				if (reproduccion == nullptr)
+				{
+					continue;
+				}
+
+				if (!candidata->getArtista().empty() && candidata->getArtista() == reproduccion->getArtista())
+				{
+					relacionadaHistorialFavoritos = true;
+				}
+				if (!candidata->getAlbum().empty() && candidata->getAlbum() == reproduccion->getAlbum())
+				{
+					relacionadaHistorialFavoritos = true;
+				}
+				if (!candidata->getGenero().empty() && candidata->getGenero() == reproduccion->getGenero())
+				{
+					relacionadaHistorialFavoritos = true;
+				}
+			}
+
+			for (int indiceFavorito = 0; indiceFavorito < favoritos.contar(); ++indiceFavorito)
+			{
+				::Cancion* favorita = favoritos.obtenerPorPosicion(indiceFavorito);
+				if (favorita == nullptr)
+				{
+					continue;
+				}
+
+				if (candidata->getCodigo() == favorita->getCodigo())
+				{
+					relacionadaHistorialFavoritos = true;
+				}
+				if (!candidata->getArtista().empty() && candidata->getArtista() == favorita->getArtista())
+				{
+					relacionadaHistorialFavoritos = true;
+				}
+				if (!candidata->getAlbum().empty() && candidata->getAlbum() == favorita->getAlbum())
+				{
+					relacionadaHistorialFavoritos = true;
+				}
+				if (!candidata->getGenero().empty() && candidata->getGenero() == favorita->getGenero())
+				{
+					relacionadaHistorialFavoritos = true;
+				}
+			}
+
+			if (mismoGeneroActual && !mismoArtistaActual && !bloquearPorRachaArtista)
+			{
+				agregarCodigoCandidatoUnico(candidatosGeneroDistintoArtista, candidata->getCodigo());
+			}
+
+			if ((relacionadaHistorialFavoritos || mismoAlbumActual) && !bloquearPorRachaArtista)
+			{
+				agregarCodigoCandidatoUnico(candidatosRelacionados, candidata->getCodigo());
+			}
+
+			if (mismoArtistaActual && !bloquearPorRachaArtista)
+			{
+				agregarCodigoCandidatoUnico(candidatosMismoArtista, candidata->getCodigo());
+			}
+
+			if (candidata->getReproducciones() >= 60)
+			{
+				agregarCodigoCandidatoUnico(candidatosPopulares, candidata->getCodigo());
+			}
+
+			if (!bloquearPorRachaArtista)
+			{
+				agregarCodigoCandidatoUnico(candidatosDescubrimiento, candidata->getCodigo());
+			}
+		}
+
+		if (bloquearUltimoArtista
+			&& candidatosGeneroDistintoArtista->Count == 0
+			&& candidatosRelacionados->Count == 0
+			&& candidatosPopulares->Count == 0
+			&& candidatosDescubrimiento->Count == 0)
+		{
+			for (int indice = 0; indice < canciones.contar(); ++indice)
+			{
+				::Cancion* candidata = canciones.obtenerPorPosicion(indice);
+				if (candidata == nullptr || candidata->getCodigo().empty())
+				{
+					continue;
+				}
+
+				if (hayCancionActual && candidata->getCodigo() == cancionActual.getCodigo())
+				{
+					continue;
+				}
+
+				if (codigoFueReproducidoRecientemente(candidata->getCodigo(), 3) || codigoFueSugeridoRecientemente(candidata->getCodigo()))
+				{
+					continue;
+				}
+
+				agregarCodigoCandidatoUnico(candidatosDescubrimiento, candidata->getCodigo());
+			}
+		}
+
+		int intento = this->randomSiguienteInterno != nullptr ? this->randomSiguienteInterno->Next(100) : 0;
+		std::string elegido;
+
+		if (intento < 40)
+		{
+			elegido = elegirCodigoAleatorio(candidatosGeneroDistintoArtista);
+		}
+		else if (intento < 70)
+		{
+			elegido = elegirCodigoAleatorio(candidatosRelacionados);
+		}
+		else if (intento < 80)
+		{
+			elegido = elegirCodigoAleatorio(candidatosMismoArtista);
+		}
+		else if (intento < 90)
+		{
+			elegido = elegirCodigoAleatorio(candidatosPopulares);
+		}
+		else
+		{
+			elegido = elegirCodigoAleatorio(candidatosDescubrimiento);
+		}
+
+		if (!elegido.empty())
+		{
+			return elegido;
+		}
+
+		elegido = elegirCodigoAleatorio(candidatosGeneroDistintoArtista);
+		if (!elegido.empty())
+		{
+			return elegido;
+		}
+
+		elegido = elegirCodigoAleatorio(candidatosRelacionados);
+		if (!elegido.empty())
+		{
+			return elegido;
+		}
+
+		elegido = elegirCodigoAleatorio(candidatosPopulares);
+		if (!elegido.empty())
+		{
+			return elegido;
+		}
+
+		elegido = elegirCodigoAleatorio(candidatosMismoArtista);
+		if (!elegido.empty())
+		{
+			return elegido;
+		}
+
+		elegido = elegirCodigoAleatorio(candidatosDescubrimiento);
+		if (!elegido.empty())
+		{
+			return elegido;
+		}
+
+		for (int indice = 0; indice < canciones.contar(); ++indice)
+		{
+			::Cancion* candidata = canciones.obtenerPorPosicion(indice);
+			if (candidata == nullptr || candidata->getCodigo().empty())
+			{
+				continue;
+			}
+
+			if (hayCancionActual && candidata->getCodigo() == cancionActual.getCodigo())
+			{
+				continue;
+			}
+
+			return candidata->getCodigo();
+		}
+
+		return std::string();
+	}
+
+	bool MainForm::reproducirSiguienteDisponible(bool mostrarMensajeSiNoHay)
+	{
+		(void)mostrarMensajeSiNoHay;
+
+		if (this->gestor == nullptr)
+		{
+			return false;
+		}
+
+		if (this->gestor->contarCola() > 0 && this->gestor->reproducirSiguienteEnCola())
+		{
+			reiniciarContextoSiguienteInterno();
+			iniciarReproduccionActual();
+			actualizarPantallasCanciones();
+			return true;
+		}
+
+		const std::string codigoSugerido = obtenerCodigoSiguienteSugerido();
+		if (!codigoSugerido.empty() && this->gestor->reproducirCancionPorCodigo(codigoSugerido))
+		{
+			registrarCancionSugeridaInterna(this->gestor->obtenerCancionActual());
+			iniciarReproduccionActual();
+			actualizarPantallasCanciones();
+			return true;
+		}
+
+		return false;
 	}
 
 	void MainForm::actualizarPantallasCanciones()
@@ -189,7 +852,7 @@ namespace UPlayTF {
 
 		if (this->dataGridViewRanking != nullptr)
 		{
-			cargarRankingEnTabla();
+			cargarVistaRanking();
 		}
 
 		if (this->dataGridViewRecomendaciones != nullptr)
@@ -218,12 +881,100 @@ namespace UPlayTF {
 			cargarPlaylistsEnTabla();
 		}
 
+		if (this->flowLayoutPanelPlaylists != nullptr)
+		{
+			cargarCardsPlaylists();
+		}
+
 		if (this->dataGridViewCancionesDisponiblesPlaylist != nullptr)
 		{
 			cargarCancionesDisponiblesPlaylistEnTabla(obtenerTextoSeguro(this->textBoxFiltroCancionesPlaylist));
 		}
 
 		actualizarEstadoReproductor();
+	}
+
+	void MainForm::reiniciarContextoSiguienteInterno()
+	{
+		this->ultimoArtistaSugeridoInterno = String::Empty;
+		this->rachaArtistaSugeridoInterno = 0;
+	}
+
+	void MainForm::registrarCancionSugeridaInterna(const ::Cancion& cancion)
+	{
+		String^ codigo = convertirAStringClr(cancion.getCodigo());
+		if (!String::IsNullOrWhiteSpace(codigo))
+		{
+			for (int indice = this->codigosSugeridosRecientes->Count - 1; indice >= 0; --indice)
+			{
+				if (String::Equals(this->codigosSugeridosRecientes[indice], codigo, StringComparison::OrdinalIgnoreCase))
+				{
+					this->codigosSugeridosRecientes->RemoveAt(indice);
+				}
+			}
+
+			this->codigosSugeridosRecientes->Add(codigo);
+			while (this->codigosSugeridosRecientes->Count > 10)
+			{
+				this->codigosSugeridosRecientes->RemoveAt(0);
+			}
+		}
+
+		String^ artista = convertirAStringClr(cancion.getArtista());
+		if (!String::IsNullOrWhiteSpace(artista) && String::Equals(this->ultimoArtistaSugeridoInterno, artista, StringComparison::OrdinalIgnoreCase))
+		{
+			++this->rachaArtistaSugeridoInterno;
+		}
+		else
+		{
+			this->ultimoArtistaSugeridoInterno = artista;
+			this->rachaArtistaSugeridoInterno = String::IsNullOrWhiteSpace(artista) ? 0 : 1;
+		}
+	}
+
+	bool MainForm::codigoFueSugeridoRecientemente(const std::string& codigo)
+	{
+		if (codigo.empty() || this->codigosSugeridosRecientes == nullptr)
+		{
+			return false;
+		}
+
+		String^ codigoClr = convertirAStringClr(codigo);
+		for each (String ^ codigoReciente in this->codigosSugeridosRecientes)
+		{
+			if (String::Equals(codigoReciente, codigoClr, StringComparison::OrdinalIgnoreCase))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
+	void MainForm::agregarCodigoCandidatoUnico(System::Collections::Generic::List<System::String^>^ lista, const std::string& codigo)
+	{
+		if (lista == nullptr || codigo.empty())
+		{
+			return;
+		}
+
+		String^ codigoClr = convertirAStringClr(codigo);
+		if (!lista->Contains(codigoClr))
+		{
+			lista->Add(codigoClr);
+		}
+	}
+
+	std::string MainForm::elegirCodigoAleatorio(System::Collections::Generic::List<System::String^>^ lista)
+	{
+		if (lista == nullptr || lista->Count == 0 || this->randomSiguienteInterno == nullptr)
+		{
+			return std::string();
+		}
+
+		const int indice = this->randomSiguienteInterno->Next(lista->Count);
+		String^ codigo = lista[indice];
+		return codigo == nullptr ? std::string() : convertirAStdString(codigo);
 	}
 
 	void MainForm::reiniciarControlesDinamicos()
@@ -258,8 +1009,13 @@ namespace UPlayTF {
 		this->textBoxNombrePlaylist = nullptr;
 		this->textBoxDescripcionPlaylist = nullptr;
 		this->buttonCrearPlaylist = nullptr;
+		this->flowLayoutPanelPlaylists = nullptr;
 		this->dataGridViewPlaylists = nullptr;
+		this->labelEstadoPlaylists = nullptr;
+		this->buttonVolverDetallePlaylist = nullptr;
 		this->labelPlaylistSeleccionada = nullptr;
+		this->labelDetallePlaylistSeleccionada = nullptr;
+		this->labelEstadoCancionesPlaylist = nullptr;
 		this->buttonReproducirCancionPlaylist = nullptr;
 		this->buttonQuitarCancionPlaylist = nullptr;
 		this->buttonAgregarColaPlaylist = nullptr;
@@ -279,6 +1035,9 @@ namespace UPlayTF {
 		this->buttonActualizarRanking = nullptr;
 		this->buttonReproducirRanking = nullptr;
 		this->buttonAgregarColaRanking = nullptr;
+		this->labelMetricasRanking = nullptr;
+		this->labelEstadoRanking = nullptr;
+		this->layoutPodioRanking = nullptr;
 		this->dataGridViewRanking = nullptr;
 		this->comboBoxCancionBaseRecomendaciones = nullptr;
 		this->buttonBuscarSimilares = nullptr;
@@ -317,7 +1076,7 @@ namespace UPlayTF {
 		this->progressBarReproduccion->Maximum = this->duracionActual;
 		this->progressBarReproduccion->Value = 0;
 		this->reproduciendo = true;
-		this->buttonPlayPause->Text = L"Pausa";
+		this->buttonPlayPause->Text = obtenerTextoPlayPausa(true);
 		this->timerReproduccion->Start();
 		actualizarEstadoReproductor();
 	}
@@ -326,7 +1085,7 @@ namespace UPlayTF {
 	{
 		this->reproduciendo = false;
 		this->timerReproduccion->Stop();
-		this->buttonPlayPause->Text = L"Play";
+		this->buttonPlayPause->Text = obtenerTextoPlayPausa(false);
 	}
 
 	void MainForm::reanudarReproduccion()
@@ -344,19 +1103,20 @@ namespace UPlayTF {
 
 		this->reproduciendo = true;
 		this->timerReproduccion->Start();
-		this->buttonPlayPause->Text = L"Pausa";
+		this->buttonPlayPause->Text = obtenerTextoPlayPausa(true);
 	}
 
 	void MainForm::detenerReproduccion()
 	{
 		this->reproduciendo = false;
 		this->timerReproduccion->Stop();
-		this->buttonPlayPause->Text = L"Play";
+		this->buttonPlayPause->Text = obtenerTextoPlayPausa(false);
 		if (this->duracionActual > 0)
 		{
 			this->progresoActual = this->duracionActual;
 			this->progressBarReproduccion->Value = this->duracionActual;
 		}
+		actualizarTiempoReproductor();
 	}
 
 	void MainForm::actualizarEstadoBusqueda(String^ mensaje)
@@ -464,31 +1224,7 @@ namespace UPlayTF {
 			return;
 		}
 
-		tabla->AllowUserToAddRows = false;
-		tabla->AllowUserToDeleteRows = false;
-		tabla->AllowUserToResizeRows = false;
-		tabla->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
-		tabla->BackgroundColor = Color::FromArgb(24, 32, 32);
-		tabla->BorderStyle = BorderStyle::None;
-		tabla->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
-		tabla->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(11, 15, 16);
-		tabla->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
-		tabla->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(11, 15, 16);
-		tabla->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
-		tabla->ColumnHeadersHeight = 42;
-		tabla->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
-		tabla->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 32);
-		tabla->DefaultCellStyle->ForeColor = Color::FromArgb(220, 227, 227);
-		tabla->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 120, 102);
-		tabla->DefaultCellStyle->SelectionForeColor = Color::White;
-		tabla->Dock = DockStyle::Fill;
-		tabla->EnableHeadersVisualStyles = false;
-		tabla->GridColor = Color::FromArgb(44, 60, 60);
-		tabla->MultiSelect = false;
-		tabla->ReadOnly = true;
-		tabla->RowHeadersVisible = false;
-		tabla->RowTemplate->Height = 34;
-		tabla->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		estilizarTabla(tabla);
 		tabla->Columns->Clear();
 
 		tabla->Columns->Add(L"colCodigo", L"Codigo");
@@ -500,20 +1236,23 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colDuracion", L"Duracion");
 		tabla->Columns->Add(L"colReproducciones", L"Reproducciones");
 		tabla->Columns->Add(L"colFavorito", L"Favorito");
-		tabla->Columns[L"colTitulo"]->FillWeight = 24;
+		tabla->Columns[L"colTitulo"]->FillWeight = 26;
 		tabla->Columns[L"colArtista"]->FillWeight = 18;
 		tabla->Columns[L"colAlbum"]->FillWeight = 20;
 		tabla->Columns[L"colGenero"]->FillWeight = 11;
 		tabla->Columns[L"colDuracion"]->FillWeight = 9;
 		tabla->Columns[L"colReproducciones"]->FillWeight = 12;
-		tabla->Columns[L"colFavorito"]->FillWeight = 10;
-		tabla->Columns[L"colTitulo"]->MinimumWidth = 160;
-		tabla->Columns[L"colArtista"]->MinimumWidth = 132;
-		tabla->Columns[L"colAlbum"]->MinimumWidth = 144;
-		tabla->Columns[L"colGenero"]->MinimumWidth = 92;
+		tabla->Columns[L"colFavorito"]->FillWeight = 8;
+		tabla->Columns[L"colTitulo"]->MinimumWidth = 186;
+		tabla->Columns[L"colArtista"]->MinimumWidth = 140;
+		tabla->Columns[L"colAlbum"]->MinimumWidth = 164;
+		tabla->Columns[L"colGenero"]->MinimumWidth = 102;
 		tabla->Columns[L"colDuracion"]->MinimumWidth = 88;
-		tabla->Columns[L"colReproducciones"]->MinimumWidth = 122;
+		tabla->Columns[L"colReproducciones"]->MinimumWidth = 132;
 		tabla->Columns[L"colFavorito"]->MinimumWidth = 92;
+		tabla->Columns[L"colDuracion"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
+		tabla->Columns[L"colReproducciones"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
+		tabla->Columns[L"colFavorito"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
 	}
 
 	void MainForm::configurarTablaPlaylists(DataGridView^ tabla)
@@ -523,31 +1262,7 @@ namespace UPlayTF {
 			return;
 		}
 
-		tabla->AllowUserToAddRows = false;
-		tabla->AllowUserToDeleteRows = false;
-		tabla->AllowUserToResizeRows = false;
-		tabla->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
-		tabla->BackgroundColor = Color::FromArgb(24, 32, 32);
-		tabla->BorderStyle = BorderStyle::None;
-		tabla->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
-		tabla->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(11, 15, 16);
-		tabla->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
-		tabla->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(11, 15, 16);
-		tabla->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
-		tabla->ColumnHeadersHeight = 40;
-		tabla->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
-		tabla->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 32);
-		tabla->DefaultCellStyle->ForeColor = Color::FromArgb(220, 227, 227);
-		tabla->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 120, 102);
-		tabla->DefaultCellStyle->SelectionForeColor = Color::White;
-		tabla->Dock = DockStyle::Fill;
-		tabla->EnableHeadersVisualStyles = false;
-		tabla->GridColor = Color::FromArgb(44, 60, 60);
-		tabla->MultiSelect = false;
-		tabla->ReadOnly = true;
-		tabla->RowHeadersVisible = false;
-		tabla->RowTemplate->Height = 34;
-		tabla->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		estilizarTabla(tabla);
 		tabla->Columns->Clear();
 
 		tabla->Columns->Add(L"colCodigoPlaylist", L"Codigo");
@@ -555,9 +1270,13 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colNombrePlaylist", L"Nombre");
 		tabla->Columns->Add(L"colDescripcionPlaylist", L"Descripcion");
 		tabla->Columns->Add(L"colCantidadPlaylist", L"Canciones");
-		tabla->Columns[L"colNombrePlaylist"]->MinimumWidth = 132;
-		tabla->Columns[L"colDescripcionPlaylist"]->MinimumWidth = 190;
-		tabla->Columns[L"colCantidadPlaylist"]->MinimumWidth = 104;
+		tabla->Columns[L"colNombrePlaylist"]->FillWeight = 34;
+		tabla->Columns[L"colDescripcionPlaylist"]->FillWeight = 46;
+		tabla->Columns[L"colCantidadPlaylist"]->FillWeight = 20;
+		tabla->Columns[L"colNombrePlaylist"]->MinimumWidth = 152;
+		tabla->Columns[L"colDescripcionPlaylist"]->MinimumWidth = 220;
+		tabla->Columns[L"colCantidadPlaylist"]->MinimumWidth = 108;
+		tabla->Columns[L"colCantidadPlaylist"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
 	}
 
 	void MainForm::configurarTablaHistorial(DataGridView^ tabla)
@@ -567,31 +1286,7 @@ namespace UPlayTF {
 			return;
 		}
 
-		tabla->AllowUserToAddRows = false;
-		tabla->AllowUserToDeleteRows = false;
-		tabla->AllowUserToResizeRows = false;
-		tabla->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
-		tabla->BackgroundColor = Color::FromArgb(24, 32, 32);
-		tabla->BorderStyle = BorderStyle::None;
-		tabla->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
-		tabla->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(11, 15, 16);
-		tabla->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
-		tabla->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(11, 15, 16);
-		tabla->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
-		tabla->ColumnHeadersHeight = 40;
-		tabla->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
-		tabla->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 32);
-		tabla->DefaultCellStyle->ForeColor = Color::FromArgb(220, 227, 227);
-		tabla->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 120, 102);
-		tabla->DefaultCellStyle->SelectionForeColor = Color::White;
-		tabla->Dock = DockStyle::Fill;
-		tabla->EnableHeadersVisualStyles = false;
-		tabla->GridColor = Color::FromArgb(44, 60, 60);
-		tabla->MultiSelect = false;
-		tabla->ReadOnly = true;
-		tabla->RowHeadersVisible = false;
-		tabla->RowTemplate->Height = 34;
-		tabla->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		estilizarTabla(tabla);
 		tabla->Columns->Clear();
 
 		tabla->Columns->Add(L"colTituloHistorial", L"Titulo");
@@ -600,14 +1295,20 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colGeneroHistorial", L"Genero");
 		tabla->Columns->Add(L"colDuracionHistorial", L"Duracion");
 		tabla->Columns->Add(L"colFechaHistorial", L"Fecha/Hora");
-		tabla->Columns[L"colTituloHistorial"]->FillWeight = 23;
+		tabla->Columns[L"colTituloHistorial"]->FillWeight = 24;
 		tabla->Columns[L"colArtistaHistorial"]->FillWeight = 18;
 		tabla->Columns[L"colAlbumHistorial"]->FillWeight = 20;
 		tabla->Columns[L"colGeneroHistorial"]->FillWeight = 11;
-		tabla->Columns[L"colDuracionHistorial"]->FillWeight = 10;
+		tabla->Columns[L"colDuracionHistorial"]->FillWeight = 9;
 		tabla->Columns[L"colFechaHistorial"]->FillWeight = 18;
+		tabla->Columns[L"colTituloHistorial"]->MinimumWidth = 176;
+		tabla->Columns[L"colArtistaHistorial"]->MinimumWidth = 138;
+		tabla->Columns[L"colAlbumHistorial"]->MinimumWidth = 152;
+		tabla->Columns[L"colGeneroHistorial"]->MinimumWidth = 104;
 		tabla->Columns[L"colDuracionHistorial"]->MinimumWidth = 88;
-		tabla->Columns[L"colFechaHistorial"]->MinimumWidth = 132;
+		tabla->Columns[L"colFechaHistorial"]->MinimumWidth = 152;
+		tabla->Columns[L"colDuracionHistorial"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
+		tabla->Columns[L"colFechaHistorial"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
 	}
 
 	void MainForm::configurarTablaCola(DataGridView^ tabla)
@@ -617,31 +1318,7 @@ namespace UPlayTF {
 			return;
 		}
 
-		tabla->AllowUserToAddRows = false;
-		tabla->AllowUserToDeleteRows = false;
-		tabla->AllowUserToResizeRows = false;
-		tabla->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
-		tabla->BackgroundColor = Color::FromArgb(24, 32, 32);
-		tabla->BorderStyle = BorderStyle::None;
-		tabla->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
-		tabla->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(11, 15, 16);
-		tabla->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
-		tabla->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(11, 15, 16);
-		tabla->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
-		tabla->ColumnHeadersHeight = 40;
-		tabla->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
-		tabla->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 32);
-		tabla->DefaultCellStyle->ForeColor = Color::FromArgb(220, 227, 227);
-		tabla->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 120, 102);
-		tabla->DefaultCellStyle->SelectionForeColor = Color::White;
-		tabla->Dock = DockStyle::Fill;
-		tabla->EnableHeadersVisualStyles = false;
-		tabla->GridColor = Color::FromArgb(44, 60, 60);
-		tabla->MultiSelect = false;
-		tabla->ReadOnly = true;
-		tabla->RowHeadersVisible = false;
-		tabla->RowTemplate->Height = 34;
-		tabla->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		estilizarTabla(tabla);
 		tabla->Columns->Clear();
 
 		tabla->Columns->Add(L"colCodigoCola", L"Codigo");
@@ -651,12 +1328,17 @@ namespace UPlayTF {
 		tabla->Columns->Add(L"colAlbumCola", L"Album");
 		tabla->Columns->Add(L"colGeneroCola", L"Genero");
 		tabla->Columns->Add(L"colDuracionCola", L"Duracion");
-		tabla->Columns[L"colTituloCola"]->FillWeight = 26;
+		tabla->Columns[L"colTituloCola"]->FillWeight = 27;
 		tabla->Columns[L"colArtistaCola"]->FillWeight = 20;
 		tabla->Columns[L"colAlbumCola"]->FillWeight = 22;
-		tabla->Columns[L"colGeneroCola"]->FillWeight = 14;
-		tabla->Columns[L"colDuracionCola"]->FillWeight = 10;
+		tabla->Columns[L"colGeneroCola"]->FillWeight = 13;
+		tabla->Columns[L"colDuracionCola"]->FillWeight = 9;
+		tabla->Columns[L"colTituloCola"]->MinimumWidth = 188;
+		tabla->Columns[L"colArtistaCola"]->MinimumWidth = 144;
+		tabla->Columns[L"colAlbumCola"]->MinimumWidth = 160;
+		tabla->Columns[L"colGeneroCola"]->MinimumWidth = 106;
 		tabla->Columns[L"colDuracionCola"]->MinimumWidth = 88;
+		tabla->Columns[L"colDuracionCola"]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
 	}
 
 	void MainForm::configurarTablaRanking(DataGridView^ tabla)
@@ -672,6 +1354,7 @@ namespace UPlayTF {
 		tabla->Columns[1]->HeaderText = L"Puesto";
 		tabla->Columns[1]->FillWeight = 9;
 		tabla->Columns[1]->MinimumWidth = 74;
+		tabla->Columns[1]->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleCenter;
 		tabla->Columns[L"colTitulo"]->FillWeight = 22;
 		tabla->Columns[L"colArtista"]->FillWeight = 18;
 		tabla->Columns[L"colAlbum"]->FillWeight = 18;
@@ -703,6 +1386,58 @@ namespace UPlayTF {
 		tabla->Columns[L"colReproducciones"]->MinimumWidth = 124;
 		tabla->Columns[L"colFavorito"]->MinimumWidth = 96;
 		tabla->Columns[L"colMotivo"]->MinimumWidth = 190;
+	}
+
+	void MainForm::estilizarTabla(DataGridView^ tabla)
+	{
+		if (tabla == nullptr)
+		{
+			return;
+		}
+
+		tabla->SuspendLayout();
+		tabla->AllowUserToAddRows = false;
+		tabla->AllowUserToDeleteRows = false;
+		tabla->AllowUserToResizeRows = false;
+		tabla->AllowUserToResizeColumns = true;
+		tabla->AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode::Fill;
+		tabla->BackgroundColor = Color::FromArgb(19, 25, 27);
+		tabla->BorderStyle = BorderStyle::FixedSingle;
+		tabla->CellBorderStyle = DataGridViewCellBorderStyle::SingleHorizontal;
+		tabla->ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle::Single;
+		tabla->ColumnHeadersDefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleLeft;
+		tabla->ColumnHeadersDefaultCellStyle->BackColor = Color::FromArgb(10, 14, 15);
+		tabla->ColumnHeadersDefaultCellStyle->ForeColor = Color::White;
+		tabla->ColumnHeadersDefaultCellStyle->Font = gcnew System::Drawing::Font(L"Segoe UI", 9.25f, FontStyle::Bold);
+		tabla->ColumnHeadersDefaultCellStyle->Padding = Windows::Forms::Padding(8, 0, 8, 0);
+		tabla->ColumnHeadersDefaultCellStyle->SelectionBackColor = Color::FromArgb(10, 14, 15);
+		tabla->ColumnHeadersDefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->ColumnHeadersDefaultCellStyle->WrapMode = DataGridViewTriState::False;
+		tabla->ColumnHeadersHeight = 38;
+		tabla->ColumnHeadersHeightSizeMode = DataGridViewColumnHeadersHeightSizeMode::DisableResizing;
+		tabla->DefaultCellStyle->Alignment = DataGridViewContentAlignment::MiddleLeft;
+		tabla->DefaultCellStyle->BackColor = Color::FromArgb(24, 32, 34);
+		tabla->DefaultCellStyle->ForeColor = Color::FromArgb(226, 232, 233);
+		tabla->DefaultCellStyle->Font = gcnew System::Drawing::Font(L"Segoe UI", 9.0f, FontStyle::Regular);
+		tabla->DefaultCellStyle->Padding = Windows::Forms::Padding(8, 0, 8, 0);
+		tabla->DefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 118, 103);
+		tabla->DefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->DefaultCellStyle->WrapMode = DataGridViewTriState::False;
+		tabla->AlternatingRowsDefaultCellStyle->BackColor = Color::FromArgb(28, 37, 39);
+		tabla->AlternatingRowsDefaultCellStyle->ForeColor = Color::FromArgb(226, 232, 233);
+		tabla->AlternatingRowsDefaultCellStyle->SelectionBackColor = Color::FromArgb(0, 118, 103);
+		tabla->AlternatingRowsDefaultCellStyle->SelectionForeColor = Color::White;
+		tabla->Dock = DockStyle::Fill;
+		tabla->EnableHeadersVisualStyles = false;
+		tabla->GridColor = Color::FromArgb(39, 52, 54);
+		tabla->MultiSelect = false;
+		tabla->ReadOnly = true;
+		tabla->RowHeadersVisible = false;
+		tabla->RowTemplate->Height = 36;
+		tabla->RowTemplate->DividerHeight = 1;
+		tabla->ScrollBars = ScrollBars::Both;
+		tabla->SelectionMode = DataGridViewSelectionMode::FullRowSelect;
+		tabla->ResumeLayout();
 	}
 
 	void MainForm::agregarCancionATabla(DataGridView^ tabla, const ::Cancion& cancion)
@@ -796,6 +1531,13 @@ namespace UPlayTF {
 		fila->Cells[L"colDuracion"]->Value = convertirAStringClr(cancionActual.convertirDuracionTexto());
 		fila->Cells[L"colReproducciones"]->Value = Convert::ToString(cancionActual.getReproducciones());
 		fila->Cells[L"colFavorito"]->Value = cancionActual.getEsFavorita() ? L"Si" : L"No";
+		if (puesto <= 3)
+		{
+			fila->DefaultCellStyle->BackColor = puesto == 1 ? Color::FromArgb(28, 44, 42) : Color::FromArgb(30, 39, 41);
+			fila->DefaultCellStyle->SelectionBackColor = puesto == 1 ? Color::FromArgb(0, 133, 112) : Color::FromArgb(0, 118, 103);
+			fila->Cells[L"colPuestoRanking"]->Style->ForeColor = puesto == 1 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(222, 230, 230);
+			fila->Cells[L"colPuestoRanking"]->Style->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.5f, FontStyle::Bold);
+		}
 	}
 
 	void MainForm::agregarRecomendacionATabla(DataGridView^ tabla, const ::RecomendacionCancion& recomendacion)
@@ -958,6 +1700,179 @@ namespace UPlayTF {
 			}
 		}
 		this->dataGridViewRanking->ResumeLayout();
+	}
+
+	void MainForm::actualizarMetricasRanking(ListaSimple<::Cancion>& ranking, ListaSimple<::Cancion>& cancionesCatalogo)
+	{
+		if (this->labelMetricasRanking == nullptr)
+		{
+			return;
+		}
+
+		int totalCanciones = cancionesCatalogo.contar();
+		int totalReproducciones = 0;
+		for (int indice = 0; indice < cancionesCatalogo.contar(); ++indice)
+		{
+			::Cancion* cancion = cancionesCatalogo.obtenerPorPosicion(indice);
+			if (cancion != nullptr)
+			{
+				totalReproducciones += cancion->getReproducciones();
+			}
+		}
+
+		String^ lider = L"Sin datos";
+		if (ranking.contar() > 0)
+		{
+			::Cancion* primera = ranking.obtenerPorPosicion(0);
+			if (primera != nullptr)
+			{
+				lider = convertirAStringClr(primera->getTitulo());
+			}
+		}
+
+		this->labelMetricasRanking->Text =
+			Convert::ToString(totalCanciones) + L" canciones | "
+			+ Convert::ToString(totalReproducciones) + L" reproducciones | "
+			+ L"Lider: " + lider;
+	}
+
+	System::Windows::Forms::Panel^ MainForm::crearTarjetaPodioRanking(int puesto, ::Cancion* cancion)
+	{
+		Panel^ tarjeta = gcnew Panel();
+		tarjeta->BackColor = puesto == 1 ? Color::FromArgb(27, 41, 41) : Color::FromArgb(24, 32, 32);
+		tarjeta->BorderStyle = BorderStyle::FixedSingle;
+		tarjeta->Dock = DockStyle::Fill;
+		tarjeta->Margin = System::Windows::Forms::Padding(0, 0, puesto < 3 ? 12 : 0, 0);
+		tarjeta->Padding = System::Windows::Forms::Padding(14);
+
+		Label^ labelPuesto = gcnew Label();
+		labelPuesto->Dock = DockStyle::Top;
+		labelPuesto->Height = 28;
+		labelPuesto->Font = gcnew Drawing::Font(L"Segoe UI Semibold", puesto == 1 ? 13.0f : 12.0f);
+		labelPuesto->ForeColor = puesto == 1 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(200, 208, 208);
+		labelPuesto->Text = L"#" + Convert::ToString(puesto);
+		labelPuesto->TextAlign = ContentAlignment::MiddleLeft;
+
+		PictureBox^ portada = gcnew PictureBox();
+		portada->BackColor = Color::FromArgb(18, 24, 24);
+		portada->BorderStyle = BorderStyle::FixedSingle;
+		portada->Location = System::Drawing::Point(14, 50);
+		portada->Size = System::Drawing::Size(78, 78);
+		portada->SizeMode = PictureBoxSizeMode::Zoom;
+
+		Label^ labelTitulo = gcnew Label();
+		labelTitulo->AutoSize = false;
+		labelTitulo->Location = System::Drawing::Point(106, 52);
+		labelTitulo->Size = System::Drawing::Size(180, 22);
+		labelTitulo->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 10.5f);
+		labelTitulo->ForeColor = Color::White;
+		labelTitulo->TextAlign = ContentAlignment::MiddleLeft;
+
+		Label^ labelArtista = gcnew Label();
+		labelArtista->AutoSize = false;
+		labelArtista->Location = System::Drawing::Point(106, 78);
+		labelArtista->Size = System::Drawing::Size(180, 20);
+		labelArtista->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		labelArtista->ForeColor = Color::FromArgb(194, 202, 202);
+		labelArtista->TextAlign = ContentAlignment::MiddleLeft;
+
+		Label^ labelReproducciones = gcnew Label();
+		labelReproducciones->AutoSize = false;
+		labelReproducciones->Location = System::Drawing::Point(106, 104);
+		labelReproducciones->Size = System::Drawing::Size(180, 22);
+		labelReproducciones->Font = gcnew Drawing::Font(L"Segoe UI", 9.25f);
+		labelReproducciones->ForeColor = Color::FromArgb(0, 245, 200);
+		labelReproducciones->TextAlign = ContentAlignment::MiddleLeft;
+
+		Panel^ acento = gcnew Panel();
+		acento->Dock = DockStyle::Bottom;
+		acento->Height = 4;
+		acento->BackColor = puesto == 1 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(0, 170, 145);
+
+		if (cancion != nullptr)
+		{
+			String^ rutaPortada = obtenerRutaPortada(
+				convertirAStringClr(cancion->getAlbum()),
+				convertirAStringClr(cancion->getTitulo()),
+				convertirAStringClr(cancion->getArtista()));
+			Image^ imagen = cargarImagenSegura(rutaPortada);
+			if (imagen == nullptr)
+			{
+				imagen = cargarImagenAssetVisual(L"uplay_logo.png");
+			}
+
+			portada->Image = imagen;
+			labelTitulo->Text = convertirAStringClr(cancion->getTitulo());
+			labelArtista->Text = convertirAStringClr(cancion->getArtista());
+			labelReproducciones->Text = Convert::ToString(cancion->getReproducciones()) + L" reproducciones";
+		}
+		else
+		{
+			Image^ imagen = cargarImagenAssetVisual(L"uplay_logo.png");
+			portada->Image = imagen;
+			labelTitulo->Text = L"Sin datos";
+			labelArtista->Text = L"Aun no disponible";
+			labelReproducciones->Text = L"0 reproducciones";
+		}
+
+		tarjeta->Controls->Add(acento);
+		tarjeta->Controls->Add(labelReproducciones);
+		tarjeta->Controls->Add(labelArtista);
+		tarjeta->Controls->Add(labelTitulo);
+		tarjeta->Controls->Add(portada);
+		tarjeta->Controls->Add(labelPuesto);
+		return tarjeta;
+	}
+
+	void MainForm::cargarPodioRanking(ListaSimple<::Cancion>& ranking)
+	{
+		if (this->layoutPodioRanking == nullptr)
+		{
+			return;
+		}
+
+		this->layoutPodioRanking->SuspendLayout();
+		this->layoutPodioRanking->Controls->Clear();
+		for (int indice = 0; indice < 3; ++indice)
+		{
+			::Cancion* cancion = indice < ranking.contar() ? ranking.obtenerPorPosicion(indice) : nullptr;
+			Panel^ tarjeta = crearTarjetaPodioRanking(indice + 1, cancion);
+			this->layoutPodioRanking->Controls->Add(tarjeta, indice, 0);
+		}
+		this->layoutPodioRanking->ResumeLayout();
+	}
+
+	void MainForm::cargarVistaRanking()
+	{
+		if (this->gestor == nullptr || this->dataGridViewRanking == nullptr)
+		{
+			return;
+		}
+
+		ListaSimple<::Cancion>& cancionesCatalogo = this->gestor->obtenerCanciones();
+		ListaSimple<::Cancion> ranking = this->gestor->obtenerTopCanciones(30);
+
+		actualizarMetricasRanking(ranking, cancionesCatalogo);
+		cargarPodioRanking(ranking);
+
+		this->dataGridViewRanking->SuspendLayout();
+		this->dataGridViewRanking->Rows->Clear();
+		for (int indice = 0; indice < ranking.contar(); ++indice)
+		{
+			::Cancion* cancion = ranking.obtenerPorPosicion(indice);
+			if (cancion != nullptr)
+			{
+				agregarCancionRankingATabla(this->dataGridViewRanking, indice + 1, *cancion);
+			}
+		}
+		this->dataGridViewRanking->ResumeLayout();
+
+		if (this->labelEstadoRanking != nullptr)
+		{
+			this->labelEstadoRanking->Text = ranking.contar() == 0
+				? L"Aun no hay canciones reproducidas. Reproduce canciones para construir tu ranking."
+				: L"";
+		}
 	}
 
 	void MainForm::cargarCancionesBaseRecomendaciones()
@@ -1126,8 +2041,7 @@ namespace UPlayTF {
 				continue;
 			}
 
-			boton->BackColor = Color::FromArgb(24, 32, 32);
-			boton->ForeColor = Color::White;
+			estilizarBotonSecundario(boton);
 		}
 
 		Button^ activo = nullptr;
@@ -1147,8 +2061,7 @@ namespace UPlayTF {
 
 		if (activo != nullptr)
 		{
-			activo->BackColor = Color::FromArgb(0, 245, 200);
-			activo->ForeColor = Color::Black;
+			estilizarBotonPrincipal(activo);
 		}
 	}
 
@@ -1272,17 +2185,252 @@ namespace UPlayTF {
 			return;
 		}
 
-		this->buttonOrdenTituloCatalogo->BackColor = this->modoOrdenCatalogoActual == 1 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(24, 32, 32);
-		this->buttonOrdenTituloCatalogo->ForeColor = this->modoOrdenCatalogoActual == 1 ? Color::Black : Color::White;
+		if (this->modoOrdenCatalogoActual == 1)
+		{
+			estilizarBotonPrincipal(this->buttonOrdenTituloCatalogo);
+		}
+		else
+		{
+			estilizarBotonSecundario(this->buttonOrdenTituloCatalogo);
+		}
 
-		this->buttonOrdenArtistaCatalogo->BackColor = this->modoOrdenCatalogoActual == 2 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(24, 32, 32);
-		this->buttonOrdenArtistaCatalogo->ForeColor = this->modoOrdenCatalogoActual == 2 ? Color::Black : Color::White;
+		if (this->modoOrdenCatalogoActual == 2)
+		{
+			estilizarBotonPrincipal(this->buttonOrdenArtistaCatalogo);
+		}
+		else
+		{
+			estilizarBotonSecundario(this->buttonOrdenArtistaCatalogo);
+		}
 
-		this->buttonOrdenReproduccionesCatalogo->BackColor = this->modoOrdenCatalogoActual == 3 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(24, 32, 32);
-		this->buttonOrdenReproduccionesCatalogo->ForeColor = this->modoOrdenCatalogoActual == 3 ? Color::Black : Color::White;
+		if (this->modoOrdenCatalogoActual == 3)
+		{
+			estilizarBotonPrincipal(this->buttonOrdenReproduccionesCatalogo);
+		}
+		else
+		{
+			estilizarBotonSecundario(this->buttonOrdenReproduccionesCatalogo);
+		}
 
-		this->buttonRestaurarCatalogo->BackColor = this->modoOrdenCatalogoActual == 0 ? Color::FromArgb(0, 245, 200) : Color::FromArgb(36, 46, 46);
-		this->buttonRestaurarCatalogo->ForeColor = this->modoOrdenCatalogoActual == 0 ? Color::Black : Color::White;
+		if (this->modoOrdenCatalogoActual == 0)
+		{
+			estilizarBotonPrincipal(this->buttonRestaurarCatalogo);
+		}
+		else
+		{
+			estilizarBotonSecundario(this->buttonRestaurarCatalogo);
+		}
+	}
+
+	System::String^ MainForm::construirResumenPlaylist(::Playlist* playlist)
+	{
+		if (playlist == nullptr)
+		{
+			return L"0 canciones";
+		}
+
+		const int cantidadCanciones = playlist->cantidadCanciones();
+		String^ resumen = Convert::ToString(cantidadCanciones)
+			+ (cantidadCanciones == 1 ? L" cancion" : L" canciones");
+
+		int duracionTotalSegundos = 0;
+		ListaDoble<::Cancion>& cancionesPlaylist = playlist->obtenerCanciones();
+		for (int indice = 0; indice < cancionesPlaylist.contar(); ++indice)
+		{
+			::Cancion* cancion = cancionesPlaylist.obtenerPorPosicion(indice);
+			if (cancion != nullptr)
+			{
+				duracionTotalSegundos += cancion->getDuracionSegundos();
+			}
+		}
+
+		if (duracionTotalSegundos > 0)
+		{
+			const int minutosAprox = Math::Max(1, static_cast<int>(Math::Round(duracionTotalSegundos / 60.0)));
+			resumen += L" | " + Convert::ToString(minutosAprox) + L" min aprox.";
+		}
+
+		return resumen;
+	}
+
+	System::String^ MainForm::obtenerRutaPortadaPlaylist(::Playlist* playlist)
+	{
+		if (playlist != nullptr)
+		{
+			ListaDoble<::Cancion>& cancionesPlaylist = playlist->obtenerCanciones();
+			if (!cancionesPlaylist.estaVacia())
+			{
+				::Cancion* primeraCancion = cancionesPlaylist.obtenerPorPosicion(0);
+				if (primeraCancion != nullptr)
+				{
+					return obtenerRutaPortada(
+						convertirAStringClr(primeraCancion->getAlbum()),
+						convertirAStringClr(primeraCancion->getTitulo()),
+						convertirAStringClr(primeraCancion->getArtista()));
+				}
+			}
+		}
+
+		return resolverRutaAssetVisual(L"uplay_logo.png");
+	}
+
+	System::Windows::Forms::Panel^ MainForm::crearTarjetaPlaylist(::Playlist* playlist)
+	{
+		Panel^ tarjeta = gcnew Panel();
+		tarjeta->BackColor = Color::FromArgb(24, 32, 32);
+		tarjeta->BorderStyle = BorderStyle::FixedSingle;
+		tarjeta->Margin = System::Windows::Forms::Padding(0, 0, 18, 18);
+		tarjeta->Padding = System::Windows::Forms::Padding(14);
+		tarjeta->Size = System::Drawing::Size(244, 128);
+		tarjeta->Cursor = Cursors::Hand;
+
+		String^ codigo = playlist == nullptr ? String::Empty : convertirAStringClr(playlist->getCodigo());
+		tarjeta->Tag = codigo;
+		tarjeta->Click += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		tarjeta->DoubleClick += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		tarjeta->MouseEnter += gcnew EventHandler(this, &MainForm::playlistCard_MouseEnter);
+		tarjeta->MouseLeave += gcnew EventHandler(this, &MainForm::playlistCard_MouseLeave);
+
+		PictureBox^ portada = gcnew PictureBox();
+		portada->BackColor = Color::FromArgb(18, 24, 24);
+		portada->BorderStyle = BorderStyle::FixedSingle;
+		portada->Location = System::Drawing::Point(14, 18);
+		portada->Size = System::Drawing::Size(72, 72);
+		portada->SizeMode = PictureBoxSizeMode::Zoom;
+		portada->Tag = codigo;
+		portada->Click += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		portada->DoubleClick += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		portada->MouseEnter += gcnew EventHandler(this, &MainForm::playlistCard_MouseEnter);
+		portada->MouseLeave += gcnew EventHandler(this, &MainForm::playlistCard_MouseLeave);
+
+		Image^ imagenPortada = cargarImagenSegura(obtenerRutaPortadaPlaylist(playlist));
+		if (imagenPortada == nullptr)
+		{
+			imagenPortada = cargarImagenAssetVisual(L"uplay_logo.png");
+		}
+		portada->Image = imagenPortada;
+
+		Label^ labelNombre = gcnew Label();
+		labelNombre->AutoSize = false;
+		labelNombre->Location = System::Drawing::Point(100, 20);
+		labelNombre->Size = System::Drawing::Size(126, 40);
+		labelNombre->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 10.5f);
+		labelNombre->ForeColor = Color::White;
+		labelNombre->Text = playlist == nullptr ? L"Sin nombre" : convertirAStringClr(playlist->getNombre());
+		labelNombre->Tag = codigo;
+		labelNombre->Click += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		labelNombre->DoubleClick += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		labelNombre->MouseEnter += gcnew EventHandler(this, &MainForm::playlistCard_MouseEnter);
+		labelNombre->MouseLeave += gcnew EventHandler(this, &MainForm::playlistCard_MouseLeave);
+
+		Label^ labelDetalle = gcnew Label();
+		labelDetalle->AutoSize = false;
+		labelDetalle->Location = System::Drawing::Point(100, 68);
+		labelDetalle->Size = System::Drawing::Size(126, 34);
+		labelDetalle->Font = gcnew Drawing::Font(L"Segoe UI", 9.0f);
+		labelDetalle->ForeColor = Color::FromArgb(190, 198, 198);
+		labelDetalle->Text = construirResumenPlaylist(playlist);
+		labelDetalle->Tag = codigo;
+		labelDetalle->Click += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		labelDetalle->DoubleClick += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		labelDetalle->MouseEnter += gcnew EventHandler(this, &MainForm::playlistCard_MouseEnter);
+		labelDetalle->MouseLeave += gcnew EventHandler(this, &MainForm::playlistCard_MouseLeave);
+
+		Panel^ acento = gcnew Panel();
+		acento->Dock = DockStyle::Bottom;
+		acento->Height = 4;
+		acento->BackColor = Color::FromArgb(0, 214, 181);
+		acento->Tag = codigo;
+		acento->Click += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		acento->DoubleClick += gcnew EventHandler(this, &MainForm::playlistCard_Click);
+		acento->MouseEnter += gcnew EventHandler(this, &MainForm::playlistCard_MouseEnter);
+		acento->MouseLeave += gcnew EventHandler(this, &MainForm::playlistCard_MouseLeave);
+
+		tarjeta->Controls->Add(acento);
+		tarjeta->Controls->Add(labelDetalle);
+		tarjeta->Controls->Add(labelNombre);
+		tarjeta->Controls->Add(portada);
+		return tarjeta;
+	}
+
+	void MainForm::cargarCardsPlaylists()
+	{
+		if (this->gestor == nullptr || this->flowLayoutPanelPlaylists == nullptr)
+		{
+			return;
+		}
+
+		this->flowLayoutPanelPlaylists->SuspendLayout();
+		this->flowLayoutPanelPlaylists->Controls->Clear();
+
+		ListaSimple<::Playlist>& playlists = this->gestor->obtenerPlaylists();
+		for (int indice = 0; indice < playlists.contar(); ++indice)
+		{
+			::Playlist* playlist = playlists.obtenerPorPosicion(indice);
+			if (playlist != nullptr)
+			{
+				this->flowLayoutPanelPlaylists->Controls->Add(crearTarjetaPlaylist(playlist));
+			}
+		}
+
+		this->flowLayoutPanelPlaylists->ResumeLayout();
+
+		if (this->labelEstadoPlaylists != nullptr)
+		{
+			this->labelEstadoPlaylists->Text = this->flowLayoutPanelPlaylists->Controls->Count == 0
+				? L"Aun no tienes playlists. Crea una playlist para organizar tu musica."
+				: L"";
+		}
+	}
+
+	System::Void MainForm::playlistCard_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		Control^ control = dynamic_cast<Control^>(sender);
+		while (control != nullptr && (control->Tag == nullptr || String::IsNullOrWhiteSpace(dynamic_cast<String^>(control->Tag))))
+		{
+			control = control->Parent;
+		}
+
+		String^ codigoPlaylist = control == nullptr ? String::Empty : dynamic_cast<String^>(control->Tag);
+		if (String::IsNullOrWhiteSpace(codigoPlaylist))
+		{
+			return;
+		}
+
+		this->codigoPlaylistActiva = codigoPlaylist;
+		mostrarDetallePlaylist();
+	}
+
+	System::Void MainForm::playlistCard_MouseEnter(System::Object^ sender, System::EventArgs^ e)
+	{
+		Control^ control = dynamic_cast<Control^>(sender);
+		while (control != nullptr)
+		{
+			Panel^ posibleTarjeta = dynamic_cast<Panel^>(control);
+			if (posibleTarjeta != nullptr && posibleTarjeta->Tag != nullptr)
+			{
+				posibleTarjeta->BackColor = Color::FromArgb(34, 44, 44);
+				return;
+			}
+
+			control = control->Parent;
+		}
+	}
+
+	System::Void MainForm::playlistCard_MouseLeave(System::Object^ sender, System::EventArgs^ e)
+	{
+		Control^ control = dynamic_cast<Control^>(sender);
+		while (control != nullptr)
+		{
+			Panel^ posibleTarjeta = dynamic_cast<Panel^>(control);
+			if (posibleTarjeta != nullptr && posibleTarjeta->Tag != nullptr)
+			{
+				posibleTarjeta->BackColor = Color::FromArgb(24, 32, 32);
+				return;
+			}
+
+			control = control->Parent;
+		}
 	}
 
 	void MainForm::cargarPlaylistsEnTabla()
@@ -1310,7 +2458,9 @@ namespace UPlayTF {
 			fila->Cells[L"colCodigoPlaylist"]->Value = convertirAStringClr(playlist->getCodigo());
 			fila->Cells[L"colNombrePlaylist"]->Value = convertirAStringClr(playlist->getNombre());
 			fila->Cells[L"colDescripcionPlaylist"]->Value = convertirAStringClr(playlist->getDescripcion());
-			fila->Cells[L"colCantidadPlaylist"]->Value = System::Convert::ToString(playlist->cantidadCanciones());
+			const int cantidadCanciones = playlist->cantidadCanciones();
+			fila->Cells[L"colCantidadPlaylist"]->Value =
+				System::Convert::ToString(cantidadCanciones) + L" canciones";
 
 			if (!String::IsNullOrWhiteSpace(this->codigoPlaylistActiva)
 				&& convertirAStdString(this->codigoPlaylistActiva) == playlist->getCodigo())
@@ -1336,6 +2486,13 @@ namespace UPlayTF {
 			this->codigoPlaylistActiva = String::Empty;
 		}
 
+		if (this->labelEstadoPlaylists != nullptr)
+		{
+			this->labelEstadoPlaylists->Text = this->dataGridViewPlaylists->Rows->Count == 0
+				? L"Aun no tienes playlists. Crea una playlist para organizar tu musica."
+				: L"";
+		}
+
 		this->actualizandoPlaylistUI = false;
 		cargarCancionesPlaylistEnTabla(obtenerCodigoPlaylistSeleccionada());
 	}
@@ -1351,11 +2508,25 @@ namespace UPlayTF {
 
 		if (this->labelPlaylistSeleccionada != nullptr)
 		{
-			this->labelPlaylistSeleccionada->Text = L"Canciones de la playlist";
+			this->labelPlaylistSeleccionada->Text = L"Selecciona una playlist";
+		}
+
+		if (this->labelDetallePlaylistSeleccionada != nullptr)
+		{
+			this->labelDetallePlaylistSeleccionada->Text = L"";
+		}
+
+		if (this->labelEstadoCancionesPlaylist != nullptr)
+		{
+			this->labelEstadoCancionesPlaylist->Text = L"";
 		}
 
 		if (this->gestor == nullptr || codigoPlaylist.empty())
 		{
+			if (this->labelEstadoCancionesPlaylist != nullptr)
+			{
+				this->labelEstadoCancionesPlaylist->Text = L"Aun no tienes playlists. Crea una playlist para organizar tu musica.";
+			}
 			return;
 		}
 
@@ -1389,7 +2560,37 @@ namespace UPlayTF {
 		::Playlist* playlist = this->gestor->buscarPlaylistPorCodigo(codigoPlaylist);
 		if (playlist != nullptr && this->labelPlaylistSeleccionada != nullptr)
 		{
-			this->labelPlaylistSeleccionada->Text = L"Canciones de: " + convertirAStringClr(playlist->getNombre());
+			this->labelPlaylistSeleccionada->Text = convertirAStringClr(playlist->getNombre());
+		}
+
+		if (playlist != nullptr && this->labelDetallePlaylistSeleccionada != nullptr)
+		{
+			const int cantidadCanciones = playlist->cantidadCanciones();
+			int duracionTotalSegundos = 0;
+			ListaDoble<::Cancion>& cancionesPlaylist = playlist->obtenerCanciones();
+			for (int indice = 0; indice < cancionesPlaylist.contar(); ++indice)
+			{
+				::Cancion* cancion = cancionesPlaylist.obtenerPorPosicion(indice);
+				if (cancion != nullptr)
+				{
+					duracionTotalSegundos += cancion->getDuracionSegundos();
+				}
+			}
+
+			String^ resumen = System::Convert::ToString(cantidadCanciones)
+				+ (cantidadCanciones == 1 ? L" cancion" : L" canciones");
+			if (duracionTotalSegundos > 0)
+			{
+				const int minutosAprox = Math::Max(1, static_cast<int>(Math::Round(duracionTotalSegundos / 60.0)));
+				resumen += L" | " + System::Convert::ToString(minutosAprox) + L" min aprox.";
+			}
+
+			this->labelDetallePlaylistSeleccionada->Text = resumen;
+		}
+
+		if (this->labelEstadoCancionesPlaylist != nullptr && this->dataGridViewCancionesPlaylist->Rows->Count == 0)
+		{
+			this->labelEstadoCancionesPlaylist->Text = L"Esta playlist aun no tiene canciones. Usa \"Agregar canciones\" para completarla.";
 		}
 	}
 
@@ -1428,6 +2629,7 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionPorCodigo(codigo))
 		{
+			reiniciarContextoSiguienteInterno();
 			iniciarReproduccionActual();
 			actualizarPantallasCanciones();
 		}
@@ -1477,6 +2679,7 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionDePlaylist(codigoPlaylist, codigoCancion))
 		{
+			reiniciarContextoSiguienteInterno();
 			iniciarReproduccionActual();
 			actualizarPantallasCanciones();
 		}
@@ -1537,6 +2740,7 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionPorCodigo(codigoInicial))
 		{
+			reiniciarContextoSiguienteInterno();
 			iniciarReproduccionActual();
 			actualizarPantallasCanciones();
 		}
@@ -1584,6 +2788,7 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionDePlaylist(codigoPlaylist, codigoInicial))
 		{
+			reiniciarContextoSiguienteInterno();
 			iniciarReproduccionActual();
 			actualizarPantallasCanciones();
 		}
@@ -1617,7 +2822,14 @@ namespace UPlayTF {
 			return;
 		}
 
-		cargarPlaylistsEnTabla();
+		if (this->dataGridViewPlaylists != nullptr)
+		{
+			cargarPlaylistsEnTabla();
+		}
+		if (this->flowLayoutPanelPlaylists != nullptr)
+		{
+			cargarCardsPlaylists();
+		}
 		cargarCancionesPlaylistEnTabla(codigoPlaylist);
 		actualizarEstadoAgregarCancionesPlaylist(
 			L"Cancion agregada correctamente a " + obtenerNombrePlaylistActiva() + L".",
@@ -1652,7 +2864,15 @@ namespace UPlayTF {
 			return;
 		}
 
-		cargarPlaylistsEnTabla();
+		if (this->dataGridViewPlaylists != nullptr)
+		{
+			cargarPlaylistsEnTabla();
+		}
+		if (this->flowLayoutPanelPlaylists != nullptr)
+		{
+			cargarCardsPlaylists();
+		}
+		cargarCancionesPlaylistEnTabla(codigoPlaylist);
 	}
 
 	void MainForm::agregarCancionSeleccionadaACola(DataGridView^ tabla)
@@ -1681,25 +2901,14 @@ namespace UPlayTF {
 				actualizarResumenBiblioteca();
 			}
 
+			actualizarEstadoReproductor();
 			MessageBox::Show(L"Cancion agregada a la cola.", L"UPlay");
 		}
 	}
 
 	void MainForm::reproducirSiguienteDesdeCola()
 	{
-		if (this->gestor == nullptr)
-		{
-			return;
-		}
-
-		if (!this->gestor->reproducirSiguienteEnCola())
-		{
-			MessageBox::Show(L"No hay canciones en la cola.", L"UPlay");
-			return;
-		}
-
-		iniciarReproduccionActual();
-		actualizarPantallasCanciones();
+		reproducirSiguienteDisponible(true);
 	}
 
 	void MainForm::limpiarPanelContenido()
@@ -1743,35 +2952,96 @@ namespace UPlayTF {
 		Button^ boton = gcnew Button();
 		boton->Anchor = static_cast<AnchorStyles>(AnchorStyles::Top | AnchorStyles::Left | AnchorStyles::Right);
 		boton->BackColor = Color::FromArgb(6, 10, 10);
+		boton->Cursor = Cursors::Hand;
 		boton->FlatAppearance->BorderSize = 0;
 		boton->FlatStyle = FlatStyle::Flat;
 		boton->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
 		boton->ForeColor = Color::FromArgb(220, 227, 227);
 		boton->Location = System::Drawing::Point(16, 0);
-		boton->Margin = System::Windows::Forms::Padding(0);
+		boton->Margin = System::Windows::Forms::Padding(0, 0, 0, 4);
 		boton->Name = texto->Replace(L" ", String::Empty);
-		boton->Padding = System::Windows::Forms::Padding(18, 0, 0, 0);
-		boton->Size = System::Drawing::Size(208, 44);
+		boton->Padding = System::Windows::Forms::Padding(20, 0, 0, 0);
+		boton->Size = System::Drawing::Size(208, 46);
 		boton->TabStop = false;
 		boton->Text = texto;
 		boton->TextAlign = ContentAlignment::MiddleLeft;
 		boton->UseVisualStyleBackColor = false;
 		boton->Click += controlador;
+		boton->MouseEnter += gcnew EventHandler(this, &MainForm::buttonSidebar_MouseEnter);
+		boton->MouseLeave += gcnew EventHandler(this, &MainForm::buttonSidebar_MouseLeave);
 		return boton;
+	}
+
+	void MainForm::aplicarHoverBoton(Button^ boton, Color colorNormal, Color colorHover)
+	{
+		if (boton == nullptr)
+		{
+			return;
+		}
+
+		boton->BackColor = colorNormal;
+		boton->FlatAppearance->MouseOverBackColor = colorHover;
+		boton->FlatAppearance->MouseDownBackColor = colorHover;
+	}
+
+	void MainForm::estilizarBotonPrincipal(Button^ boton)
+	{
+		if (boton == nullptr)
+		{
+			return;
+		}
+
+		aplicarHoverBoton(boton, Color::FromArgb(0, 214, 181), Color::FromArgb(18, 233, 201));
+		boton->ForeColor = Color::FromArgb(7, 16, 16);
+		boton->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.75f, FontStyle::Bold);
+	}
+
+	void MainForm::estilizarBotonSecundario(Button^ boton)
+	{
+		if (boton == nullptr)
+		{
+			return;
+		}
+
+		aplicarHoverBoton(boton, Color::FromArgb(29, 38, 40), Color::FromArgb(42, 54, 56));
+		boton->ForeColor = Color::White;
+		boton->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.5f, FontStyle::Regular);
+	}
+
+	void MainForm::estilizarBotonCuidado(Button^ boton)
+	{
+		if (boton == nullptr)
+		{
+			return;
+		}
+
+		aplicarHoverBoton(boton, Color::FromArgb(56, 34, 34), Color::FromArgb(78, 42, 42));
+		boton->ForeColor = Color::FromArgb(244, 235, 235);
+		boton->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.5f, FontStyle::Regular);
 	}
 
 	Button^ MainForm::crearBotonAccion(String^ texto, EventHandler^ controlador, bool usarAcento)
 	{
 		Button^ boton = gcnew Button();
-		boton->BackColor = usarAcento ? Color::FromArgb(0, 245, 200) : Color::FromArgb(24, 32, 32);
+		boton->Cursor = Cursors::Hand;
 		boton->FlatAppearance->BorderSize = 0;
 		boton->FlatStyle = FlatStyle::Flat;
-		boton->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 10);
-		boton->ForeColor = usarAcento ? Color::Black : Color::White;
-		boton->Size = System::Drawing::Size(150, 34);
+		boton->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.75f);
+		boton->ForeColor = Color::White;
+		boton->Padding = System::Windows::Forms::Padding(12, 0, 12, 0);
+		boton->Size = System::Drawing::Size(156, 38);
+		boton->TextAlign = ContentAlignment::MiddleCenter;
 		boton->Text = texto;
 		boton->UseVisualStyleBackColor = false;
 		boton->Click += controlador;
+		if (usarAcento)
+		{
+			estilizarBotonPrincipal(boton);
+		}
+		else
+		{
+			estilizarBotonSecundario(boton);
+		}
 		return boton;
 	}
 
@@ -1834,6 +3104,82 @@ namespace UPlayTF {
 		return tarjeta;
 	}
 
+	Panel^ MainForm::crearTarjetaDashboard(
+		String^ titulo,
+		cli::array<String^>^ lineas,
+		String^ mensajeVacio,
+		String^ textoBoton,
+		EventHandler^ controlador)
+	{
+		Panel^ tarjeta = gcnew Panel();
+		tarjeta->BackColor = Color::FromArgb(24, 32, 32);
+		tarjeta->BorderStyle = BorderStyle::FixedSingle;
+		tarjeta->Dock = DockStyle::Fill;
+		tarjeta->Margin = System::Windows::Forms::Padding(0, 0, 16, 16);
+		tarjeta->Padding = System::Windows::Forms::Padding(20, 18, 20, 18);
+
+		Panel^ barra = gcnew Panel();
+		barra->BackColor = Color::FromArgb(0, 245, 200);
+		barra->Dock = DockStyle::Top;
+		barra->Height = 4;
+
+		Label^ labelTitulo = gcnew Label();
+		labelTitulo->AutoSize = false;
+		labelTitulo->Dock = DockStyle::Top;
+		labelTitulo->Height = 40;
+		labelTitulo->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 13.5f);
+		labelTitulo->ForeColor = Color::White;
+		labelTitulo->Text = titulo;
+		labelTitulo->TextAlign = ContentAlignment::MiddleLeft;
+		labelTitulo->Padding = System::Windows::Forms::Padding(0, 8, 0, 0);
+
+		Panel^ panelAccion = gcnew Panel();
+		panelAccion->Dock = DockStyle::Bottom;
+		panelAccion->Height = 48;
+
+		Button^ boton = crearBotonAccion(textoBoton, controlador, true);
+		boton->Location = System::Drawing::Point(0, 8);
+		boton->Size = System::Drawing::Size(184, 34);
+		panelAccion->Controls->Add(boton);
+
+		Panel^ panelContenido = gcnew Panel();
+		panelContenido->Dock = DockStyle::Fill;
+		panelContenido->Padding = System::Windows::Forms::Padding(0, 12, 0, 0);
+
+		if (lineas != nullptr && lineas->Length > 0)
+		{
+			for (int indice = lineas->Length - 1; indice >= 0; --indice)
+			{
+				Label^ labelLinea = gcnew Label();
+				labelLinea->Dock = DockStyle::Top;
+				labelLinea->Height = 28;
+				labelLinea->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+				labelLinea->ForeColor = Color::FromArgb(200, 208, 208);
+				labelLinea->Text = lineas[indice];
+				labelLinea->TextAlign = ContentAlignment::MiddleLeft;
+				labelLinea->Padding = System::Windows::Forms::Padding(0, 0, 0, 6);
+				panelContenido->Controls->Add(labelLinea);
+			}
+		}
+		else
+		{
+			Label^ labelVacio = gcnew Label();
+			labelVacio->Dock = DockStyle::Top;
+			labelVacio->Height = 58;
+			labelVacio->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+			labelVacio->ForeColor = Color::FromArgb(170, 178, 178);
+			labelVacio->Text = mensajeVacio;
+			labelVacio->TextAlign = ContentAlignment::MiddleLeft;
+			panelContenido->Controls->Add(labelVacio);
+		}
+
+		tarjeta->Controls->Add(panelContenido);
+		tarjeta->Controls->Add(panelAccion);
+		tarjeta->Controls->Add(labelTitulo);
+		tarjeta->Controls->Add(barra);
+		return tarjeta;
+	}
+
 	Panel^ MainForm::crearTarjetaCategoriaBusqueda(String^ titulo, String^ descripcion, bool activa)
 	{
 		Panel^ tarjeta = gcnew Panel();
@@ -1892,39 +3238,134 @@ namespace UPlayTF {
 
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Bienvenido, " + nombre,
-			L"Tu espacio musical visual ya esta listo para empezar a crecer."
+			L"Tu espacio musical esta listo para seguir escuchando."
 		);
-		this->panelContenido->Controls->Add(encabezado);
+		encabezado->Height = 138;
 
-		FlowLayoutPanel^ panelTarjetas = gcnew FlowLayoutPanel();
-		panelTarjetas->Dock = DockStyle::Top;
-		panelTarjetas->AutoSize = true;
-		panelTarjetas->AutoSizeMode = System::Windows::Forms::AutoSizeMode::GrowAndShrink;
-		panelTarjetas->WrapContents = true;
-		panelTarjetas->BackColor = Color::Transparent;
-		panelTarjetas->Padding = System::Windows::Forms::Padding(0, 4, 0, 0);
+		Label^ labelResumen = gcnew Label();
+		labelResumen->AutoSize = true;
+		labelResumen->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 10.5f);
+		labelResumen->ForeColor = Color::FromArgb(0, 245, 200);
+		labelResumen->Location = System::Drawing::Point(2, 88);
 
-		panelTarjetas->Controls->Add(crearTarjetaPlaceholder(
-			L"Recomendadas para ti",
-			L"Aqui apareceran sugerencias basadas en tus gustos y reproducciones simuladas."
-		));
-		panelTarjetas->Controls->Add(crearTarjetaPlaceholder(
-			L"Tus playlists",
-			L"Esta seccion mostrara tus listas creadas y accesos rapidos a tus mezclas favoritas."
-		));
-		panelTarjetas->Controls->Add(crearTarjetaPlaceholder(
-			L"Top canciones",
-			L"Veras aqui las canciones mas reproducidas dentro de tu biblioteca personal."
-		));
-		panelTarjetas->Controls->Add(crearTarjetaPlaceholder(
-			L"Ultimas reproducidas",
-			L"Tu historial reciente aparecera aqui para retomar lo que escuchaste antes."
-		));
+		int totalCanciones = 0;
+		int totalPlaylists = 0;
+		int totalFavoritos = 0;
+		cli::array<String^>^ lineasRecomendadas = gcnew cli::array<String^>(0);
+		cli::array<String^>^ lineasPlaylists = gcnew cli::array<String^>(0);
+		cli::array<String^>^ lineasTop = gcnew cli::array<String^>(0);
+		cli::array<String^>^ lineasHistorial = gcnew cli::array<String^>(0);
 
-		this->panelContenido->Controls->Add(panelTarjetas);
+		if (this->gestor != nullptr)
+		{
+			totalCanciones = this->gestor->obtenerCanciones().contar();
+			totalPlaylists = this->gestor->contarPlaylists();
+			totalFavoritos = this->gestor->contarFavoritos();
 
-		panelTarjetas->BringToFront();
-		encabezado->BringToFront();
+			lineasRecomendadas = gcnew cli::array<String^>(2);
+			lineasRecomendadas[0] = L"Descubre canciones segun tus gustos";
+			lineasRecomendadas[1] = L"historial y playlists.";
+
+			ListaSimple<::Playlist>& playlists = this->gestor->obtenerPlaylists();
+			const int cantidadPlaylists = playlists.contar() < 3 ? playlists.contar() : 3;
+			const int totalLineasPlaylists = cantidadPlaylists > 0 ? cantidadPlaylists + 1 : 1;
+			lineasPlaylists = gcnew cli::array<String^>(totalLineasPlaylists);
+			lineasPlaylists[0] = System::Convert::ToString(totalPlaylists) + L" playlists disponibles";
+			for (int indice = 0; indice < cantidadPlaylists; ++indice)
+			{
+				::Playlist* playlist = playlists.obtenerPorPosicion(indice);
+				if (playlist != nullptr)
+				{
+					lineasPlaylists[indice + 1] = convertirAStringClr(
+						playlist->getNombre() + " - " + std::to_string(playlist->cantidadCanciones()) + " canciones");
+				}
+			}
+
+			lineasTop = gcnew cli::array<String^>(2);
+			lineasTop[0] = L"Revisa tus canciones mas escuchadas";
+			lineasTop[1] = L"desde el ranking principal.";
+
+			ListaSimple<::Reproduccion> ultimas = this->gestor->obtenerUltimasReproducciones(3);
+			lineasHistorial = gcnew cli::array<String^>(ultimas.contar());
+			for (int indice = 0; indice < ultimas.contar(); ++indice)
+			{
+				::Reproduccion* reproduccion = ultimas.obtenerPorPosicion(indice);
+				if (reproduccion != nullptr)
+				{
+					lineasHistorial[indice] = convertirAStringClr(
+						reproduccion->getTitulo() + " - " + reproduccion->getArtista());
+				}
+			}
+		}
+
+		labelResumen->Text =
+			System::Convert::ToString(totalCanciones) + L" canciones | " +
+			System::Convert::ToString(totalPlaylists) + L" playlists | " +
+			System::Convert::ToString(totalFavoritos) + L" favoritos";
+		encabezado->Controls->Add(labelResumen);
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
+
+		TableLayoutPanel^ layoutPantalla = gcnew TableLayoutPanel();
+		layoutPantalla->Dock = DockStyle::Fill;
+		layoutPantalla->ColumnCount = 1;
+		layoutPantalla->RowCount = 2;
+		layoutPantalla->BackColor = Color::Transparent;
+		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 148));
+		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+
+		TableLayoutPanel^ layoutDashboard = gcnew TableLayoutPanel();
+		layoutDashboard->Dock = DockStyle::Fill;
+		layoutDashboard->ColumnCount = 2;
+		layoutDashboard->RowCount = 2;
+		layoutDashboard->BackColor = Color::Transparent;
+		layoutDashboard->Padding = System::Windows::Forms::Padding(0, 8, 0, 0);
+		layoutDashboard->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 50.0f));
+		layoutDashboard->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 50.0f));
+		layoutDashboard->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 50.0f));
+		layoutDashboard->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 50.0f));
+
+		layoutDashboard->Controls->Add(
+			crearTarjetaDashboard(
+				L"Recomendadas para ti",
+				lineasRecomendadas,
+				L"Aun no hay sugerencias listas. Reproduce mas canciones para personalizar esta seccion.",
+				L"Ver recomendaciones",
+				gcnew System::EventHandler(this, &MainForm::buttonRecomendaciones_Click)),
+			0,
+			0);
+		layoutDashboard->Controls->Add(
+			crearTarjetaDashboard(
+				L"Tus playlists",
+				lineasPlaylists,
+				L"Aun no tienes playlists creadas.",
+				L"Ver playlists",
+				gcnew System::EventHandler(this, &MainForm::buttonPlaylists_Click)),
+			1,
+			0);
+		layoutDashboard->Controls->Add(
+			crearTarjetaDashboard(
+				L"Top canciones",
+				lineasTop,
+				L"Aun no hay reproducciones suficientes para mostrar un top.",
+				L"Ver ranking",
+				gcnew System::EventHandler(this, &MainForm::buttonRanking_Click)),
+			0,
+			1);
+		layoutDashboard->Controls->Add(
+			crearTarjetaDashboard(
+				L"Ultimas reproducidas",
+				lineasHistorial,
+				L"Aun no hay canciones reproducidas.",
+				L"Ver biblioteca",
+				gcnew System::EventHandler(this, &MainForm::buttonBiblioteca_Click)),
+			1,
+			1);
+
+		layoutPantalla->Controls->Add(encabezado, 0, 0);
+		layoutPantalla->Controls->Add(layoutDashboard, 0, 1);
+		raiz->Controls->Add(layoutPantalla);
+		this->panelContenido->Controls->Add(raiz);
 	}
 
 	void MainForm::mostrarBuscar()
@@ -1972,7 +3413,7 @@ namespace UPlayTF {
 		this->buttonLimpiarGeneral = crearBotonAccion(L"Limpiar", gcnew System::EventHandler(this, &MainForm::buttonLimpiarGeneral_Click), false);
 		this->buttonLimpiarGeneral->Location = System::Drawing::Point(516, 50);
 		this->buttonLimpiarGeneral->Size = System::Drawing::Size(124, 36);
-		this->buttonReproducirBusqueda = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirBusqueda_Click), false);
+		this->buttonReproducirBusqueda = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirBusqueda_Click), true);
 		this->buttonReproducirBusqueda->Location = System::Drawing::Point(652, 50);
 		this->buttonReproducirBusqueda->Size = System::Drawing::Size(136, 36);
 		this->buttonAgregarColaBusqueda = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaBusqueda_Click), false);
@@ -2075,15 +3516,15 @@ namespace UPlayTF {
 		panelAcciones->Dock = DockStyle::Bottom;
 		panelAcciones->Height = 56;
 
-		this->buttonReproducirCatalogo = crearBotonAccion(L"Reproducir seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirCatalogo_Click), false);
+		this->buttonReproducirCatalogo = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirCatalogo_Click), true);
 		this->buttonReproducirCatalogo->Location = System::Drawing::Point(0, 10);
-		this->buttonReproducirCatalogo->Size = System::Drawing::Size(220, 34);
+		this->buttonReproducirCatalogo->Size = System::Drawing::Size(168, 36);
 		this->buttonAgregarColaCatalogo = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaCatalogo_Click), false);
-		this->buttonAgregarColaCatalogo->Location = System::Drawing::Point(236, 10);
-		this->buttonAgregarColaCatalogo->Size = System::Drawing::Size(180, 34);
-		this->buttonFavoritoCatalogo = crearBotonAccion(L"Agregar/Quitar favorito", gcnew System::EventHandler(this, &MainForm::buttonFavoritoCatalogo_Click), false);
-		this->buttonFavoritoCatalogo->Location = System::Drawing::Point(432, 10);
-		this->buttonFavoritoCatalogo->Size = System::Drawing::Size(220, 34);
+		this->buttonAgregarColaCatalogo->Location = System::Drawing::Point(184, 10);
+		this->buttonAgregarColaCatalogo->Size = System::Drawing::Size(166, 36);
+		this->buttonFavoritoCatalogo = crearBotonAccion(L"Favorito", gcnew System::EventHandler(this, &MainForm::buttonFavoritoCatalogo_Click), false);
+		this->buttonFavoritoCatalogo->Location = System::Drawing::Point(366, 10);
+		this->buttonFavoritoCatalogo->Size = System::Drawing::Size(142, 36);
 
 		panelAcciones->Controls->Add(this->buttonReproducirCatalogo);
 		panelAcciones->Controls->Add(this->buttonAgregarColaCatalogo);
@@ -2158,7 +3599,8 @@ namespace UPlayTF {
 		labelHistorial->TextAlign = ContentAlignment::MiddleLeft;
 
 		this->buttonLimpiarHistorialBiblioteca = crearBotonAccion(L"Limpiar historial", gcnew System::EventHandler(this, &MainForm::buttonLimpiarHistorialBiblioteca_Click), false);
-		this->buttonLimpiarHistorialBiblioteca->Size = System::Drawing::Size(160, 34);
+		estilizarBotonCuidado(this->buttonLimpiarHistorialBiblioteca);
+		this->buttonLimpiarHistorialBiblioteca->Size = System::Drawing::Size(160, 36);
 		this->buttonLimpiarHistorialBiblioteca->Margin = System::Windows::Forms::Padding(0);
 
 		this->dataGridViewHistorialBiblioteca = gcnew DataGridView();
@@ -2207,12 +3649,13 @@ namespace UPlayTF {
 		labelCola->Text = L"Cola de reproduccion";
 		labelCola->TextAlign = ContentAlignment::MiddleLeft;
 
-		this->buttonReproducirSiguienteBiblioteca = crearBotonAccion(L"Reproducir siguiente en cola", gcnew System::EventHandler(this, &MainForm::buttonReproducirSiguienteBiblioteca_Click), true);
-		this->buttonReproducirSiguienteBiblioteca->Size = System::Drawing::Size(220, 34);
+		this->buttonReproducirSiguienteBiblioteca = crearBotonAccion(L"Reproducir siguiente", gcnew System::EventHandler(this, &MainForm::buttonReproducirSiguienteBiblioteca_Click), true);
+		this->buttonReproducirSiguienteBiblioteca->Size = System::Drawing::Size(186, 36);
 		this->buttonReproducirSiguienteBiblioteca->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
 		this->buttonLimpiarColaBiblioteca = crearBotonAccion(L"Limpiar cola", gcnew System::EventHandler(this, &MainForm::buttonLimpiarColaBiblioteca_Click), false);
-		this->buttonLimpiarColaBiblioteca->Size = System::Drawing::Size(140, 34);
+		estilizarBotonCuidado(this->buttonLimpiarColaBiblioteca);
+		this->buttonLimpiarColaBiblioteca->Size = System::Drawing::Size(140, 36);
 		this->buttonLimpiarColaBiblioteca->Margin = System::Windows::Forms::Padding(0);
 
 		this->labelEstadoColaBiblioteca = gcnew Label();
@@ -2267,7 +3710,7 @@ namespace UPlayTF {
 		layoutPantalla->RowCount = 2;
 		layoutPantalla->BackColor = Color::Transparent;
 		layoutPantalla->Padding = System::Windows::Forms::Padding(0);
-		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 192));
+		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 136));
 		layoutPantalla->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 
 		Panel^ panelCrear = gcnew Panel();
@@ -2277,112 +3720,97 @@ namespace UPlayTF {
 		panelCrear->Margin = System::Windows::Forms::Padding(0, 0, 0, 18);
 		panelCrear->Padding = System::Windows::Forms::Padding(18, 16, 18, 16);
 
+		TableLayoutPanel^ layoutCrearPanel = gcnew TableLayoutPanel();
+		layoutCrearPanel->Dock = DockStyle::Fill;
+		layoutCrearPanel->ColumnCount = 1;
+		layoutCrearPanel->RowCount = 4;
+		layoutCrearPanel->BackColor = Color::Transparent;
+		layoutCrearPanel->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
+		layoutCrearPanel->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 30));
+		layoutCrearPanel->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 24));
+		layoutCrearPanel->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 42));
+		layoutCrearPanel->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 24));
+
 		Label^ labelCrear = gcnew Label();
 		labelCrear->AutoSize = false;
-		labelCrear->Dock = DockStyle::Top;
+		labelCrear->Dock = DockStyle::Fill;
 		labelCrear->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
 		labelCrear->ForeColor = Color::White;
-		labelCrear->Height = 30;
+		labelCrear->Margin = System::Windows::Forms::Padding(0, 0, 0, 6);
 		labelCrear->Text = L"Crear playlist";
-
-		TableLayoutPanel^ layoutCrear = gcnew TableLayoutPanel();
-		layoutCrear->Dock = DockStyle::Fill;
-		layoutCrear->ColumnCount = 3;
-		layoutCrear->RowCount = 1;
-		layoutCrear->BackColor = Color::Transparent;
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 33.0f));
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 45.0f));
-		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 22.0f));
-		layoutCrear->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
-		layoutCrear->Padding = System::Windows::Forms::Padding(0, 12, 0, 0);
-
-		TableLayoutPanel^ panelCampoNombre = gcnew TableLayoutPanel();
-		panelCampoNombre->Dock = DockStyle::Fill;
-		panelCampoNombre->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
-		panelCampoNombre->ColumnCount = 1;
-		panelCampoNombre->RowCount = 2;
-		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 26));
-		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 38));
+		labelCrear->TextAlign = ContentAlignment::MiddleLeft;
 
 		Label^ labelNombre = gcnew Label();
 		labelNombre->Dock = DockStyle::Fill;
 		labelNombre->Font = gcnew Drawing::Font(L"Segoe UI", 9.75f);
 		labelNombre->ForeColor = Color::FromArgb(185, 193, 193);
+		labelNombre->Margin = System::Windows::Forms::Padding(0, 0, 0, 4);
 		labelNombre->Text = L"Nombre";
 		labelNombre->TextAlign = ContentAlignment::MiddleLeft;
+
+		TableLayoutPanel^ layoutCrear = gcnew TableLayoutPanel();
+		layoutCrear->Dock = DockStyle::Fill;
+		layoutCrear->ColumnCount = 2;
+		layoutCrear->RowCount = 1;
+		layoutCrear->BackColor = Color::Transparent;
+		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
+		layoutCrear->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 180));
+		layoutCrear->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		layoutCrear->Margin = System::Windows::Forms::Padding(0);
+
+		TableLayoutPanel^ panelCampoNombre = gcnew TableLayoutPanel();
+		panelCampoNombre->Dock = DockStyle::Fill;
+		panelCampoNombre->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
+		panelCampoNombre->ColumnCount = 1;
+		panelCampoNombre->RowCount = 1;
+		panelCampoNombre->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 
 		this->textBoxNombrePlaylist = crearCajaTextoBase();
 		this->textBoxNombrePlaylist->Dock = DockStyle::Fill;
 		this->textBoxNombrePlaylist->Margin = System::Windows::Forms::Padding(0);
+		this->textBoxNombrePlaylist->MinimumSize = System::Drawing::Size(0, 32);
+		this->textBoxNombrePlaylist->Height = 32;
 
-		panelCampoNombre->Controls->Add(labelNombre, 0, 0);
-		panelCampoNombre->Controls->Add(this->textBoxNombrePlaylist, 0, 1);
+		panelCampoNombre->Controls->Add(this->textBoxNombrePlaylist, 0, 0);
 
-		TableLayoutPanel^ panelCampoDescripcion = gcnew TableLayoutPanel();
-		panelCampoDescripcion->Dock = DockStyle::Fill;
-		panelCampoDescripcion->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
-		panelCampoDescripcion->ColumnCount = 1;
-		panelCampoDescripcion->RowCount = 2;
-		panelCampoDescripcion->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 26));
-		panelCampoDescripcion->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 38));
-
-		Label^ labelDescripcion = gcnew Label();
-		labelDescripcion->Dock = DockStyle::Fill;
-		labelDescripcion->Font = gcnew Drawing::Font(L"Segoe UI", 9.75f);
-		labelDescripcion->ForeColor = Color::FromArgb(185, 193, 193);
-		labelDescripcion->Text = L"Descripcion";
-		labelDescripcion->TextAlign = ContentAlignment::MiddleLeft;
-
-		this->textBoxDescripcionPlaylist = crearCajaTextoBase();
-		this->textBoxDescripcionPlaylist->Dock = DockStyle::Fill;
-		this->textBoxDescripcionPlaylist->Margin = System::Windows::Forms::Padding(0);
-
-		panelCampoDescripcion->Controls->Add(labelDescripcion, 0, 0);
-		panelCampoDescripcion->Controls->Add(this->textBoxDescripcionPlaylist, 0, 1);
+		this->textBoxDescripcionPlaylist = nullptr;
 
 		Panel^ panelBotonCrear = gcnew Panel();
 		panelBotonCrear->Dock = DockStyle::Fill;
 		panelBotonCrear->Margin = System::Windows::Forms::Padding(0);
-		panelBotonCrear->Padding = System::Windows::Forms::Padding(0, 26, 0, 0);
+		panelBotonCrear->Padding = System::Windows::Forms::Padding(0);
 
-		this->buttonCrearPlaylist = crearBotonAccion(L"Crear playlist", gcnew System::EventHandler(this, &MainForm::buttonCrearPlaylist_Click), true);
-		this->buttonCrearPlaylist->Dock = DockStyle::Top;
-		this->buttonCrearPlaylist->Height = 38;
+		this->buttonCrearPlaylist = crearBotonAccion(L"Crear", gcnew System::EventHandler(this, &MainForm::buttonCrearPlaylist_Click), true);
+		this->buttonCrearPlaylist->Size = System::Drawing::Size(164, 36);
+		this->buttonCrearPlaylist->Dock = DockStyle::Fill;
+		this->buttonCrearPlaylist->Height = 36;
 		this->buttonCrearPlaylist->Margin = System::Windows::Forms::Padding(0);
 		panelBotonCrear->Controls->Add(this->buttonCrearPlaylist);
 
 		Label^ labelAyudaCrear = gcnew Label();
 		labelAyudaCrear->AutoSize = false;
-		labelAyudaCrear->Dock = DockStyle::Bottom;
+		labelAyudaCrear->Dock = DockStyle::Fill;
 		labelAyudaCrear->Font = gcnew Drawing::Font(L"Segoe UI", 9);
 		labelAyudaCrear->ForeColor = Color::FromArgb(180, 188, 188);
-		labelAyudaCrear->Height = 20;
-		labelAyudaCrear->Text = L"Escribe nombre y descripcion breve para agregar una nueva lista.";
+		labelAyudaCrear->Margin = System::Windows::Forms::Padding(0, 6, 0, 0);
+		labelAyudaCrear->Text = L"Escribe un nombre para crear una nueva lista.";
+		labelAyudaCrear->TextAlign = ContentAlignment::MiddleLeft;
 
 		layoutCrear->Controls->Add(panelCampoNombre, 0, 0);
-		layoutCrear->Controls->Add(panelCampoDescripcion, 1, 0);
-		layoutCrear->Controls->Add(panelBotonCrear, 2, 0);
+		layoutCrear->Controls->Add(panelBotonCrear, 1, 0);
 
-		panelCrear->Controls->Add(layoutCrear);
-		panelCrear->Controls->Add(labelAyudaCrear);
-		panelCrear->Controls->Add(labelCrear);
-
-		TableLayoutPanel^ layoutPrincipal = gcnew TableLayoutPanel();
-		layoutPrincipal->Dock = DockStyle::Fill;
-		layoutPrincipal->ColumnCount = 2;
-		layoutPrincipal->RowCount = 1;
-		layoutPrincipal->BackColor = Color::Transparent;
-		layoutPrincipal->Margin = System::Windows::Forms::Padding(0, 0, 0, 18);
-		layoutPrincipal->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 34.0f));
-		layoutPrincipal->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 66.0f));
-		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		layoutCrearPanel->Controls->Add(labelCrear, 0, 0);
+		layoutCrearPanel->Controls->Add(labelNombre, 0, 1);
+		layoutCrearPanel->Controls->Add(layoutCrear, 0, 2);
+		layoutCrearPanel->Controls->Add(labelAyudaCrear, 0, 3);
+		panelCrear->Controls->Add(layoutCrearPanel);
 
 		Panel^ panelPlaylists = gcnew Panel();
 		panelPlaylists->Dock = DockStyle::Fill;
 		panelPlaylists->BackColor = Color::FromArgb(24, 32, 32);
 		panelPlaylists->BorderStyle = BorderStyle::FixedSingle;
-		panelPlaylists->Padding = System::Windows::Forms::Padding(16);
-		panelPlaylists->Margin = System::Windows::Forms::Padding(0, 0, 10, 0);
+		panelPlaylists->Padding = System::Windows::Forms::Padding(18);
+		panelPlaylists->Margin = System::Windows::Forms::Padding(0, 0, 0, 18);
 
 		Label^ labelTusPlaylists = gcnew Label();
 		labelTusPlaylists->AutoSize = false;
@@ -2392,65 +3820,102 @@ namespace UPlayTF {
 		labelTusPlaylists->Height = 30;
 		labelTusPlaylists->Text = L"Tus playlists";
 
-		this->dataGridViewPlaylists = gcnew DataGridView();
-		configurarTablaPlaylists(this->dataGridViewPlaylists);
-		this->dataGridViewPlaylists->SelectionChanged += gcnew System::EventHandler(this, &MainForm::dataGridViewPlaylists_SelectionChanged);
-		this->dataGridViewPlaylists->Columns[L"colNombrePlaylist"]->HeaderText = L"Nombre";
-		this->dataGridViewPlaylists->Columns[L"colDescripcionPlaylist"]->HeaderText = L"Descripcion";
-		this->dataGridViewPlaylists->Columns[L"colCantidadPlaylist"]->HeaderText = L"Canciones";
-		this->dataGridViewPlaylists->Columns[L"colNombrePlaylist"]->FillWeight = 34;
-		this->dataGridViewPlaylists->Columns[L"colDescripcionPlaylist"]->FillWeight = 46;
-		this->dataGridViewPlaylists->Columns[L"colCantidadPlaylist"]->FillWeight = 20;
-		this->dataGridViewPlaylists->Columns[L"colCantidadPlaylist"]->MinimumWidth = 96;
+		this->flowLayoutPanelPlaylists = gcnew FlowLayoutPanel();
+		this->flowLayoutPanelPlaylists->Dock = DockStyle::Fill;
+		this->flowLayoutPanelPlaylists->AutoScroll = true;
+		this->flowLayoutPanelPlaylists->WrapContents = true;
+		this->flowLayoutPanelPlaylists->FlowDirection = FlowDirection::LeftToRight;
+		this->flowLayoutPanelPlaylists->Padding = System::Windows::Forms::Padding(0, 10, 4, 0);
 
-		panelPlaylists->Controls->Add(this->dataGridViewPlaylists);
+		this->labelEstadoPlaylists = gcnew Label();
+		this->labelEstadoPlaylists->Dock = DockStyle::Top;
+		this->labelEstadoPlaylists->Height = 40;
+		this->labelEstadoPlaylists->Font = gcnew Drawing::Font(L"Segoe UI", 9.25f);
+		this->labelEstadoPlaylists->ForeColor = Color::FromArgb(185, 193, 193);
+		this->labelEstadoPlaylists->TextAlign = ContentAlignment::MiddleLeft;
+
+		panelPlaylists->Controls->Add(this->flowLayoutPanelPlaylists);
+		panelPlaylists->Controls->Add(this->labelEstadoPlaylists);
 		panelPlaylists->Controls->Add(labelTusPlaylists);
-		layoutPrincipal->Controls->Add(panelPlaylists, 0, 0);
+		layoutPantalla->Controls->Add(panelCrear, 0, 0);
+		layoutPantalla->Controls->Add(panelPlaylists, 0, 1);
 
-		Panel^ panelCancionesPlaylist = gcnew Panel();
-		panelCancionesPlaylist->Dock = DockStyle::Fill;
-		panelCancionesPlaylist->BackColor = Color::FromArgb(24, 32, 32);
-		panelCancionesPlaylist->BorderStyle = BorderStyle::FixedSingle;
-		panelCancionesPlaylist->Padding = System::Windows::Forms::Padding(16);
-		panelCancionesPlaylist->Margin = System::Windows::Forms::Padding(10, 0, 0, 0);
+		raiz->Controls->Add(layoutPantalla);
+		raiz->Controls->Add(encabezado);
+		this->panelContenido->Controls->Add(raiz);
+
+		cargarCardsPlaylists();
+	}
+
+	void MainForm::mostrarDetallePlaylist()
+	{
+		actualizarBotonActivo(this->buttonPlaylists);
+		limpiarPanelContenido();
+
+		Panel^ raiz = gcnew Panel();
+		raiz->Dock = DockStyle::Fill;
+
+		Panel^ encabezado = crearEncabezadoPantalla(
+			L"Playlists",
+			L"Crea, organiza y reproduce tus listas personales."
+		);
+
+		Panel^ contenedor = gcnew Panel();
+		contenedor->Dock = DockStyle::Fill;
+		contenedor->BackColor = Color::FromArgb(24, 32, 32);
+		contenedor->BorderStyle = BorderStyle::FixedSingle;
+		contenedor->Padding = System::Windows::Forms::Padding(18);
+
+		Panel^ panelCabecera = gcnew Panel();
+		panelCabecera->Dock = DockStyle::Top;
+		panelCabecera->Height = 92;
+
+		this->buttonVolverDetallePlaylist = crearBotonAccion(L"Volver", gcnew System::EventHandler(this, &MainForm::buttonVolverPlaylists_Click), false);
+		this->buttonVolverDetallePlaylist->Location = System::Drawing::Point(0, 0);
+		this->buttonVolverDetallePlaylist->Size = System::Drawing::Size(112, 34);
 
 		this->labelPlaylistSeleccionada = gcnew Label();
 		this->labelPlaylistSeleccionada->AutoSize = false;
-		this->labelPlaylistSeleccionada->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
+		this->labelPlaylistSeleccionada->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 14);
 		this->labelPlaylistSeleccionada->ForeColor = Color::White;
-		this->labelPlaylistSeleccionada->Location = System::Drawing::Point(0, 6);
-		this->labelPlaylistSeleccionada->Size = System::Drawing::Size(390, 28);
-		this->labelPlaylistSeleccionada->Text = L"Canciones de la playlist";
+		this->labelPlaylistSeleccionada->Location = System::Drawing::Point(0, 42);
+		this->labelPlaylistSeleccionada->Size = System::Drawing::Size(420, 28);
+		this->labelPlaylistSeleccionada->Text = L"Playlist";
 
-		Panel^ panelCabeceraPlaylist = gcnew Panel();
-		panelCabeceraPlaylist->Dock = DockStyle::Top;
-		panelCabeceraPlaylist->Height = 46;
-
-		panelCabeceraPlaylist->Controls->Add(this->labelPlaylistSeleccionada);
+		this->labelDetallePlaylistSeleccionada = gcnew Label();
+		this->labelDetallePlaylistSeleccionada->AutoSize = false;
+		this->labelDetallePlaylistSeleccionada->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		this->labelDetallePlaylistSeleccionada->ForeColor = Color::FromArgb(185, 193, 193);
+		this->labelDetallePlaylistSeleccionada->Location = System::Drawing::Point(0, 68);
+		this->labelDetallePlaylistSeleccionada->Size = System::Drawing::Size(420, 20);
 
 		Label^ labelOrdenPlaylist = gcnew Label();
 		labelOrdenPlaylist->AutoSize = true;
 		labelOrdenPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.25f);
 		labelOrdenPlaylist->ForeColor = Color::FromArgb(185, 193, 193);
-		labelOrdenPlaylist->Location = System::Drawing::Point(402, 12);
-		labelOrdenPlaylist->Text = L"Ordenar playlist:";
-		panelCabeceraPlaylist->Controls->Add(labelOrdenPlaylist);
+		labelOrdenPlaylist->Location = System::Drawing::Point(744, 10);
+		labelOrdenPlaylist->Text = L"Ordenar por:";
 
 		this->comboBoxOrdenPlaylist = gcnew ComboBox();
 		this->comboBoxOrdenPlaylist->DropDownStyle = ComboBoxStyle::DropDownList;
 		this->comboBoxOrdenPlaylist->BackColor = Color::FromArgb(24, 32, 32);
 		this->comboBoxOrdenPlaylist->ForeColor = Color::White;
 		this->comboBoxOrdenPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
-		this->comboBoxOrdenPlaylist->Location = System::Drawing::Point(518, 8);
-		this->comboBoxOrdenPlaylist->Size = System::Drawing::Size(172, 28);
+		this->comboBoxOrdenPlaylist->Location = System::Drawing::Point(826, 6);
+		this->comboBoxOrdenPlaylist->Size = System::Drawing::Size(174, 28);
 		this->comboBoxOrdenPlaylist->Items->AddRange(gcnew cli::array<Object^> { L"Original", L"Titulo", L"Artista", L"Duracion" });
 		this->comboBoxOrdenPlaylist->SelectedIndexChanged += gcnew System::EventHandler(this, &MainForm::comboBoxOrdenPlaylist_SelectedIndexChanged);
 		this->comboBoxOrdenPlaylist->SelectedIndex = this->modoOrdenPlaylistActual;
-		panelCabeceraPlaylist->Controls->Add(this->comboBoxOrdenPlaylist);
 
-		Panel^ panelAccionesPlaylist = gcnew Panel();
-		panelAccionesPlaylist->Dock = DockStyle::Bottom;
-		panelAccionesPlaylist->Height = 52;
+		panelCabecera->Controls->Add(this->buttonVolverDetallePlaylist);
+		panelCabecera->Controls->Add(this->labelPlaylistSeleccionada);
+		panelCabecera->Controls->Add(this->labelDetallePlaylistSeleccionada);
+		panelCabecera->Controls->Add(labelOrdenPlaylist);
+		panelCabecera->Controls->Add(this->comboBoxOrdenPlaylist);
+
+		Panel^ panelAcciones = gcnew Panel();
+		panelAcciones->Dock = DockStyle::Top;
+		panelAcciones->Height = 52;
 
 		FlowLayoutPanel^ flujoAccionesPlaylist = gcnew FlowLayoutPanel();
 		flujoAccionesPlaylist->Dock = DockStyle::Left;
@@ -2459,48 +3924,58 @@ namespace UPlayTF {
 		flujoAccionesPlaylist->Margin = System::Windows::Forms::Padding(0);
 		flujoAccionesPlaylist->Padding = System::Windows::Forms::Padding(0, 8, 0, 0);
 
-		this->buttonReproducirCancionPlaylist = crearBotonAccion(L"Reproducir playlist", gcnew System::EventHandler(this, &MainForm::buttonReproducirCancionPlaylist_Click), false);
-		this->buttonReproducirCancionPlaylist->Size = System::Drawing::Size(186, 36);
+		this->buttonReproducirCancionPlaylist = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirCancionPlaylist_Click), true);
+		this->buttonReproducirCancionPlaylist->Size = System::Drawing::Size(152, 36);
 		this->buttonReproducirCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
 
-		this->buttonQuitarCancionPlaylist = crearBotonAccion(L"Quitar de playlist", gcnew System::EventHandler(this, &MainForm::buttonQuitarCancionPlaylist_Click), false);
-		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(170, 36);
-		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
-
-		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), true);
+		this->buttonAbrirAgregarCancionesPlaylist = crearBotonAccion(L"Agregar canciones", gcnew System::EventHandler(this, &MainForm::buttonAbrirAgregarCancionesPlaylist_Click), false);
 		this->buttonAbrirAgregarCancionesPlaylist->Size = System::Drawing::Size(182, 36);
-		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0);
+		this->buttonAbrirAgregarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonQuitarCancionPlaylist = crearBotonAccion(L"Quitar", gcnew System::EventHandler(this, &MainForm::buttonQuitarCancionPlaylist_Click), false);
+		estilizarBotonCuidado(this->buttonQuitarCancionPlaylist);
+		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(126, 36);
+		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0);
 
 		flujoAccionesPlaylist->Controls->Add(this->buttonReproducirCancionPlaylist);
-		flujoAccionesPlaylist->Controls->Add(this->buttonQuitarCancionPlaylist);
 		flujoAccionesPlaylist->Controls->Add(this->buttonAbrirAgregarCancionesPlaylist);
-		panelAccionesPlaylist->Controls->Add(flujoAccionesPlaylist);
+		flujoAccionesPlaylist->Controls->Add(this->buttonQuitarCancionPlaylist);
+		panelAcciones->Controls->Add(flujoAccionesPlaylist);
+
+		this->labelEstadoCancionesPlaylist = gcnew Label();
+		this->labelEstadoCancionesPlaylist->Dock = DockStyle::Top;
+		this->labelEstadoCancionesPlaylist->Height = 30;
+		this->labelEstadoCancionesPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.25f);
+		this->labelEstadoCancionesPlaylist->ForeColor = Color::FromArgb(185, 193, 193);
+		this->labelEstadoCancionesPlaylist->TextAlign = ContentAlignment::MiddleLeft;
+
+		Panel^ panelTabla = gcnew Panel();
+		panelTabla->BackColor = Color::FromArgb(24, 32, 32);
+		panelTabla->Dock = DockStyle::Fill;
+		panelTabla->Padding = System::Windows::Forms::Padding(0, 10, 0, 0);
 
 		this->dataGridViewCancionesPlaylist = gcnew DataGridView();
 		configurarTablaCanciones(this->dataGridViewCancionesPlaylist);
 		this->dataGridViewCancionesPlaylist->Columns[L"colFavorito"]->Visible = false;
-		this->dataGridViewCancionesPlaylist->Columns[L"colTitulo"]->FillWeight = 24;
+		this->dataGridViewCancionesPlaylist->Columns[L"colReproducciones"]->Visible = false;
+		this->dataGridViewCancionesPlaylist->Columns[L"colTitulo"]->FillWeight = 26;
 		this->dataGridViewCancionesPlaylist->Columns[L"colArtista"]->FillWeight = 18;
-		this->dataGridViewCancionesPlaylist->Columns[L"colAlbum"]->FillWeight = 20;
+		this->dataGridViewCancionesPlaylist->Columns[L"colAlbum"]->FillWeight = 22;
 		this->dataGridViewCancionesPlaylist->Columns[L"colGenero"]->FillWeight = 12;
 		this->dataGridViewCancionesPlaylist->Columns[L"colDuracion"]->FillWeight = 10;
-		this->dataGridViewCancionesPlaylist->Columns[L"colReproducciones"]->FillWeight = 16;
-		this->dataGridViewCancionesPlaylist->Columns[L"colReproducciones"]->MinimumWidth = 126;
 		this->dataGridViewCancionesPlaylist->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCancionesPlaylist_CellDoubleClick);
+		panelTabla->Controls->Add(this->dataGridViewCancionesPlaylist);
 
-		panelCancionesPlaylist->Controls->Add(this->dataGridViewCancionesPlaylist);
-		panelCancionesPlaylist->Controls->Add(panelAccionesPlaylist);
-		panelCancionesPlaylist->Controls->Add(panelCabeceraPlaylist);
-		layoutPrincipal->Controls->Add(panelCancionesPlaylist, 1, 0);
+		contenedor->Controls->Add(panelTabla);
+		contenedor->Controls->Add(this->labelEstadoCancionesPlaylist);
+		contenedor->Controls->Add(panelAcciones);
+		contenedor->Controls->Add(panelCabecera);
 
-		layoutPantalla->Controls->Add(panelCrear, 0, 0);
-		layoutPantalla->Controls->Add(layoutPrincipal, 0, 1);
-
-		raiz->Controls->Add(layoutPantalla);
+		raiz->Controls->Add(contenedor);
 		raiz->Controls->Add(encabezado);
 		this->panelContenido->Controls->Add(raiz);
 
-		cargarPlaylistsEnTabla();
+		cargarCancionesPlaylistEnTabla(obtenerCodigoPlaylistSeleccionada());
 	}
 
 	void MainForm::mostrarPlaylistsAgregarCanciones()
@@ -2583,7 +4058,7 @@ namespace UPlayTF {
 
 		this->buttonAgregarCancionPlaylist = crearBotonAccion(L"Agregar a playlist", gcnew System::EventHandler(this, &MainForm::buttonAgregarCancionPlaylist_Click), true);
 		this->buttonAgregarCancionPlaylist->Location = System::Drawing::Point(0, 8);
-		this->buttonAgregarCancionPlaylist->Size = System::Drawing::Size(180, 34);
+		this->buttonAgregarCancionPlaylist->Size = System::Drawing::Size(180, 36);
 		panelAgregarAccion->Controls->Add(this->buttonAgregarCancionPlaylist);
 
 		this->labelEstadoAgregarCancionesPlaylist = gcnew Label();
@@ -2636,12 +4111,12 @@ namespace UPlayTF {
 		panelAcciones->Dock = DockStyle::Top;
 		panelAcciones->Height = 56;
 
-		this->buttonReproducirFavorito = crearBotonAccion(L"Reproducir favorita seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirFavorito_Click), false);
+		this->buttonReproducirFavorito = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirFavorito_Click), true);
 		this->buttonReproducirFavorito->Location = System::Drawing::Point(0, 10);
-		this->buttonReproducirFavorito->Size = System::Drawing::Size(260, 34);
+		this->buttonReproducirFavorito->Size = System::Drawing::Size(162, 36);
 		this->buttonAgregarColaFavorito = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaFavorito_Click), false);
-		this->buttonAgregarColaFavorito->Location = System::Drawing::Point(276, 10);
-		this->buttonAgregarColaFavorito->Size = System::Drawing::Size(150, 34);
+		this->buttonAgregarColaFavorito->Location = System::Drawing::Point(178, 10);
+		this->buttonAgregarColaFavorito->Size = System::Drawing::Size(160, 36);
 		panelAcciones->Controls->Add(this->buttonReproducirFavorito);
 		panelAcciones->Controls->Add(this->buttonAgregarColaFavorito);
 
@@ -2677,38 +4152,70 @@ namespace UPlayTF {
 			L"Tus canciones mas reproducidas dentro de UPlay."
 		);
 
-		Panel^ panelResumen = gcnew Panel();
-		panelResumen->Dock = DockStyle::Top;
-		panelResumen->Height = 54;
-		panelResumen->BackColor = Color::FromArgb(24, 32, 32);
-		panelResumen->BorderStyle = BorderStyle::FixedSingle;
-		panelResumen->Padding = System::Windows::Forms::Padding(18, 12, 18, 12);
+		TableLayoutPanel^ layoutPrincipal = gcnew TableLayoutPanel();
+		layoutPrincipal->Dock = DockStyle::Fill;
+		layoutPrincipal->ColumnCount = 1;
+		layoutPrincipal->RowCount = 5;
+		layoutPrincipal->BackColor = Color::Transparent;
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 52));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 166));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 30));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Absolute, 56));
+		layoutPrincipal->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 
-		Label^ labelResumen = gcnew Label();
-		labelResumen->Dock = DockStyle::Fill;
-		labelResumen->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 11);
-		labelResumen->ForeColor = Color::FromArgb(0, 245, 200);
-		labelResumen->Text = L"Top canciones mas reproducidas";
-		labelResumen->TextAlign = ContentAlignment::MiddleLeft;
-		panelResumen->Controls->Add(labelResumen);
+		Panel^ panelMetricas = gcnew Panel();
+		panelMetricas->Dock = DockStyle::Fill;
+		panelMetricas->BackColor = Color::FromArgb(24, 32, 32);
+		panelMetricas->BorderStyle = BorderStyle::FixedSingle;
+		panelMetricas->Margin = System::Windows::Forms::Padding(0, 0, 0, 14);
+		panelMetricas->Padding = System::Windows::Forms::Padding(18, 10, 18, 10);
+
+		this->labelMetricasRanking = gcnew Label();
+		this->labelMetricasRanking->Dock = DockStyle::Fill;
+		this->labelMetricasRanking->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 10.25f);
+		this->labelMetricasRanking->ForeColor = Color::FromArgb(0, 245, 200);
+		this->labelMetricasRanking->Text = L"0 canciones | 0 reproducciones | Lider: Sin datos";
+		this->labelMetricasRanking->TextAlign = ContentAlignment::MiddleLeft;
+		panelMetricas->Controls->Add(this->labelMetricasRanking);
+
+		Panel^ panelPodio = gcnew Panel();
+		panelPodio->Dock = DockStyle::Fill;
+		panelPodio->BackColor = Color::Transparent;
+		panelPodio->Margin = System::Windows::Forms::Padding(0, 0, 0, 8);
+
+		this->layoutPodioRanking = gcnew TableLayoutPanel();
+		this->layoutPodioRanking->Dock = DockStyle::Fill;
+		this->layoutPodioRanking->ColumnCount = 3;
+		this->layoutPodioRanking->RowCount = 1;
+		this->layoutPodioRanking->BackColor = Color::Transparent;
+		this->layoutPodioRanking->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 33.33f));
+		this->layoutPodioRanking->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 33.33f));
+		this->layoutPodioRanking->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 33.34f));
+		this->layoutPodioRanking->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+		panelPodio->Controls->Add(this->layoutPodioRanking);
+
+		Panel^ panelEstado = gcnew Panel();
+		panelEstado->Dock = DockStyle::Fill;
+		panelEstado->BackColor = Color::Transparent;
+
+		this->labelEstadoRanking = gcnew Label();
+		this->labelEstadoRanking->Dock = DockStyle::Fill;
+		this->labelEstadoRanking->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
+		this->labelEstadoRanking->ForeColor = Color::FromArgb(185, 193, 193);
+		this->labelEstadoRanking->TextAlign = ContentAlignment::MiddleLeft;
+		panelEstado->Controls->Add(this->labelEstadoRanking);
 
 		Panel^ panelAcciones = gcnew Panel();
-		panelAcciones->Dock = DockStyle::Top;
-		panelAcciones->Height = 56;
+		panelAcciones->Dock = DockStyle::Fill;
 
-		this->buttonActualizarRanking = crearBotonAccion(L"Actualizar ranking", gcnew System::EventHandler(this, &MainForm::buttonActualizarRanking_Click), true);
-		this->buttonActualizarRanking->Location = System::Drawing::Point(0, 10);
-		this->buttonActualizarRanking->Size = System::Drawing::Size(180, 34);
-
-		this->buttonReproducirRanking = crearBotonAccion(L"Reproducir seleccionada", gcnew System::EventHandler(this, &MainForm::buttonReproducirRanking_Click), false);
-		this->buttonReproducirRanking->Location = System::Drawing::Point(196, 10);
-		this->buttonReproducirRanking->Size = System::Drawing::Size(220, 34);
+		this->buttonReproducirRanking = crearBotonAccion(L"Reproducir", gcnew System::EventHandler(this, &MainForm::buttonReproducirRanking_Click), true);
+		this->buttonReproducirRanking->Location = System::Drawing::Point(0, 10);
+		this->buttonReproducirRanking->Size = System::Drawing::Size(162, 36);
 
 		this->buttonAgregarColaRanking = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaRanking_Click), false);
-		this->buttonAgregarColaRanking->Location = System::Drawing::Point(432, 10);
-		this->buttonAgregarColaRanking->Size = System::Drawing::Size(170, 34);
+		this->buttonAgregarColaRanking->Location = System::Drawing::Point(178, 10);
+		this->buttonAgregarColaRanking->Size = System::Drawing::Size(166, 36);
 
-		panelAcciones->Controls->Add(this->buttonActualizarRanking);
 		panelAcciones->Controls->Add(this->buttonReproducirRanking);
 		panelAcciones->Controls->Add(this->buttonAgregarColaRanking);
 
@@ -2720,16 +4227,21 @@ namespace UPlayTF {
 
 		this->dataGridViewRanking = gcnew DataGridView();
 		configurarTablaRanking(this->dataGridViewRanking);
+		this->dataGridViewRanking->Columns[L"colFavorito"]->Visible = false;
 		this->dataGridViewRanking->CellDoubleClick += gcnew DataGridViewCellEventHandler(this, &MainForm::dataGridViewCanciones_CellDoubleClick);
 		panelTabla->Controls->Add(this->dataGridViewRanking);
 
-		raiz->Controls->Add(panelTabla);
-		raiz->Controls->Add(panelAcciones);
-		raiz->Controls->Add(panelResumen);
+		layoutPrincipal->Controls->Add(panelMetricas, 0, 0);
+		layoutPrincipal->Controls->Add(panelPodio, 0, 1);
+		layoutPrincipal->Controls->Add(panelEstado, 0, 2);
+		layoutPrincipal->Controls->Add(panelAcciones, 0, 3);
+		layoutPrincipal->Controls->Add(panelTabla, 0, 4);
+
+		raiz->Controls->Add(layoutPrincipal);
 		raiz->Controls->Add(encabezado);
 		this->panelContenido->Controls->Add(raiz);
 
-		cargarRankingEnTabla();
+		cargarVistaRanking();
 	}
 
 	void MainForm::mostrarRecomendaciones()
@@ -2949,6 +4461,25 @@ namespace UPlayTF {
 		reproducirSiguienteDesdeCola();
 	}
 
+	System::Void MainForm::buttonFavoritoReproductor_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->gestor == nullptr || !this->gestor->existeCancionActual())
+		{
+			return;
+		}
+
+		const Cancion cancionActual = this->gestor->obtenerCancionActual();
+		if (cancionActual.getCodigo().empty())
+		{
+			return;
+		}
+
+		if (this->gestor->alternarFavoritoPorCodigo(cancionActual.getCodigo()))
+		{
+			actualizarPantallasCanciones();
+		}
+	}
+
 	System::Void MainForm::buttonBuscarCatalogo_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		cargarCatalogoEnTabla(obtenerTextoSeguro(this->textBoxBusquedaCatalogo));
@@ -3040,7 +4571,7 @@ namespace UPlayTF {
 		}
 
 		const std::string nombre = obtenerTextoSeguro(this->textBoxNombrePlaylist);
-		const std::string descripcion = obtenerTextoSeguro(this->textBoxDescripcionPlaylist);
+		const std::string descripcion = std::string();
 
 		if (nombre.empty())
 		{
@@ -3059,18 +4590,20 @@ namespace UPlayTF {
 			this->textBoxNombrePlaylist->Text = String::Empty;
 		}
 
-		if (this->textBoxDescripcionPlaylist != nullptr)
-		{
-			this->textBoxDescripcionPlaylist->Text = String::Empty;
-		}
-
 		::Playlist* playlistCreada = this->gestor->buscarPlaylistPorNombre(nombre);
 		if (playlistCreada != nullptr)
 		{
 			this->codigoPlaylistActiva = convertirAStringClr(playlistCreada->getCodigo());
 		}
 
-		cargarPlaylistsEnTabla();
+		if (this->dataGridViewPlaylists != nullptr)
+		{
+			cargarPlaylistsEnTabla();
+		}
+		if (this->flowLayoutPanelPlaylists != nullptr)
+		{
+			cargarCardsPlaylists();
+		}
 	}
 
 	System::Void MainForm::buttonFiltrarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
@@ -3112,6 +4645,12 @@ namespace UPlayTF {
 
 	System::Void MainForm::buttonVolverPlaylists_Click(System::Object^ sender, System::EventArgs^ e)
 	{
+		if (this->dataGridViewCancionesDisponiblesPlaylist != nullptr && !obtenerCodigoPlaylistSeleccionada().empty())
+		{
+			mostrarDetallePlaylist();
+			return;
+		}
+
 		mostrarPlaylists();
 	}
 
@@ -3143,7 +4682,7 @@ namespace UPlayTF {
 		}
 
 		this->gestor->reconstruirRanking();
-		cargarRankingEnTabla();
+		cargarVistaRanking();
 	}
 
 	System::Void MainForm::buttonReproducirRanking_Click(System::Object^ sender, System::EventArgs^ e)
@@ -3263,15 +4802,15 @@ namespace UPlayTF {
 		}
 
 		this->progressBarReproduccion->Value = this->progresoActual;
+		actualizarTiempoReproductor();
 
 		if (this->progresoActual >= this->duracionActual)
 		{
 			this->timerReproduccion->Stop();
 			this->reproduciendo = false;
 
-			if (this->gestor != nullptr && this->gestor->obtenerColaReproduccion().contar() > 0)
+			if (reproducirSiguienteDisponible(false))
 			{
-				reproducirSiguienteDesdeCola();
 				return;
 			}
 
@@ -3338,5 +4877,27 @@ namespace UPlayTF {
 		}
 
 		agregarCancionAPlaylistSeleccionada();
+	}
+
+	System::Void MainForm::buttonSidebar_MouseEnter(System::Object^ sender, System::EventArgs^ e)
+	{
+		Button^ boton = dynamic_cast<Button^>(sender);
+		if (boton == nullptr || boton == this->botonSidebarActivo)
+		{
+			return;
+		}
+
+		aplicarEstiloSidebar(boton, false, true);
+	}
+
+	System::Void MainForm::buttonSidebar_MouseLeave(System::Object^ sender, System::EventArgs^ e)
+	{
+		Button^ boton = dynamic_cast<Button^>(sender);
+		if (boton == nullptr)
+		{
+			return;
+		}
+
+		aplicarEstiloSidebar(boton, boton == this->botonSidebarActivo, false);
 	}
 }

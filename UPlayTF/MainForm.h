@@ -52,7 +52,10 @@ namespace UPlayTF {
 			this->textBoxDescripcionPlaylist = nullptr;
 			this->buttonCrearPlaylist = nullptr;
 			this->dataGridViewPlaylists = nullptr;
+			this->labelEstadoPlaylists = nullptr;
 			this->labelPlaylistSeleccionada = nullptr;
+			this->labelDetallePlaylistSeleccionada = nullptr;
+			this->labelEstadoCancionesPlaylist = nullptr;
 			this->buttonReproducirCancionPlaylist = nullptr;
 			this->buttonQuitarCancionPlaylist = nullptr;
 			this->buttonAgregarColaPlaylist = nullptr;
@@ -86,7 +89,10 @@ namespace UPlayTF {
 			this->labelEstadoRecomendaciones = nullptr;
 			this->dataGridViewRecomendaciones = nullptr;
 			this->codigosCancionBaseRecomendaciones = gcnew List<String^>();
+			this->codigosSugeridosRecientes = gcnew List<String^>();
+			this->randomSiguienteInterno = gcnew Random();
 			this->codigoCancionBaseRecomendaciones = String::Empty;
+			this->ultimoArtistaSugeridoInterno = String::Empty;
 			this->modoRecomendacionesActual = 0;
 			this->codigoPlaylistActiva = String::Empty;
 			this->progresoActual = 0;
@@ -95,6 +101,7 @@ namespace UPlayTF {
 			this->actualizandoPlaylistUI = false;
 			this->modoOrdenCatalogoActual = 0;
 			this->modoOrdenPlaylistActual = 0;
+			this->rachaArtistaSugeridoInterno = 0;
 
 			InitializeComponent();
 			inicializarGestor();
@@ -131,7 +138,10 @@ namespace UPlayTF {
 		System::Windows::Forms::Panel^ panelSidebar;
 		System::Windows::Forms::Panel^ panelContenido;
 		System::Windows::Forms::Panel^ panelReproductor;
+		System::Windows::Forms::Panel^ panelDivisionSidebar;
+		System::Windows::Forms::Panel^ panelSeparadorConfiguracion;
 		System::Windows::Forms::PictureBox^ pictureBoxMarca;
+		System::Windows::Forms::PictureBox^ pictureBoxPortadaReproductor;
 		System::Windows::Forms::Label^ labelMarca;
 		System::Windows::Forms::Label^ labelUsuario;
 		System::Windows::Forms::Button^ buttonInicio;
@@ -144,11 +154,17 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonRecomendaciones;
 		System::Windows::Forms::Button^ buttonConfiguracion;
 		System::Windows::Forms::Label^ labelEstadoReproductor;
+		System::Windows::Forms::Label^ labelDetalleReproductor;
+		System::Windows::Forms::Label^ labelTiempoActualReproductor;
+		System::Windows::Forms::Label^ labelDuracionTotalReproductor;
+		System::Windows::Forms::Label^ labelColaReproductor;
 		System::Windows::Forms::Button^ buttonPlayPause;
 		System::Windows::Forms::Button^ buttonSiguiente;
+		System::Windows::Forms::Button^ buttonFavoritoReproductor;
 		System::Windows::Forms::ProgressBar^ progressBarReproduccion;
 		System::Windows::Forms::Timer^ timerReproduccion;
 		System::Collections::Generic::List<System::Windows::Forms::Button^>^ botonesSidebar;
+		System::Windows::Forms::Button^ botonSidebarActivo;
 
 		System::Windows::Forms::TextBox^ textBoxBusquedaCatalogo;
 		System::Windows::Forms::Button^ buttonBuscarCatalogo;
@@ -183,8 +199,13 @@ namespace UPlayTF {
 		System::Windows::Forms::TextBox^ textBoxNombrePlaylist;
 		System::Windows::Forms::TextBox^ textBoxDescripcionPlaylist;
 		System::Windows::Forms::Button^ buttonCrearPlaylist;
+		System::Windows::Forms::FlowLayoutPanel^ flowLayoutPanelPlaylists;
 		System::Windows::Forms::DataGridView^ dataGridViewPlaylists;
+		System::Windows::Forms::Label^ labelEstadoPlaylists;
+		System::Windows::Forms::Button^ buttonVolverDetallePlaylist;
 		System::Windows::Forms::Label^ labelPlaylistSeleccionada;
+		System::Windows::Forms::Label^ labelDetallePlaylistSeleccionada;
+		System::Windows::Forms::Label^ labelEstadoCancionesPlaylist;
 		System::Windows::Forms::Button^ buttonReproducirCancionPlaylist;
 		System::Windows::Forms::Button^ buttonQuitarCancionPlaylist;
 		System::Windows::Forms::Button^ buttonAgregarColaPlaylist;
@@ -205,6 +226,9 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ buttonActualizarRanking;
 		System::Windows::Forms::Button^ buttonReproducirRanking;
 		System::Windows::Forms::Button^ buttonAgregarColaRanking;
+		System::Windows::Forms::Label^ labelMetricasRanking;
+		System::Windows::Forms::Label^ labelEstadoRanking;
+		System::Windows::Forms::TableLayoutPanel^ layoutPodioRanking;
 		System::Windows::Forms::DataGridView^ dataGridViewRanking;
 		System::Windows::Forms::ComboBox^ comboBoxCancionBaseRecomendaciones;
 		System::Windows::Forms::Button^ buttonBuscarSimilares;
@@ -219,10 +243,13 @@ namespace UPlayTF {
 		System::Windows::Forms::Label^ labelEstadoRecomendaciones;
 		System::Windows::Forms::DataGridView^ dataGridViewRecomendaciones;
 		System::Collections::Generic::List<System::String^>^ codigosCancionBaseRecomendaciones;
+		System::Collections::Generic::List<System::String^>^ codigosSugeridosRecientes;
+		System::Random^ randomSiguienteInterno;
 
 		GestorMusical* gestor;
 		System::String^ codigoPlaylistActiva;
 		System::String^ codigoCancionBaseRecomendaciones;
+		System::String^ ultimoArtistaSugeridoInterno;
 		int modoRecomendacionesActual;
 		int progresoActual;
 		int duracionActual;
@@ -230,13 +257,34 @@ namespace UPlayTF {
 		bool actualizandoPlaylistUI;
 		int modoOrdenCatalogoActual;
 		int modoOrdenPlaylistActual;
+		int rachaArtistaSugeridoInterno;
 
 		void inicializarGestor();
 		void configurarEstiloBase();
 		void configurarMarcaSidebar();
+		void aplicarEstiloSidebar(System::Windows::Forms::Button^ boton, bool esActivo, bool esHover);
+		void aplicarHoverBoton(System::Windows::Forms::Button^ boton, System::Drawing::Color colorNormal, System::Drawing::Color colorHover);
+		void estilizarBotonPrincipal(System::Windows::Forms::Button^ boton);
+		void estilizarBotonSecundario(System::Windows::Forms::Button^ boton);
+		void estilizarBotonCuidado(System::Windows::Forms::Button^ boton);
+		System::String^ obtenerRutaPortada(System::String^ album, System::String^ titulo, System::String^ artista);
+		System::Drawing::Image^ cargarImagenSegura(System::String^ ruta);
+		System::String^ convertirSegundosATexto(int segundos);
+		System::String^ obtenerTextoPlayPausa(bool estaReproduciendo);
+		System::String^ obtenerTextoSiguiente();
+		System::String^ obtenerTextoFavorito(bool esFavorita);
+		void actualizarTiempoReproductor();
 		void actualizarBotonActivo(System::Windows::Forms::Button^ botonActivo);
 		void actualizarEstadoReproductor();
 		void actualizarPantallasCanciones();
+		void reiniciarContextoSiguienteInterno();
+		void registrarCancionSugeridaInterna(const ::Cancion& cancion);
+		bool codigoFueSugeridoRecientemente(const std::string& codigo);
+		void agregarCodigoCandidatoUnico(System::Collections::Generic::List<System::String^>^ lista, const std::string& codigo);
+		std::string elegirCodigoAleatorio(System::Collections::Generic::List<System::String^>^ lista);
+		bool codigoFueReproducidoRecientemente(const std::string& codigo, int limite);
+		std::string obtenerCodigoSiguienteSugerido();
+		bool reproducirSiguienteDisponible(bool mostrarMensajeSiNoHay);
 		void reiniciarControlesDinamicos();
 		void iniciarReproduccionActual();
 		void pausarReproduccion();
@@ -252,6 +300,7 @@ namespace UPlayTF {
 		std::string obtenerCodigoPlaylistSeleccionada();
 		System::String^ obtenerNombrePlaylistActiva();
 
+		void estilizarTabla(System::Windows::Forms::DataGridView^ tabla);
 		void configurarTablaCanciones(System::Windows::Forms::DataGridView^ tabla);
 		void configurarTablaPlaylists(System::Windows::Forms::DataGridView^ tabla);
 		void configurarTablaHistorial(System::Windows::Forms::DataGridView^ tabla);
@@ -269,14 +318,23 @@ namespace UPlayTF {
 		void cargarCatalogoEnTabla(const std::string& filtro);
 		void cargarBusquedaEnTabla(const std::string& filtro);
 		void cargarRankingEnTabla();
+		void cargarVistaRanking();
+		void actualizarMetricasRanking(ListaSimple<::Cancion>& ranking, ListaSimple<::Cancion>& cancionesCatalogo);
+		void cargarPodioRanking(ListaSimple<::Cancion>& ranking);
+		System::Windows::Forms::Panel^ crearTarjetaPodioRanking(int puesto, ::Cancion* cancion);
 		void cargarCancionesBaseRecomendaciones();
 		void cargarRecomendacionesEnTabla(ListaSimple<::RecomendacionCancion> recomendaciones, System::String^ mensaje);
 		void recargarRecomendacionesActuales();
 		void actualizarFiltroRecomendacionesVisual();
 		System::String^ obtenerMotivoRecomendacionVisible(const ::RecomendacionCancion& recomendacion);
 		void cargarPlaylistsEnTabla();
+		void cargarCardsPlaylists();
 		void cargarCancionesPlaylistEnTabla(const std::string& codigoPlaylist);
 		void cargarCancionesDisponiblesPlaylistEnTabla(const std::string& filtro);
+		System::Windows::Forms::Panel^ crearTarjetaPlaylist(::Playlist* playlist);
+		System::String^ construirResumenPlaylist(::Playlist* playlist);
+		System::String^ obtenerRutaPortadaPlaylist(::Playlist* playlist);
+		void mostrarDetallePlaylist();
 		void cargarFavoritosEnTabla();
 		void cargarHistorialEnTabla();
 		void cargarColaEnTabla();
@@ -298,6 +356,12 @@ namespace UPlayTF {
 		System::Windows::Forms::Button^ crearBotonAccion(String^ texto, System::EventHandler^ controlador, bool usarAcento);
 		System::Windows::Forms::Panel^ crearEncabezadoPantalla(String^ titulo, String^ descripcion);
 		System::Windows::Forms::Panel^ crearTarjetaPlaceholder(String^ titulo, String^ descripcion);
+		System::Windows::Forms::Panel^ crearTarjetaDashboard(
+			String^ titulo,
+			cli::array<String^>^ lineas,
+			String^ mensajeVacio,
+			String^ textoBoton,
+			System::EventHandler^ controlador);
 		System::Windows::Forms::Panel^ crearTarjetaCategoriaBusqueda(String^ titulo, String^ descripcion, bool activa);
 		System::Windows::Forms::TextBox^ crearCajaTextoBase();
 
@@ -323,6 +387,7 @@ namespace UPlayTF {
 		System::Void buttonConfiguracion_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonPlayPause_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonSiguiente_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonFavoritoReproductor_Click(System::Object^ sender, System::EventArgs^ e);
 
 		System::Void buttonBuscarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
@@ -367,9 +432,14 @@ namespace UPlayTF {
 		System::Void timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e);
 		System::Void MainForm_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e);
 		System::Void dataGridViewPlaylists_SelectionChanged(System::Object^ sender, System::EventArgs^ e);
+		System::Void playlistCard_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void playlistCard_MouseEnter(System::Object^ sender, System::EventArgs^ e);
+		System::Void playlistCard_MouseLeave(System::Object^ sender, System::EventArgs^ e);
 		System::Void dataGridViewCanciones_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 		System::Void dataGridViewCancionesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
 		System::Void dataGridViewCancionesDisponiblesPlaylist_CellDoubleClick(System::Object^ sender, System::Windows::Forms::DataGridViewCellEventArgs^ e);
+		System::Void buttonSidebar_MouseEnter(System::Object^ sender, System::EventArgs^ e);
+		System::Void buttonSidebar_MouseLeave(System::Object^ sender, System::EventArgs^ e);
 
 #pragma region Windows Form Designer generated code
 		/// <summary>
@@ -380,6 +450,8 @@ namespace UPlayTF {
 		{
 			this->components = (gcnew System::ComponentModel::Container());
 			this->panelSidebar = (gcnew System::Windows::Forms::Panel());
+			this->panelDivisionSidebar = (gcnew System::Windows::Forms::Panel());
+			this->panelSeparadorConfiguracion = (gcnew System::Windows::Forms::Panel());
 			this->pictureBoxMarca = (gcnew System::Windows::Forms::PictureBox());
 			this->labelUsuario = (gcnew System::Windows::Forms::Label());
 			this->labelMarca = (gcnew System::Windows::Forms::Label());
@@ -394,10 +466,16 @@ namespace UPlayTF {
 			this->buttonConfiguracion = this->crearBotonSidebar(L"Configuracion", gcnew System::EventHandler(this, &MainForm::buttonConfiguracion_Click));
 			this->panelContenido = (gcnew System::Windows::Forms::Panel());
 			this->panelReproductor = (gcnew System::Windows::Forms::Panel());
+			this->pictureBoxPortadaReproductor = (gcnew System::Windows::Forms::PictureBox());
+			this->labelColaReproductor = (gcnew System::Windows::Forms::Label());
+			this->buttonFavoritoReproductor = (gcnew System::Windows::Forms::Button());
+			this->labelDuracionTotalReproductor = (gcnew System::Windows::Forms::Label());
+			this->labelTiempoActualReproductor = (gcnew System::Windows::Forms::Label());
 			this->progressBarReproduccion = (gcnew System::Windows::Forms::ProgressBar());
 			this->buttonSiguiente = (gcnew System::Windows::Forms::Button());
 			this->buttonPlayPause = (gcnew System::Windows::Forms::Button());
 			this->labelEstadoReproductor = (gcnew System::Windows::Forms::Label());
+			this->labelDetalleReproductor = (gcnew System::Windows::Forms::Label());
 			this->timerReproduccion = (gcnew System::Windows::Forms::Timer(this->components));
 			this->panelSidebar->SuspendLayout();
 			this->panelReproductor->SuspendLayout();
@@ -408,7 +486,9 @@ namespace UPlayTF {
 			this->panelSidebar->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(6)),
 				static_cast<System::Int32>(static_cast<System::Byte>(10)),
 				static_cast<System::Int32>(static_cast<System::Byte>(10)));
+			this->panelSidebar->Controls->Add(this->panelDivisionSidebar);
 			this->panelSidebar->Controls->Add(this->labelUsuario);
+			this->panelSidebar->Controls->Add(this->panelSeparadorConfiguracion);
 			this->panelSidebar->Controls->Add(this->pictureBoxMarca);
 			this->panelSidebar->Controls->Add(this->labelMarca);
 			this->panelSidebar->Controls->Add(this->buttonConfiguracion);
@@ -424,15 +504,37 @@ namespace UPlayTF {
 			this->panelSidebar->Location = System::Drawing::Point(0, 0);
 			this->panelSidebar->Name = L"panelSidebar";
 			this->panelSidebar->Padding = System::Windows::Forms::Padding(0, 12, 0, 12);
-			this->panelSidebar->Size = System::Drawing::Size(240, 720);
+			this->panelSidebar->Size = System::Drawing::Size(240, 800);
 			this->panelSidebar->TabIndex = 0;
+			// 
+			// panelDivisionSidebar
+			// 
+			this->panelDivisionSidebar->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(18)),
+				static_cast<System::Int32>(static_cast<System::Byte>(28)),
+				static_cast<System::Int32>(static_cast<System::Byte>(28)));
+			this->panelDivisionSidebar->Dock = System::Windows::Forms::DockStyle::Right;
+			this->panelDivisionSidebar->Location = System::Drawing::Point(239, 12);
+			this->panelDivisionSidebar->Name = L"panelDivisionSidebar";
+			this->panelDivisionSidebar->Size = System::Drawing::Size(1, 776);
+			this->panelDivisionSidebar->TabIndex = 12;
+			// 
+			// panelSeparadorConfiguracion
+			// 
+			this->panelSeparadorConfiguracion->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left | System::Windows::Forms::AnchorStyles::Right);
+			this->panelSeparadorConfiguracion->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(18)),
+				static_cast<System::Int32>(static_cast<System::Byte>(28)),
+				static_cast<System::Int32>(static_cast<System::Byte>(28)));
+			this->panelSeparadorConfiguracion->Location = System::Drawing::Point(24, 664);
+			this->panelSeparadorConfiguracion->Name = L"panelSeparadorConfiguracion";
+			this->panelSeparadorConfiguracion->Size = System::Drawing::Size(192, 1);
+			this->panelSeparadorConfiguracion->TabIndex = 11;
 			// 
 			// pictureBoxMarca
 			// 
 			this->pictureBoxMarca->BackColor = System::Drawing::Color::Transparent;
-			this->pictureBoxMarca->Location = System::Drawing::Point(36, 12);
+			this->pictureBoxMarca->Location = System::Drawing::Point(34, 14);
 			this->pictureBoxMarca->Name = L"pictureBoxMarca";
-			this->pictureBoxMarca->Size = System::Drawing::Size(168, 90);
+			this->pictureBoxMarca->Size = System::Drawing::Size(172, 86);
 			this->pictureBoxMarca->SizeMode = System::Windows::Forms::PictureBoxSizeMode::Zoom;
 			this->pictureBoxMarca->TabIndex = 11;
 			this->pictureBoxMarca->TabStop = false;
@@ -445,7 +547,7 @@ namespace UPlayTF {
 			this->labelUsuario->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(180)),
 				static_cast<System::Int32>(static_cast<System::Byte>(188)),
 				static_cast<System::Int32>(static_cast<System::Byte>(188)));
-			this->labelUsuario->Location = System::Drawing::Point(24, 640);
+			this->labelUsuario->Location = System::Drawing::Point(24, 748);
 			this->labelUsuario->Name = L"labelUsuario";
 			this->labelUsuario->Size = System::Drawing::Size(110, 20);
 			this->labelUsuario->TabIndex = 10;
@@ -462,44 +564,45 @@ namespace UPlayTF {
 			this->labelMarca->Name = L"labelMarca";
 			this->labelMarca->Size = System::Drawing::Size(180, 32);
 			this->labelMarca->TabIndex = 9;
-			this->labelMarca->Text = L"UPlay TF";
+			this->labelMarca->Text = L"UPlay";
 			this->labelMarca->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			// 
 			// buttonInicio
 			// 
-			this->buttonInicio->Location = System::Drawing::Point(16, 116);
+			this->buttonInicio->Location = System::Drawing::Point(16, 126);
 			// 
 			// buttonBuscar
 			// 
-			this->buttonBuscar->Location = System::Drawing::Point(16, 166);
+			this->buttonBuscar->Location = System::Drawing::Point(16, 178);
 			// 
 			// buttonCatalogo
 			// 
-			this->buttonCatalogo->Location = System::Drawing::Point(16, 216);
+			this->buttonCatalogo->Location = System::Drawing::Point(16, 230);
 			// 
 			// buttonBiblioteca
 			// 
-			this->buttonBiblioteca->Location = System::Drawing::Point(16, 266);
+			this->buttonBiblioteca->Location = System::Drawing::Point(16, 282);
 			// 
 			// buttonPlaylists
 			// 
-			this->buttonPlaylists->Location = System::Drawing::Point(16, 316);
+			this->buttonPlaylists->Location = System::Drawing::Point(16, 334);
 			// 
 			// buttonFavoritos
 			// 
-			this->buttonFavoritos->Location = System::Drawing::Point(16, 366);
+			this->buttonFavoritos->Location = System::Drawing::Point(16, 386);
 			// 
 			// buttonRanking
 			// 
-			this->buttonRanking->Location = System::Drawing::Point(16, 416);
+			this->buttonRanking->Location = System::Drawing::Point(16, 438);
 			// 
 			// buttonRecomendaciones
 			// 
-			this->buttonRecomendaciones->Location = System::Drawing::Point(16, 466);
+			this->buttonRecomendaciones->Location = System::Drawing::Point(16, 490);
 			// 
 			// buttonConfiguracion
 			// 
-			this->buttonConfiguracion->Location = System::Drawing::Point(16, 516);
+			this->buttonConfiguracion->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left | System::Windows::Forms::AnchorStyles::Right);
+			this->buttonConfiguracion->Location = System::Drawing::Point(16, 682);
 			// 
 			// panelContenido
 			// 
@@ -511,7 +614,7 @@ namespace UPlayTF {
 			this->panelContenido->Location = System::Drawing::Point(240, 0);
 			this->panelContenido->Name = L"panelContenido";
 			this->panelContenido->Padding = System::Windows::Forms::Padding(32, 28, 32, 24);
-			this->panelContenido->Size = System::Drawing::Size(1040, 628);
+			this->panelContenido->Size = System::Drawing::Size(1160, 708);
 			this->panelContenido->TabIndex = 1;
 			// 
 			// panelReproductor
@@ -519,25 +622,108 @@ namespace UPlayTF {
 			this->panelReproductor->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(24)),
 				static_cast<System::Int32>(static_cast<System::Byte>(32)),
 				static_cast<System::Int32>(static_cast<System::Byte>(32)));
+			this->panelReproductor->Controls->Add(this->pictureBoxPortadaReproductor);
+			this->panelReproductor->Controls->Add(this->labelColaReproductor);
+			this->panelReproductor->Controls->Add(this->buttonFavoritoReproductor);
+			this->panelReproductor->Controls->Add(this->labelDuracionTotalReproductor);
+			this->panelReproductor->Controls->Add(this->labelTiempoActualReproductor);
 			this->panelReproductor->Controls->Add(this->progressBarReproduccion);
 			this->panelReproductor->Controls->Add(this->buttonSiguiente);
 			this->panelReproductor->Controls->Add(this->buttonPlayPause);
+			this->panelReproductor->Controls->Add(this->labelDetalleReproductor);
 			this->panelReproductor->Controls->Add(this->labelEstadoReproductor);
 			this->panelReproductor->Dock = System::Windows::Forms::DockStyle::Bottom;
-			this->panelReproductor->Location = System::Drawing::Point(240, 628);
+			this->panelReproductor->Location = System::Drawing::Point(240, 708);
 			this->panelReproductor->Name = L"panelReproductor";
-			this->panelReproductor->Size = System::Drawing::Size(1040, 92);
+			this->panelReproductor->Size = System::Drawing::Size(1160, 96);
 			this->panelReproductor->TabIndex = 2;
+			// 
+			// pictureBoxPortadaReproductor
+			// 
+			this->pictureBoxPortadaReproductor->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(11)),
+				static_cast<System::Int32>(static_cast<System::Byte>(15)),
+				static_cast<System::Int32>(static_cast<System::Byte>(16)));
+			this->pictureBoxPortadaReproductor->Location = System::Drawing::Point(18, 13);
+			this->pictureBoxPortadaReproductor->Name = L"pictureBoxPortadaReproductor";
+			this->pictureBoxPortadaReproductor->Size = System::Drawing::Size(68, 68);
+			this->pictureBoxPortadaReproductor->SizeMode = System::Windows::Forms::PictureBoxSizeMode::Zoom;
+			this->pictureBoxPortadaReproductor->TabIndex = 4;
+			this->pictureBoxPortadaReproductor->TabStop = false;
+			// 
+			// labelColaReproductor
+			// 
+			this->labelColaReproductor->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top
+				| System::Windows::Forms::AnchorStyles::Right));
+			this->labelColaReproductor->Font = (gcnew System::Drawing::Font(L"Segoe UI", 9.5F));
+			this->labelColaReproductor->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(182)),
+				static_cast<System::Int32>(static_cast<System::Byte>(190)),
+				static_cast<System::Int32>(static_cast<System::Byte>(190)));
+			this->labelColaReproductor->Location = System::Drawing::Point(878, 61);
+			this->labelColaReproductor->Name = L"labelColaReproductor";
+			this->labelColaReproductor->Size = System::Drawing::Size(262, 18);
+			this->labelColaReproductor->TabIndex = 9;
+			this->labelColaReproductor->Text = L"Cola: 0";
+			this->labelColaReproductor->TextAlign = System::Drawing::ContentAlignment::MiddleLeft;
+			this->labelColaReproductor->Visible = false;
+			// 
+			// buttonFavoritoReproductor
+			// 
+			this->buttonFavoritoReproductor->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top
+				| System::Windows::Forms::AnchorStyles::Right));
+			this->buttonFavoritoReproductor->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(11)),
+				static_cast<System::Int32>(static_cast<System::Byte>(15)),
+				static_cast<System::Int32>(static_cast<System::Byte>(16)));
+			this->buttonFavoritoReproductor->Enabled = false;
+			this->buttonFavoritoReproductor->FlatAppearance->BorderSize = 0;
+			this->buttonFavoritoReproductor->Font = (gcnew System::Drawing::Font(L"Segoe UI Symbol", 14.25F));
+			this->buttonFavoritoReproductor->FlatStyle = System::Windows::Forms::FlatStyle::Flat;
+			this->buttonFavoritoReproductor->ForeColor = System::Drawing::Color::White;
+			this->buttonFavoritoReproductor->Location = System::Drawing::Point(978, 14);
+			this->buttonFavoritoReproductor->Margin = System::Windows::Forms::Padding(0);
+			this->buttonFavoritoReproductor->Name = L"buttonFavoritoReproductor";
+			this->buttonFavoritoReproductor->Padding = System::Windows::Forms::Padding(0);
+			this->buttonFavoritoReproductor->Size = System::Drawing::Size(46, 40);
+			this->buttonFavoritoReproductor->TabIndex = 8;
+			this->buttonFavoritoReproductor->Text = L"\u2661";
+			this->buttonFavoritoReproductor->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
+			this->buttonFavoritoReproductor->UseVisualStyleBackColor = false;
+			this->buttonFavoritoReproductor->Click += gcnew System::EventHandler(this, &MainForm::buttonFavoritoReproductor_Click);
+			// 
+			// labelDuracionTotalReproductor
+			// 
+			this->labelDuracionTotalReproductor->Font = (gcnew System::Drawing::Font(L"Segoe UI", 9.5F));
+			this->labelDuracionTotalReproductor->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(214)),
+				static_cast<System::Int32>(static_cast<System::Byte>(222)),
+				static_cast<System::Int32>(static_cast<System::Byte>(222)));
+			this->labelDuracionTotalReproductor->Location = System::Drawing::Point(792, 18);
+			this->labelDuracionTotalReproductor->Name = L"labelDuracionTotalReproductor";
+			this->labelDuracionTotalReproductor->Size = System::Drawing::Size(54, 18);
+			this->labelDuracionTotalReproductor->TabIndex = 7;
+			this->labelDuracionTotalReproductor->Text = L"00:00";
+			this->labelDuracionTotalReproductor->TextAlign = System::Drawing::ContentAlignment::MiddleLeft;
+			// 
+			// labelTiempoActualReproductor
+			// 
+			this->labelTiempoActualReproductor->Font = (gcnew System::Drawing::Font(L"Segoe UI", 9.5F));
+			this->labelTiempoActualReproductor->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(214)),
+				static_cast<System::Int32>(static_cast<System::Byte>(222)),
+				static_cast<System::Int32>(static_cast<System::Byte>(222)));
+			this->labelTiempoActualReproductor->Location = System::Drawing::Point(388, 18);
+			this->labelTiempoActualReproductor->Name = L"labelTiempoActualReproductor";
+			this->labelTiempoActualReproductor->Size = System::Drawing::Size(54, 18);
+			this->labelTiempoActualReproductor->TabIndex = 6;
+			this->labelTiempoActualReproductor->Text = L"00:00";
+			this->labelTiempoActualReproductor->TextAlign = System::Drawing::ContentAlignment::MiddleRight;
 			// 
 			// progressBarReproduccion
 			// 
 			this->progressBarReproduccion->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(0)),
 				static_cast<System::Int32>(static_cast<System::Byte>(245)),
 				static_cast<System::Int32>(static_cast<System::Byte>(200)));
-			this->progressBarReproduccion->Location = System::Drawing::Point(32, 53);
+			this->progressBarReproduccion->Location = System::Drawing::Point(452, 21);
 			this->progressBarReproduccion->Maximum = 100;
 			this->progressBarReproduccion->Name = L"progressBarReproduccion";
-			this->progressBarReproduccion->Size = System::Drawing::Size(698, 12);
+			this->progressBarReproduccion->Size = System::Drawing::Size(330, 14);
 			this->progressBarReproduccion->Style = System::Windows::Forms::ProgressBarStyle::Continuous;
 			this->progressBarReproduccion->TabIndex = 3;
 			this->progressBarReproduccion->Value = 0;
@@ -547,14 +733,20 @@ namespace UPlayTF {
 			this->buttonSiguiente->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(11)),
 				static_cast<System::Int32>(static_cast<System::Byte>(15)),
 				static_cast<System::Int32>(static_cast<System::Byte>(16)));
+			this->buttonSiguiente->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top
+				| System::Windows::Forms::AnchorStyles::Right));
 			this->buttonSiguiente->FlatAppearance->BorderSize = 0;
+			this->buttonSiguiente->Font = (gcnew System::Drawing::Font(L"Segoe UI Symbol", 14.25F));
 			this->buttonSiguiente->FlatStyle = System::Windows::Forms::FlatStyle::Flat;
 			this->buttonSiguiente->ForeColor = System::Drawing::Color::White;
-			this->buttonSiguiente->Location = System::Drawing::Point(874, 25);
+			this->buttonSiguiente->Location = System::Drawing::Point(926, 14);
+			this->buttonSiguiente->Margin = System::Windows::Forms::Padding(0);
 			this->buttonSiguiente->Name = L"buttonSiguiente";
-			this->buttonSiguiente->Size = System::Drawing::Size(128, 40);
+			this->buttonSiguiente->Padding = System::Windows::Forms::Padding(0);
+			this->buttonSiguiente->Size = System::Drawing::Size(46, 40);
 			this->buttonSiguiente->TabIndex = 2;
-			this->buttonSiguiente->Text = L"Siguiente";
+			this->buttonSiguiente->Text = L"\u23ED";
+			this->buttonSiguiente->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			this->buttonSiguiente->UseVisualStyleBackColor = false;
 			this->buttonSiguiente->Click += gcnew System::EventHandler(this, &MainForm::buttonSiguiente_Click);
 			// 
@@ -563,26 +755,46 @@ namespace UPlayTF {
 			this->buttonPlayPause->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(0)),
 				static_cast<System::Int32>(static_cast<System::Byte>(245)),
 				static_cast<System::Int32>(static_cast<System::Byte>(200)));
+			this->buttonPlayPause->Anchor = static_cast<System::Windows::Forms::AnchorStyles>((System::Windows::Forms::AnchorStyles::Top
+				| System::Windows::Forms::AnchorStyles::Right));
 			this->buttonPlayPause->FlatAppearance->BorderSize = 0;
+			this->buttonPlayPause->Font = (gcnew System::Drawing::Font(L"Segoe UI Symbol", 14.25F));
 			this->buttonPlayPause->FlatStyle = System::Windows::Forms::FlatStyle::Flat;
 			this->buttonPlayPause->ForeColor = System::Drawing::Color::Black;
-			this->buttonPlayPause->Location = System::Drawing::Point(744, 25);
+			this->buttonPlayPause->Location = System::Drawing::Point(874, 14);
+			this->buttonPlayPause->Margin = System::Windows::Forms::Padding(0);
 			this->buttonPlayPause->Name = L"buttonPlayPause";
-			this->buttonPlayPause->Size = System::Drawing::Size(116, 40);
+			this->buttonPlayPause->Padding = System::Windows::Forms::Padding(0);
+			this->buttonPlayPause->Size = System::Drawing::Size(46, 40);
 			this->buttonPlayPause->TabIndex = 1;
-			this->buttonPlayPause->Text = L"Play";
+			this->buttonPlayPause->Text = L"\u25B6";
+			this->buttonPlayPause->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			this->buttonPlayPause->UseVisualStyleBackColor = false;
 			this->buttonPlayPause->Click += gcnew System::EventHandler(this, &MainForm::buttonPlayPause_Click);
 			// 
 			// labelEstadoReproductor
 			// 
-			this->labelEstadoReproductor->AutoSize = true;
+			this->labelEstadoReproductor->AutoEllipsis = true;
+			this->labelEstadoReproductor->Font = (gcnew System::Drawing::Font(L"Segoe UI Semibold", 11));
 			this->labelEstadoReproductor->ForeColor = System::Drawing::Color::White;
-			this->labelEstadoReproductor->Location = System::Drawing::Point(28, 22);
+			this->labelEstadoReproductor->Location = System::Drawing::Point(100, 14);
 			this->labelEstadoReproductor->Name = L"labelEstadoReproductor";
-			this->labelEstadoReproductor->Size = System::Drawing::Size(199, 20);
+			this->labelEstadoReproductor->Size = System::Drawing::Size(272, 22);
 			this->labelEstadoReproductor->TabIndex = 0;
 			this->labelEstadoReproductor->Text = L"No hay cancion reproduciendose";
+			// 
+			// labelDetalleReproductor
+			// 
+			this->labelDetalleReproductor->AutoEllipsis = true;
+			this->labelDetalleReproductor->Font = (gcnew System::Drawing::Font(L"Segoe UI", 9.5F));
+			this->labelDetalleReproductor->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(182)),
+				static_cast<System::Int32>(static_cast<System::Byte>(190)),
+				static_cast<System::Int32>(static_cast<System::Byte>(190)));
+			this->labelDetalleReproductor->Location = System::Drawing::Point(100, 40);
+			this->labelDetalleReproductor->Name = L"labelDetalleReproductor";
+			this->labelDetalleReproductor->Size = System::Drawing::Size(272, 20);
+			this->labelDetalleReproductor->TabIndex = 5;
+			this->labelDetalleReproductor->Text = L"Selecciona una cancion para comenzar";
 			// 
 			// timerReproduccion
 			// 
@@ -596,12 +808,12 @@ namespace UPlayTF {
 			this->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(11)),
 				static_cast<System::Int32>(static_cast<System::Byte>(15)),
 				static_cast<System::Int32>(static_cast<System::Byte>(16)));
-			this->ClientSize = System::Drawing::Size(1280, 720);
+			this->ClientSize = System::Drawing::Size(1400, 800);
 			this->Controls->Add(this->panelContenido);
 			this->Controls->Add(this->panelReproductor);
 			this->Controls->Add(this->panelSidebar);
 			this->Font = (gcnew System::Drawing::Font(L"Segoe UI", 11));
-			this->MinimumSize = System::Drawing::Size(1180, 720);
+			this->MinimumSize = System::Drawing::Size(1200, 720);
 			this->Name = L"MainForm";
 			this->StartPosition = System::Windows::Forms::FormStartPosition::CenterScreen;
 			this->Text = L"UPlay";
