@@ -88,7 +88,12 @@ private:
 		const string& codigoBase,
 		const string& motivoBase,
 		int bonoBase);
-	ListaSimple<RecomendacionCancion> ordenarYLimitarRecomendaciones(const ListaSimple<RecomendacionCancion>& recomendaciones, int limite, bool priorizarPocoReproducidas);
+	ListaSimple<RecomendacionCancion> ordenarYLimitarRecomendaciones(
+		const ListaSimple<RecomendacionCancion>& recomendaciones,
+		int limite,
+		bool priorizarPocoReproducidas,
+		const ListaSimple<string>* codigosRecientes = nullptr,
+		bool evitarFavoritas = false);
 	Cancion* buscarCancionPorCodigoInterno(const string& codigo);
 	Cancion* buscarCancionPorTituloInterno(const string& titulo);
 	Playlist* buscarPlaylistPorCodigoInterno(const string& codigo);
@@ -147,9 +152,12 @@ public:
 	ListaSimple<RecomendacionCancion> obtenerRecomendacionesPorHistorial(int limite);
 	ListaSimple<RecomendacionCancion> obtenerRecomendacionesGenerales(int limite);
 	ListaSimple<RecomendacionCancion> obtenerRecomendacionesDescubrimiento(int limite);
+	bool recomendacionesNecesitanActualizacion() const;
+	void marcarRecomendacionesActualizadas();
 	bool crearPlaylist(const string& nombre, const string& descripcion);
 	Playlist* buscarPlaylistPorCodigo(const string& codigo);
 	Playlist* buscarPlaylistPorNombre(const string& nombre);
+	bool eliminarPlaylist(const string& codigoPlaylist);
 	bool agregarCancionAPlaylist(const string& codigoPlaylist, const string& codigoCancion);
 	bool quitarCancionDePlaylist(const string& codigoPlaylist, const string& codigoCancion);
 	ListaDoble<Cancion>* obtenerCancionesDePlaylist(const string& codigoPlaylist);

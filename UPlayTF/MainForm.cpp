@@ -1,4 +1,4 @@
-#include "MainForm.h"
+﻿#include "MainForm.h"
 
 #include <msclr/marshal_cppstd.h>
 
@@ -105,7 +105,7 @@ namespace UPlayTF {
 
 		this->gestor = new GestorMusical();
 		this->gestor->cargarDatosIniciales();
-		this->labelUsuario->Text = convertirAStringClr(this->gestor->obtenerUsuarioActivo().getNombreVisible());
+		this->labelUsuario->Text = L"Edson Mendiolaza";
 	}
 
 	void MainForm::configurarEstiloBase()
@@ -188,6 +188,10 @@ namespace UPlayTF {
 		{
 			nombreArchivo = L"1989.png";
 		}
+		else if (albumNormalizado == L"a night at the opera" || albumNormalizado == L"a night at the opera")
+		{
+			nombreArchivo = L"a_night_at_the_opera.png";
+		}
 		else if (albumNormalizado == L"after hours")
 		{
 			nombreArchivo = L"after_hours.png";
@@ -199,6 +203,10 @@ namespace UPlayTF {
 		else if (albumNormalizado == L"big bang")
 		{
 			nombreArchivo = L"big_bang.png";
+		}
+		else if (albumNormalizado == L"cancion animal")
+		{
+			nombreArchivo = L"cancion_animal.png";
 		}
 		else if (albumNormalizado == L"divide")
 		{
@@ -401,6 +409,11 @@ namespace UPlayTF {
 		return estaReproduciendo ? L"\u23F8" : L"\u25B6";
 	}
 
+	String^ MainForm::obtenerTextoAnterior()
+	{
+		return L"\u23EE";
+	}
+
 	String^ MainForm::obtenerTextoSiguiente()
 	{
 		return L"\u23ED";
@@ -536,6 +549,17 @@ namespace UPlayTF {
 			const bool hayCancionesDisponibles = this->gestor != nullptr && this->gestor->obtenerCanciones().contar() > 0;
 			this->buttonSiguiente->Enabled = hayCancionesDisponibles;
 			this->buttonSiguiente->Text = obtenerTextoSiguiente();
+		}
+
+		if (this->buttonAnterior != nullptr)
+		{
+			const bool hayAnterior = this->gestor != nullptr
+				&& this->gestor->existeCancionActual()
+				&& this->historialNavegacionSesion != nullptr
+				&& this->indiceHistorialNavegacionSesion > 0
+				&& this->indiceHistorialNavegacionSesion < this->historialNavegacionSesion->Count;
+			this->buttonAnterior->Enabled = hayAnterior;
+			this->buttonAnterior->Text = obtenerTextoAnterior();
 		}
 	}
 
@@ -804,10 +828,96 @@ namespace UPlayTF {
 		return std::string();
 	}
 
+	void MainForm::registrarCancionEnHistorialNavegacion(const std::string& codigo)
+	{
+		if (this->historialNavegacionSesion == nullptr || codigo.empty())
+		{
+			return;
+		}
+
+		while (this->historialNavegacionSesion->Count - 1 > this->indiceHistorialNavegacionSesion)
+		{
+			this->historialNavegacionSesion->RemoveAt(this->historialNavegacionSesion->Count - 1);
+		}
+
+		this->historialNavegacionSesion->Add(convertirAStringClr(codigo));
+		this->indiceHistorialNavegacionSesion = this->historialNavegacionSesion->Count - 1;
+	}
+
+	bool MainForm::finalizarReproduccionActual(bool registrarEnHistorialNavegacion, bool reiniciarContextoSiguiente, bool registrarComoSugerida)
+	{
+		if (this->gestor == nullptr || !this->gestor->existeCancionActual())
+		{
+			return false;
+		}
+
+		const Cancion cancionActual = this->gestor->obtenerCancionActual();
+		if (cancionActual.getCodigo().empty())
+		{
+			return false;
+		}
+
+		if (registrarEnHistorialNavegacion)
+		{
+			registrarCancionEnHistorialNavegacion(cancionActual.getCodigo());
+		}
+
+		if (registrarComoSugerida)
+		{
+			registrarCancionSugeridaInterna(cancionActual);
+		}
+		else if (reiniciarContextoSiguiente)
+		{
+			reiniciarContextoSiguienteInterno();
+		}
+
+		iniciarReproduccionActual();
+		actualizarPantallasCanciones();
+		return true;
+	}
+
+	bool MainForm::reproducirAnteriorDisponible(bool mostrarMensajeSiNoHay)
+	{
+		if (this->gestor == nullptr
+			|| !this->gestor->existeCancionActual()
+			|| this->historialNavegacionSesion == nullptr
+			|| this->indiceHistorialNavegacionSesion <= 0
+			|| this->indiceHistorialNavegacionSesion >= this->historialNavegacionSesion->Count)
+		{
+			if (mostrarMensajeSiNoHay)
+			{
+				mostrarToast(L"No hay cancion anterior.");
+			}
+			return false;
+		}
+
+		const int indiceAnterior = this->indiceHistorialNavegacionSesion - 1;
+		String^ codigoAnteriorClr = this->historialNavegacionSesion[indiceAnterior];
+		const std::string codigoAnterior = convertirAStdString(codigoAnteriorClr);
+		if (codigoAnterior.empty())
+		{
+			if (mostrarMensajeSiNoHay)
+			{
+				mostrarToast(L"No hay cancion anterior.");
+			}
+			return false;
+		}
+
+		if (!this->gestor->reproducirCancionPorCodigo(codigoAnterior))
+		{
+			if (mostrarMensajeSiNoHay)
+			{
+				mostrarToast(L"No hay cancion anterior.");
+			}
+			return false;
+		}
+
+		this->indiceHistorialNavegacionSesion = indiceAnterior;
+		return finalizarReproduccionActual(false, true, false);
+	}
+
 	bool MainForm::reproducirSiguienteDisponible(bool mostrarMensajeSiNoHay)
 	{
-		(void)mostrarMensajeSiNoHay;
-
 		if (this->gestor == nullptr)
 		{
 			return false;
@@ -815,19 +925,32 @@ namespace UPlayTF {
 
 		if (this->gestor->contarCola() > 0 && this->gestor->reproducirSiguienteEnCola())
 		{
-			reiniciarContextoSiguienteInterno();
-			iniciarReproduccionActual();
-			actualizarPantallasCanciones();
-			return true;
+			return finalizarReproduccionActual(true, true, false);
+		}
+
+		if (this->historialNavegacionSesion != nullptr
+			&& this->indiceHistorialNavegacionSesion >= 0
+			&& this->indiceHistorialNavegacionSesion < this->historialNavegacionSesion->Count - 1)
+		{
+			const int indiceSiguiente = this->indiceHistorialNavegacionSesion + 1;
+			String^ codigoSiguienteClr = this->historialNavegacionSesion[indiceSiguiente];
+			const std::string codigoSiguiente = convertirAStdString(codigoSiguienteClr);
+			if (!codigoSiguiente.empty() && this->gestor->reproducirCancionPorCodigo(codigoSiguiente))
+			{
+				this->indiceHistorialNavegacionSesion = indiceSiguiente;
+				return finalizarReproduccionActual(false, true, false);
+			}
 		}
 
 		const std::string codigoSugerido = obtenerCodigoSiguienteSugerido();
 		if (!codigoSugerido.empty() && this->gestor->reproducirCancionPorCodigo(codigoSugerido))
 		{
-			registrarCancionSugeridaInterna(this->gestor->obtenerCancionActual());
-			iniciarReproduccionActual();
-			actualizarPantallasCanciones();
-			return true;
+			return finalizarReproduccionActual(true, false, true);
+		}
+
+		if (mostrarMensajeSiNoHay)
+		{
+			mostrarToast(L"No hay mas canciones disponibles.");
 		}
 
 		return false;
@@ -835,8 +958,6 @@ namespace UPlayTF {
 
 	void MainForm::actualizarPantallasCanciones()
 	{
-		invalidarCacheRecomendaciones();
-
 		if (this->dataGridViewCatalogo != nullptr)
 		{
 			cargarCatalogoEnTabla(obtenerTextoSeguro(this->textBoxBusquedaCatalogo));
@@ -1022,6 +1143,7 @@ namespace UPlayTF {
 		this->labelEstadoCancionesPlaylist = nullptr;
 		this->buttonReproducirCancionPlaylist = nullptr;
 		this->buttonQuitarCancionPlaylist = nullptr;
+		this->buttonEliminarPlaylist = nullptr;
 		this->buttonAgregarColaPlaylist = nullptr;
 		this->buttonAbrirAgregarCancionesPlaylist = nullptr;
 		this->comboBoxOrdenPlaylist = nullptr;
@@ -1121,6 +1243,63 @@ namespace UPlayTF {
 			this->progressBarReproduccion->Value = this->duracionActual;
 		}
 		actualizarTiempoReproductor();
+	}
+
+	void MainForm::mostrarToast(String^ mensaje)
+	{
+		if (this->panelToast == nullptr || this->labelToast == nullptr)
+		{
+			return;
+		}
+
+		this->labelToast->Text = String::IsNullOrWhiteSpace(mensaje) ? L"Notificacion" : mensaje;
+		actualizarPosicionToast();
+		this->panelToast->Visible = true;
+		this->panelToast->BringToFront();
+
+		if (this->timerToast != nullptr)
+		{
+			this->timerToast->Stop();
+			this->timerToast->Start();
+		}
+	}
+
+	void MainForm::ocultarToast()
+	{
+		if (this->timerToast != nullptr)
+		{
+			this->timerToast->Stop();
+		}
+
+		if (this->panelToast != nullptr)
+		{
+			this->panelToast->Visible = false;
+		}
+	}
+
+	void MainForm::actualizarPosicionToast()
+	{
+		if (this->panelToast == nullptr)
+		{
+			return;
+		}
+
+		int referenciaX = this->ClientSize.Width;
+		int referenciaY = this->ClientSize.Height;
+		int margenDerecho = 28;
+		int margenInferior = 18;
+
+		if (this->panelContenido != nullptr)
+		{
+			referenciaX = this->panelContenido->Left + this->panelContenido->Width;
+			referenciaY = this->panelContenido->Top + this->panelContenido->Height;
+			margenDerecho = 26;
+			margenInferior = 20;
+		}
+
+		int posicionX = Math::Max(12, referenciaX - this->panelToast->Width - margenDerecho);
+		int posicionY = Math::Max(12, referenciaY - this->panelToast->Height - margenInferior);
+		this->panelToast->Location = Point(posicionX, posicionY);
 	}
 
 	void MainForm::actualizarEstadoBusqueda(String^ mensaje)
@@ -1854,9 +2033,13 @@ namespace UPlayTF {
 		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesHash(filtro);
 		poblarTablaCanciones(this->dataGridViewBuscar, resultados);
 
-		String^ textoBuscado = convertirAStringClr(filtro);
-		String^ cantidadTexto = resultados.contar() == 1 ? L"1 cancion" : System::Convert::ToString(resultados.contar()) + L" canciones";
-		actualizarEstadoBusqueda(L"Indice hash activo. Resultados para: \"" + textoBuscado + L"\" (" + cantidadTexto + L")");
+		if (resultados.contar() == 0)
+		{
+			actualizarEstadoBusqueda(L"No se encontraron resultados para: " + convertirAStringClr(filtro));
+			return;
+		}
+
+		actualizarEstadoBusqueda(L"Resultados encontrados: " + System::Convert::ToString(resultados.contar()));
 	}
 
 	void MainForm::cargarRankingEnTabla()
@@ -2361,6 +2544,11 @@ namespace UPlayTF {
 
 		const int limite = 8;
 		ListaSimple<::RecomendacionCancion> recomendaciones;
+		const bool recomendacionesDesactualizadas = this->gestor->recomendacionesNecesitanActualizacion();
+		if (recomendacionesDesactualizadas)
+		{
+			invalidarCacheRecomendaciones();
+		}
 		actualizarFiltroRecomendacionesVisual();
 		bool necesitaCalculo = false;
 		String^ mensaje = L"Para ti";
@@ -2413,6 +2601,10 @@ namespace UPlayTF {
 		}
 
 		cargarRecomendacionesEnTabla(recomendaciones, mensaje);
+		if (recomendacionesDesactualizadas)
+		{
+			this->gestor->marcarRecomendacionesActualizadas();
+		}
 		this->Cursor = cursorAnterior;
 	}
 
@@ -3026,10 +3218,70 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionPorCodigo(codigo))
 		{
-			reiniciarContextoSiguienteInterno();
-			iniciarReproduccionActual();
-			actualizarPantallasCanciones();
+			finalizarReproduccionActual(true, true, false);
 		}
+	}
+
+	bool MainForm::actualizarFavoritoEnTablaPorCodigo(DataGridView^ tabla, const std::string& codigo, bool esFavorita, bool seleccionarFila)
+	{
+		if (tabla == nullptr || codigo.empty() || !tabla->Columns->Contains(L"colCodigo") || !tabla->Columns->Contains(L"colFavorito"))
+		{
+			return false;
+		}
+
+		String^ codigoClr = convertirAStringClr(codigo);
+		for (int indice = 0; indice < tabla->Rows->Count; ++indice)
+		{
+			DataGridViewRow^ fila = tabla->Rows[indice];
+			if (fila == nullptr || fila->IsNewRow)
+			{
+				continue;
+			}
+
+			Object^ valorCodigo = fila->Cells[L"colCodigo"]->Value;
+			String^ codigoFila = valorCodigo == nullptr ? String::Empty : Convert::ToString(valorCodigo);
+			if (!String::Equals(codigoFila, codigoClr, StringComparison::OrdinalIgnoreCase))
+			{
+				continue;
+			}
+
+			fila->Cells[L"colFavorito"]->Value = obtenerTextoFavorito(esFavorita);
+			if (seleccionarFila && fila->Cells[L"colFavorito"]->Visible)
+			{
+				tabla->ClearSelection();
+				fila->Selected = true;
+				tabla->CurrentCell = fila->Cells[L"colFavorito"];
+			}
+
+			tabla->InvalidateRow(indice);
+			return true;
+		}
+
+		return false;
+	}
+
+	void MainForm::sincronizarFavoritoVisualPorCodigo(const std::string& codigo)
+	{
+		if (this->gestor == nullptr || codigo.empty())
+		{
+			return;
+		}
+
+		const bool esFavorita = this->gestor->esFavoritaPorCodigo(codigo);
+
+		actualizarFavoritoEnTablaPorCodigo(this->dataGridViewCatalogo, codigo, esFavorita, false);
+		actualizarFavoritoEnTablaPorCodigo(this->dataGridViewBuscar, codigo, esFavorita, false);
+		actualizarFavoritoEnTablaPorCodigo(this->dataGridViewRanking, codigo, esFavorita, false);
+		actualizarFavoritoEnTablaPorCodigo(this->dataGridViewRecomendaciones, codigo, esFavorita, false);
+		actualizarFavoritoEnTablaPorCodigo(this->dataGridViewCancionesDisponiblesPlaylist, codigo, esFavorita, false);
+		actualizarFavoritoEnTablaPorCodigo(this->dataGridViewCancionesPlaylist, codigo, esFavorita, false);
+
+		if (this->dataGridViewFavoritos != nullptr)
+		{
+			cargarFavoritosEnTabla();
+		}
+
+		actualizarEstadoReproductor();
 	}
 
 	void MainForm::alternarFavoritoSeleccionado(DataGridView^ tabla)
@@ -3048,7 +3300,7 @@ namespace UPlayTF {
 
 		if (this->gestor->alternarFavoritoPorCodigo(codigo))
 		{
-			actualizarPantallasCanciones();
+			sincronizarFavoritoVisualPorCodigo(codigo);
 		}
 	}
 
@@ -3085,14 +3337,9 @@ namespace UPlayTF {
 
 		if (this->gestor->alternarFavoritoPorCodigo(convertirAStdString(codigoClr)))
 		{
-			invalidarCacheRecomendaciones();
 			const bool esFavorita = this->gestor->esFavoritaPorCodigo(convertirAStdString(codigoClr));
-			tabla->Rows[indiceFila]->Cells[indiceColumna]->Value = obtenerTextoFavorito(esFavorita);
-			if (this->gestor->existeCancionActual()
-				&& this->gestor->obtenerCancionActual().getCodigo() == convertirAStdString(codigoClr))
-			{
-				actualizarEstadoReproductor();
-			}
+			actualizarFavoritoEnTablaPorCodigo(tabla, convertirAStdString(codigoClr), esFavorita, true);
+			sincronizarFavoritoVisualPorCodigo(convertirAStdString(codigoClr));
 		}
 
 		return true;
@@ -3122,9 +3369,7 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionDePlaylist(codigoPlaylist, codigoCancion))
 		{
-			reiniciarContextoSiguienteInterno();
-			iniciarReproduccionActual();
-			actualizarPantallasCanciones();
+			finalizarReproduccionActual(true, true, false);
 		}
 	}
 
@@ -3183,9 +3428,7 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionPorCodigo(codigoInicial))
 		{
-			reiniciarContextoSiguienteInterno();
-			iniciarReproduccionActual();
-			actualizarPantallasCanciones();
+			finalizarReproduccionActual(true, true, false);
 		}
 	}
 
@@ -3231,9 +3474,7 @@ namespace UPlayTF {
 
 		if (this->gestor->reproducirCancionDePlaylist(codigoPlaylist, codigoInicial))
 		{
-			reiniciarContextoSiguienteInterno();
-			iniciarReproduccionActual();
-			actualizarPantallasCanciones();
+			finalizarReproduccionActual(true, true, false);
 		}
 	}
 
@@ -3345,7 +3586,7 @@ namespace UPlayTF {
 			}
 
 			actualizarEstadoReproductor();
-			MessageBox::Show(L"Cancion agregada a la cola.", L"UPlay");
+			mostrarToast(L"Cancion agregada a la cola.");
 		}
 	}
 
@@ -3673,27 +3914,15 @@ namespace UPlayTF {
 		actualizarBotonActivo(this->buttonInicio);
 		limpiarPanelContenido();
 
-		String^ nombre = L"Samuel Rodriguez";
-		if (this->gestor != nullptr)
-		{
-			nombre = convertirAStringClr(this->gestor->obtenerUsuarioActivo().getNombreVisible());
-		}
+		String^ nombre = L"Edson Mendiolaza";
 
 		Panel^ encabezado = crearEncabezadoPantalla(
 			L"Bienvenido, " + nombre,
 			L"Tu espacio musical esta listo para seguir escuchando."
 		);
-		encabezado->Height = 138;
+		encabezado->Height = 106;
 
-		Label^ labelResumen = gcnew Label();
-		labelResumen->AutoSize = true;
-		labelResumen->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 10.5f);
-		labelResumen->ForeColor = Color::FromArgb(0, 245, 200);
-		labelResumen->Location = System::Drawing::Point(2, 88);
-
-		int totalCanciones = 0;
 		int totalPlaylists = 0;
-		int totalFavoritos = 0;
 		cli::array<String^>^ lineasRecomendadas = gcnew cli::array<String^>(0);
 		cli::array<String^>^ lineasPlaylists = gcnew cli::array<String^>(0);
 		cli::array<String^>^ lineasTop = gcnew cli::array<String^>(0);
@@ -3701,9 +3930,7 @@ namespace UPlayTF {
 
 		if (this->gestor != nullptr)
 		{
-			totalCanciones = this->gestor->obtenerCanciones().contar();
 			totalPlaylists = this->gestor->contarPlaylists();
-			totalFavoritos = this->gestor->contarFavoritos();
 
 			lineasRecomendadas = gcnew cli::array<String^>(2);
 			lineasRecomendadas[0] = L"Descubre canciones segun tus gustos";
@@ -3740,12 +3967,6 @@ namespace UPlayTF {
 				}
 			}
 		}
-
-		labelResumen->Text =
-			System::Convert::ToString(totalCanciones) + L" canciones | " +
-			System::Convert::ToString(totalPlaylists) + L" playlists | " +
-			System::Convert::ToString(totalFavoritos) + L" favoritos";
-		encabezado->Controls->Add(labelResumen);
 		Panel^ raiz = gcnew Panel();
 		raiz->Dock = DockStyle::Fill;
 
@@ -3836,20 +4057,20 @@ namespace UPlayTF {
 		labelHero->AutoSize = true;
 		labelHero->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 13);
 		labelHero->ForeColor = Color::White;
-		labelHero->Location = System::Drawing::Point(0, 0);
+		labelHero->Location = System::Drawing::Point(22, 0);
 		labelHero->Text = L"Encuentra algo para reproducir";
 
 		Label^ labelAyuda = gcnew Label();
 		labelAyuda->AutoSize = true;
 		labelAyuda->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
 		labelAyuda->ForeColor = Color::FromArgb(190, 198, 198);
-		labelAyuda->Location = System::Drawing::Point(0, 26);
+		labelAyuda->Location = System::Drawing::Point(22, 26);
 		labelAyuda->Text = L"Escribe una idea general y revisa resultados en canciones.";
 
 		Panel^ panelBuscador = gcnew Panel();
 		panelBuscador->BackColor = Color::FromArgb(24, 32, 32);
 		panelBuscador->BorderStyle = BorderStyle::FixedSingle;
-		panelBuscador->Location = System::Drawing::Point(0, 50);
+		panelBuscador->Location = System::Drawing::Point(22, 50);
 		panelBuscador->Size = System::Drawing::Size(420, 38);
 
 		this->textBoxBusquedaGeneral = crearCajaTextoBase();
@@ -3884,11 +4105,11 @@ namespace UPlayTF {
 		panelBuscador->Controls->Add(this->textBoxBusquedaGeneral);
 
 		this->buttonBuscarGeneral = crearBotonAccion(L"Buscar", gcnew System::EventHandler(this, &MainForm::buttonBuscarGeneral_Click), true);
-		this->buttonBuscarGeneral->Location = System::Drawing::Point(438, 50);
+		this->buttonBuscarGeneral->Location = System::Drawing::Point(460, 50);
 		this->buttonBuscarGeneral->Size = System::Drawing::Size(124, 36);
 		this->buttonReproducirBusqueda = nullptr;
 		this->buttonAgregarColaBusqueda = crearBotonAccion(L"Agregar a cola", gcnew System::EventHandler(this, &MainForm::buttonAgregarColaBusqueda_Click), false);
-		this->buttonAgregarColaBusqueda->Location = System::Drawing::Point(576, 50);
+		this->buttonAgregarColaBusqueda->Location = System::Drawing::Point(598, 50);
 		this->buttonAgregarColaBusqueda->Size = System::Drawing::Size(150, 36);
 
 		panelHero->Controls->Add(labelHero);
@@ -4363,11 +4584,17 @@ namespace UPlayTF {
 		this->buttonQuitarCancionPlaylist = crearBotonAccion(L"Quitar", gcnew System::EventHandler(this, &MainForm::buttonQuitarCancionPlaylist_Click), false);
 		estilizarBotonCuidado(this->buttonQuitarCancionPlaylist);
 		this->buttonQuitarCancionPlaylist->Size = System::Drawing::Size(126, 36);
-		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0);
+		this->buttonQuitarCancionPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 12, 0);
+
+		this->buttonEliminarPlaylist = crearBotonAccion(L"Eliminar playlist", gcnew System::EventHandler(this, &MainForm::buttonEliminarPlaylist_Click), false);
+		estilizarBotonCuidado(this->buttonEliminarPlaylist);
+		this->buttonEliminarPlaylist->Size = System::Drawing::Size(170, 36);
+		this->buttonEliminarPlaylist->Margin = System::Windows::Forms::Padding(0);
 
 		flujoAccionesPlaylist->Controls->Add(this->buttonReproducirCancionPlaylist);
 		flujoAccionesPlaylist->Controls->Add(this->buttonAbrirAgregarCancionesPlaylist);
 		flujoAccionesPlaylist->Controls->Add(this->buttonQuitarCancionPlaylist);
+		flujoAccionesPlaylist->Controls->Add(this->buttonEliminarPlaylist);
 		panelAcciones->Controls->Add(flujoAccionesPlaylist);
 
 		this->labelEstadoCancionesPlaylist = gcnew Label();
@@ -4456,7 +4683,7 @@ namespace UPlayTF {
 		this->textBoxFiltroCancionesPlaylist->Dock = DockStyle::Fill;
 		this->textBoxFiltroCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 2, 14, 0);
 
-		this->buttonFiltrarCancionesPlaylist = crearBotonAccion(L"Filtrar", gcnew System::EventHandler(this, &MainForm::buttonFiltrarCancionesPlaylist_Click), true);
+		this->buttonFiltrarCancionesPlaylist = crearBotonAccion(L"Buscar", gcnew System::EventHandler(this, &MainForm::buttonFiltrarCancionesPlaylist_Click), true);
 		this->buttonFiltrarCancionesPlaylist->Dock = DockStyle::Fill;
 		this->buttonFiltrarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 10, 0);
 
@@ -4705,8 +4932,8 @@ namespace UPlayTF {
 
 		Panel^ panelTabs = gcnew Panel();
 		panelTabs->BackColor = Color::Transparent;
-		panelTabs->Location = System::Drawing::Point(14, 16);
-		panelTabs->Size = System::Drawing::Size(520, 44);
+		panelTabs->Location = System::Drawing::Point(14, 10);
+		panelTabs->Size = System::Drawing::Size(372, 44);
 		panelTabs->Anchor = static_cast<AnchorStyles>(AnchorStyles::Left | AnchorStyles::Top);
 
 		this->buttonRecomendadasParaMi = crearBotonAccion(L"Para ti", gcnew System::EventHandler(this, &MainForm::buttonRecomendadasParaMi_Click), true);
@@ -4727,18 +4954,10 @@ namespace UPlayTF {
 		this->buttonDescubrimientoRecomendacion->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.5f);
 		this->buttonDescubrimientoRecomendacion->TextAlign = ContentAlignment::MiddleCenter;
 
-		this->buttonActualizarRecomendaciones = crearBotonAccion(L"Nueva mezcla", gcnew System::EventHandler(this, &MainForm::buttonActualizarRecomendaciones_Click), false);
-		this->buttonActualizarRecomendaciones->AutoSize = false;
-		this->buttonActualizarRecomendaciones->Location = System::Drawing::Point(348, 1);
-		this->buttonActualizarRecomendaciones->Size = System::Drawing::Size(160, 42);
-		this->buttonActualizarRecomendaciones->Margin = System::Windows::Forms::Padding(0);
-		this->buttonActualizarRecomendaciones->Padding = System::Windows::Forms::Padding(0);
-		this->buttonActualizarRecomendaciones->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.5f);
-		this->buttonActualizarRecomendaciones->TextAlign = ContentAlignment::MiddleCenter;
+		this->buttonActualizarRecomendaciones = nullptr;
 
 		panelTabs->Controls->Add(this->buttonRecomendadasParaMi);
 		panelTabs->Controls->Add(this->buttonDescubrimientoRecomendacion);
-		panelTabs->Controls->Add(this->buttonActualizarRecomendaciones);
 		panelFiltros->Controls->Add(panelTabs);
 
 		Panel^ panelEstado = gcnew Panel();
@@ -4786,7 +5005,7 @@ namespace UPlayTF {
 		this->dataGridViewRecomendaciones->Columns[L"colAlbum"]->FillWeight = 15;
 		this->dataGridViewRecomendaciones->Columns[L"colGenero"]->FillWeight = 10;
 		this->dataGridViewRecomendaciones->Columns[L"colDuracion"]->FillWeight = 8;
-		this->dataGridViewRecomendaciones->Columns[L"colReproducciones"]->FillWeight = 12;
+ 		this->dataGridViewRecomendaciones->Columns[L"colReproducciones"]->FillWeight = 12;
 		this->dataGridViewRecomendaciones->Columns[L"colFavorito"]->FillWeight = 7;
 		this->dataGridViewRecomendaciones->Columns[L"colMotivo"]->FillWeight = 22;
 		this->dataGridViewRecomendaciones->Columns[L"colDuracion"]->MinimumWidth = 88;
@@ -4882,6 +5101,11 @@ namespace UPlayTF {
 		}
 	}
 
+	System::Void MainForm::buttonAnterior_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		reproducirAnteriorDisponible(true);
+	}
+
 	System::Void MainForm::buttonSiguiente_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		reproducirSiguienteDesdeCola();
@@ -4902,8 +5126,7 @@ namespace UPlayTF {
 
 		if (this->gestor->alternarFavoritoPorCodigo(cancionActual.getCodigo()))
 		{
-			invalidarCacheRecomendaciones();
-			actualizarPantallasCanciones();
+			sincronizarFavoritoVisualPorCodigo(cancionActual.getCodigo());
 		}
 	}
 
@@ -4967,11 +5190,38 @@ namespace UPlayTF {
 
 	System::Void MainForm::buttonBuscarGeneral_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		cargarBusquedaEnTabla(obtenerTextoSeguro(this->textBoxBusquedaGeneral));
+		if (this->timerBusquedaAutomatica != nullptr)
+		{
+			this->timerBusquedaAutomatica->Stop();
+		}
+
+		const std::string filtro = obtenerTextoSeguro(this->textBoxBusquedaGeneral);
+		if (filtro.empty())
+		{
+			cargarBusquedaEnTabla(std::string());
+			return;
+		}
+
+		if (filtro.length() < 3)
+		{
+			if (this->dataGridViewBuscar != nullptr)
+			{
+				this->dataGridViewBuscar->Rows->Clear();
+			}
+			actualizarEstadoBusqueda(L"Escribe al menos 3 caracteres para buscar.");
+			return;
+		}
+
+		cargarBusquedaEnTabla(filtro);
 	}
 
 	System::Void MainForm::buttonLimpiarGeneral_Click(System::Object^ sender, System::EventArgs^ e)
 	{
+		if (this->timerBusquedaAutomatica != nullptr)
+		{
+			this->timerBusquedaAutomatica->Stop();
+		}
+
 		if (this->textBoxBusquedaGeneral != nullptr)
 		{
 			this->textBoxBusquedaGeneral->Text = String::Empty;
@@ -4999,6 +5249,64 @@ namespace UPlayTF {
 		}
 
 		this->buttonLimpiarGeneral->Visible = !String::IsNullOrWhiteSpace(this->textBoxBusquedaGeneral->Text);
+
+		if (this->timerBusquedaAutomatica != nullptr)
+		{
+			this->timerBusquedaAutomatica->Stop();
+		}
+
+		const std::string filtro = obtenerTextoSeguro(this->textBoxBusquedaGeneral);
+		if (filtro.empty())
+		{
+			cargarBusquedaEnTabla(std::string());
+			return;
+		}
+
+		if (filtro.length() < 3)
+		{
+			if (this->dataGridViewBuscar != nullptr)
+			{
+				this->dataGridViewBuscar->Rows->Clear();
+			}
+			actualizarEstadoBusqueda(L"Escribe al menos 3 caracteres para buscar.");
+			return;
+		}
+
+		if (this->timerBusquedaAutomatica != nullptr)
+		{
+			this->timerBusquedaAutomatica->Start();
+		}
+		else
+		{
+			cargarBusquedaEnTabla(filtro);
+		}
+	}
+
+	System::Void MainForm::timerBusquedaAutomatica_Tick(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->timerBusquedaAutomatica != nullptr)
+		{
+			this->timerBusquedaAutomatica->Stop();
+		}
+
+		const std::string filtro = obtenerTextoSeguro(this->textBoxBusquedaGeneral);
+		if (filtro.empty())
+		{
+			cargarBusquedaEnTabla(std::string());
+			return;
+		}
+
+		if (filtro.length() < 3)
+		{
+			if (this->dataGridViewBuscar != nullptr)
+			{
+				this->dataGridViewBuscar->Rows->Clear();
+			}
+			actualizarEstadoBusqueda(L"Escribe al menos 3 caracteres para buscar.");
+			return;
+		}
+
+		cargarBusquedaEnTabla(filtro);
 	}
 
 	System::Void MainForm::buttonCrearPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
@@ -5042,6 +5350,8 @@ namespace UPlayTF {
 		{
 			cargarCardsPlaylists();
 		}
+
+		mostrarToast(L"Playlist creada correctamente.");
 	}
 
 	System::Void MainForm::buttonFiltrarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
@@ -5105,6 +5415,43 @@ namespace UPlayTF {
 	System::Void MainForm::buttonQuitarCancionPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
 	{
 		quitarCancionDePlaylistSeleccionada();
+	}
+
+	System::Void MainForm::buttonEliminarPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		const std::string codigoPlaylist = obtenerCodigoPlaylistSeleccionada();
+		if (codigoPlaylist.empty())
+		{
+			MessageBox::Show(L"Selecciona una playlist primero.", L"UPlay");
+			return;
+		}
+
+		String^ nombrePlaylist = obtenerNombrePlaylistActiva();
+		Windows::Forms::DialogResult confirmacion = MessageBox::Show(
+			L"Deseas eliminar la playlist \"" + nombrePlaylist + L"\"?",
+			L"UPlay",
+			MessageBoxButtons::YesNo,
+			MessageBoxIcon::Question);
+
+		if (confirmacion != Windows::Forms::DialogResult::Yes)
+		{
+			return;
+		}
+
+		if (!this->gestor->eliminarPlaylist(codigoPlaylist))
+		{
+			MessageBox::Show(L"No se pudo eliminar la playlist seleccionada.", L"UPlay");
+			return;
+		}
+
+		this->codigoPlaylistActiva = String::Empty;
+		mostrarPlaylists();
+		mostrarToast(L"Playlist eliminada.");
 	}
 
 	System::Void MainForm::panelCrearPlaylistFormulario_Resize(System::Object^ sender, System::EventArgs^ e)
@@ -5273,8 +5620,25 @@ namespace UPlayTF {
 		}
 	}
 
+	System::Void MainForm::buttonCerrarToast_Click(System::Object^ sender, System::EventArgs^ e)
+	{
+		ocultarToast();
+	}
+
+	System::Void MainForm::timerToast_Tick(System::Object^ sender, System::EventArgs^ e)
+	{
+		ocultarToast();
+	}
+
+	System::Void MainForm::MainForm_Resize(System::Object^ sender, System::EventArgs^ e)
+	{
+		actualizarPosicionToast();
+	}
+
 	System::Void MainForm::MainForm_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e)
 	{
+		ocultarToast();
+
 		if (this->gestor != nullptr)
 		{
 			this->gestor->guardarDatosEnArchivos();
@@ -5386,3 +5750,4 @@ namespace UPlayTF {
 		aplicarEstiloSidebar(boton, boton == this->botonSidebarActivo, false);
 	}
 }
+

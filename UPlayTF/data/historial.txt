@@ -269,3 +269,161 @@ C017|Out Of The Woods|Taylor Swift|1989|Pop|235|29/06/2026 15:49
 C037|Happier|Ed Sheeran|Divide|Pop|207|29/06/2026 15:49
 C112|Strong|One Direction|Midnight Memories|Pop|188|29/06/2026 15:49
 C024|Love Again|Dua Lipa|Future Nostalgia|Pop|258|29/06/2026 15:49
+C098|Yo Mas Te Adoro|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|214|02/07/2026 13:40
+C104|Debi Suponerlo|Morat|Si Ayer Fuera Hoy|Pop Latino|207|02/07/2026 13:41
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|02/07/2026 22:21
+C072|Pienso En Ti|Alvaro Diaz|Omakase|Urbano|226|02/07/2026 22:21
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|02/07/2026 22:21
+C005|As It Was|Harry Styles|Harry's House|Pop|167|02/07/2026 22:21
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|02/07/2026 22:24
+C081|El Chacal|Mora|Estrella|Urbano|190|02/07/2026 22:26
+C110|Midnight Memories|One Direction|Midnight Memories|Pop|176|02/07/2026 22:28
+C005|As It Was|Harry Styles|Harry's House|Pop|167|02/07/2026 22:31
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|02/07/2026 22:38
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|02/07/2026 22:38
+C013|Viva La Vida|Coldplay|Viva La Vida|Pop|242|02/07/2026 22:38
+C020|Clean|Taylor Swift|1989|Pop|271|02/07/2026 22:38
+C037|Happier|Ed Sheeran|Divide|Pop|207|02/07/2026 22:38
+C047|Profugos|Soda Stereo|Signos|Rock|307|02/07/2026 22:38
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|02/07/2026 22:45
+C071|BIMEL|Alvaro Diaz|Omakase|Urbano|188|02/07/2026 22:45
+C072|Pienso En Ti|Alvaro Diaz|Omakase|Urbano|226|02/07/2026 22:45
+C028|traitor|Olivia Rodrigo|SOUR|Pop Rock|229|02/07/2026 22:45
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|02/07/2026 22:58
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|02/07/2026 22:58
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|02/07/2026 22:58
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|02/07/2026 22:58
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|02/07/2026 22:58
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|02/07/2026 22:58
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|02/07/2026 23:09
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|02/07/2026 23:09
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|02/07/2026 23:09
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|02/07/2026 23:09
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|02/07/2026 23:09
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|02/07/2026 23:09
+C026|Cool|Dua Lipa|Future Nostalgia|Pop|209|02/07/2026 23:10
+C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|232|02/07/2026 23:10
+C069|MDF|Alvaro Diaz|Omakase|Urbano|181|02/07/2026 23:10
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|204|02/07/2026 23:10
+C081|El Chacal|Mora|Estrella|Urbano|190|02/07/2026 23:10
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|204|02/07/2026 23:10
+C069|MDF|Alvaro Diaz|Omakase|Urbano|181|02/07/2026 23:10
+C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|232|02/07/2026 23:10
+C026|Cool|Dua Lipa|Future Nostalgia|Pop|209|02/07/2026 23:10
+C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|232|02/07/2026 23:10
+C026|Cool|Dua Lipa|Future Nostalgia|Pop|209|02/07/2026 23:10
+C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|232|02/07/2026 23:10
+C069|MDF|Alvaro Diaz|Omakase|Urbano|181|02/07/2026 23:10
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|204|02/07/2026 23:10
+C075|Media Luna|Mora|Estrella|Urbano|201|02/07/2026 23:42
+C076|Pasajero|Mora|Estrella|Urbano|214|02/07/2026 23:42
+C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|02/07/2026 23:42
+C252|Cositas|Mora|Estrella|Urbano|204|02/07/2026 23:42
+C253|Faltas Tu|Mora|Estrella|Urbano|221|02/07/2026 23:42
+C251|Modelito|Mora|Estrella|Urbano|196|02/07/2026 23:42
+C251|Modelito|Mora|Estrella|Urbano|196|02/07/2026 23:42
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|02/07/2026 23:42
+C026|Cool|Dua Lipa|Future Nostalgia|Pop|209|02/07/2026 23:42
+C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|232|02/07/2026 23:42
+C069|MDF|Alvaro Diaz|Omakase|Urbano|181|02/07/2026 23:42
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|204|02/07/2026 23:42
+C081|El Chacal|Mora|Estrella|Urbano|190|02/07/2026 23:42
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|211|02/07/2026 23:42
+C098|Yo Mas Te Adoro|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|214|02/07/2026 23:42
+C104|Debi Suponerlo|Morat|Si Ayer Fuera Hoy|Pop Latino|207|02/07/2026 23:42
+C117|Too Young|Louis Tomlinson|Walls|Pop Rock|193|02/07/2026 23:42
+C211|Wasted Time|Eagles|Hotel California|Rock|295|02/07/2026 23:42
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|02/07/2026 23:43
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|02/07/2026 23:43
+C013|Viva La Vida|Coldplay|Viva La Vida|Pop|242|02/07/2026 23:43
+C020|Clean|Taylor Swift|1989|Pop|271|02/07/2026 23:43
+C037|Happier|Ed Sheeran|Divide|Pop|207|02/07/2026 23:43
+C047|Profugos|Soda Stereo|Signos|Rock|307|02/07/2026 23:43
+C075|Media Luna|Mora|Estrella|Urbano|201|02/07/2026 23:43
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|02/07/2026 23:43
+C115|Two Of Us|Louis Tomlinson|Walls|Pop Rock|219|02/07/2026 23:43
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|204|02/07/2026 23:43
+C006|Bohemian Rhapsody|Queen|A Night at the Opera|Rock|354|02/07/2026 23:43
+C007|De Musica Ligera|Soda Stereo|Cancion Animal|Rock|212|02/07/2026 23:43
+C008|Tragos Amargos|Ramon Ayala|Antologia|Regional|223|02/07/2026 23:43
+C204|Cybertruck|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|201|02/07/2026 23:43
+C197|La Corriente|Bad Bunny|Un Verano Sin Ti|Urbano|198|02/07/2026 23:43
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|204|02/07/2026 23:43
+C155|Heartless|The Weeknd|After Hours|Pop|198|02/07/2026 23:43
+C240|Si Ayer Fuera Hoy|Morat|Si Ayer Fuera Hoy|Pop Latino|192|02/07/2026 23:43
+C243|Las Cometas Siempre Vuelan En Agosto|Morat|Si Ayer Fuera Hoy|Pop Latino|251|02/07/2026 23:43
+C022|Physical|Dua Lipa|Future Nostalgia|Pop|193|02/07/2026 23:43
+C214|Try And Love Again|Eagles|Hotel California|Rock|321|02/07/2026 23:43
+C171|Im In Love With My Car|Queen|A Night at the Opera|Rock|185|02/07/2026 23:43
+C185|Entre Canibales|Soda Stereo|Cancion Animal|Rock|276|02/07/2026 23:43
+C171|Im In Love With My Car|Queen|A Night at the Opera|Rock|185|02/07/2026 23:43
+C214|Try And Love Again|Eagles|Hotel California|Rock|321|02/07/2026 23:44
+C022|Physical|Dua Lipa|Future Nostalgia|Pop|193|02/07/2026 23:44
+C243|Las Cometas Siempre Vuelan En Agosto|Morat|Si Ayer Fuera Hoy|Pop Latino|251|02/07/2026 23:44
+C240|Si Ayer Fuera Hoy|Morat|Si Ayer Fuera Hoy|Pop Latino|192|02/07/2026 23:44
+C155|Heartless|The Weeknd|After Hours|Pop|198|02/07/2026 23:44
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|204|02/07/2026 23:44
+C197|La Corriente|Bad Bunny|Un Verano Sin Ti|Urbano|198|02/07/2026 23:44
+C204|Cybertruck|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|201|02/07/2026 23:44
+C008|Tragos Amargos|Ramon Ayala|Antologia|Regional|223|02/07/2026 23:44
+C007|De Musica Ligera|Soda Stereo|Cancion Animal|Rock|212|02/07/2026 23:44
+C006|Bohemian Rhapsody|Queen|A Night at the Opera|Rock|354|02/07/2026 23:44
+C007|De Musica Ligera|Soda Stereo|Cancion Animal|Rock|212|02/07/2026 23:44
+C180|Un Millon De Anos Luz|Soda Stereo|Cancion Animal|Rock|181|02/07/2026 23:44
+C172|Youre My Best Friend|Queen|A Night at the Opera|Rock|171|02/07/2026 23:46
+C184|Hombre Al Agua|Soda Stereo|Cancion Animal|Rock|241|02/07/2026 23:46
+C209|New Kid In Town|Eagles|Hotel California|Rock|305|02/07/2026 23:46
+C173|39|Queen|A Night at the Opera|Rock|210|02/07/2026 23:46
+C221|Habit|Louis Tomlinson|Walls|Pop Rock|231|02/07/2026 23:46
+C173|39|Queen|A Night at the Opera|Rock|210|02/07/2026 23:46
+C221|Habit|Louis Tomlinson|Walls|Pop Rock|231|02/07/2026 23:46
+C025|Hallucinate|Dua Lipa|Future Nostalgia|Pop|208|02/07/2026 23:46
+C122|Bad Blood|Taylor Swift|1989|Pop|211|02/07/2026 23:46
+C128|Good in Bed|Dua Lipa|Future Nostalgia|Pop|219|02/07/2026 23:46
+C026|Cool|Dua Lipa|Future Nostalgia|Pop|209|02/07/2026 23:46
+C155|Heartless|The Weeknd|After Hours|Pop|198|02/07/2026 23:46
+C029|drivers license|Olivia Rodrigo|SOUR|Pop Rock|242|02/07/2026 23:46
+C144|Ill Make It Up To You|Imagine Dragons|Evolve|Pop Rock|262|02/07/2026 23:46
+C028|traitor|Olivia Rodrigo|SOUR|Pop Rock|229|02/07/2026 23:46
+C027|brutal|Olivia Rodrigo|SOUR|Pop Rock|143|02/07/2026 23:46
+C044|Next To Me|Imagine Dragons|Evolve|Pop Rock|230|02/07/2026 23:46
+C037|Happier|Ed Sheeran|Divide|Pop|207|02/07/2026 23:46
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|02/07/2026 23:46
+C096|En Un Solo Dia|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|212|02/07/2026 23:46
+C020|Clean|Taylor Swift|1989|Pop|271|02/07/2026 23:46
+C078|Donde Se Aprende A Querer|Mora|Estrella|Urbano|233|02/07/2026 23:46
+C205|Vou 787|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|214|02/07/2026 23:46
+C149|Alone Again|The Weeknd|After Hours|Pop|250|02/07/2026 23:46
+C128|Good in Bed|Dua Lipa|Future Nostalgia|Pop|219|02/07/2026 23:46
+C121|I Wish You Would|Taylor Swift|1989|Pop|207|02/07/2026 23:46
+C006|Bohemian Rhapsody|Queen|A Night at the Opera|Rock|354|02/07/2026 23:46
+C183|Sueles Dejarme Solo|Soda Stereo|Cancion Animal|Rock|219|02/07/2026 23:46
+C050|En Camino|Soda Stereo|Signos|Rock|235|02/07/2026 23:46
+C023|Break My Heart|Dua Lipa|Future Nostalgia|Pop|222|02/07/2026 23:46
+C050|En Camino|Soda Stereo|Signos|Rock|235|02/07/2026 23:46
+C183|Sueles Dejarme Solo|Soda Stereo|Cancion Animal|Rock|219|02/07/2026 23:46
+C006|Bohemian Rhapsody|Queen|A Night at the Opera|Rock|354|02/07/2026 23:46
+C006|Bohemian Rhapsody|Queen|A Night at the Opera|Rock|354|02/07/2026 23:47
+C006|Bohemian Rhapsody|Queen|A Night at the Opera|Rock|354|02/07/2026 23:48
+C179|En El Septimo Dia|Soda Stereo|Cancion Animal|Rock|173|02/07/2026 23:48
+C182|1990|Soda Stereo|Cancion Animal|Rock|212|02/07/2026 23:49
+C055|Piel De Nopal|Enanitos Verdes|Big Bang|Rock|215|02/07/2026 23:49
+C045|Sin Sobresaltos|Soda Stereo|Signos|Rock|248|02/07/2026 23:49
+C235|Cuanto Me Duele|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|205|02/07/2026 23:49
+C116|We Made It|Louis Tomlinson|Walls|Pop Rock|201|02/07/2026 23:49
+C084|Vista Al Mar|Quevedo|Donde Quiero Estar|Urbano|181|02/07/2026 23:49
+C021|Dont Start Now|Dua Lipa|Future Nostalgia|Pop|183|02/07/2026 23:49
+C166|Daydreaming|Harry Styles|Harry's House|Pop|187|02/07/2026 23:49
+C156|Faith|The Weeknd|After Hours|Pop|283|02/07/2026 23:49
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|02/07/2026 23:49
+C024|Love Again|Dua Lipa|Future Nostalgia|Pop|258|02/07/2026 23:49
+C004|Save Your Tears|The Weeknd|After Hours|Pop|215|02/07/2026 23:49
+C223|Fearless|Louis Tomlinson|Walls|Pop Rock|222|02/07/2026 23:49
+C135|jealousy, jealousy|Olivia Rodrigo|SOUR|Pop Rock|173|02/07/2026 23:49
+C046|El Rito|Soda Stereo|Signos|Rock|256|02/07/2026 23:49
+C215|The Last Resort|Eagles|Hotel California|Rock|448|02/07/2026 23:49
+C022|Physical|Dua Lipa|Future Nostalgia|Pop|193|02/07/2026 23:49
+C120|All You Had To Do Was Stay|Taylor Swift|1989|Pop|193|02/07/2026 23:49
+C016|Style|Taylor Swift|1989|Pop|231|02/07/2026 23:49
+C150|Too Late|The Weeknd|After Hours|Pop|239|02/07/2026 23:49
+C188|Final Caja Negra|Soda Stereo|Signos|Rock|317|02/07/2026 23:49

@@ -248,7 +248,7 @@ namespace UPlayTF {
 			this->buttonContinuar->Name = L"buttonContinuar";
 			this->buttonContinuar->Size = System::Drawing::Size(330, 46);
 			this->buttonContinuar->TabIndex = 3;
-			this->buttonContinuar->Text = L"Continuar como Samuel Rodriguez";
+			this->buttonContinuar->Text = L"Continuar como Edson Mendiolaza";
 			this->buttonContinuar->UseVisualStyleBackColor = false;
 			this->buttonContinuar->Visible = false;
 			this->buttonContinuar->Click += gcnew System::EventHandler(this, &SplashForm::buttonContinuar_Click);
