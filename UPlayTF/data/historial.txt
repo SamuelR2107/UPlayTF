@@ -427,3 +427,5 @@ C120|All You Had To Do Was Stay|Taylor Swift|1989|Pop|193|02/07/2026 23:49
 C016|Style|Taylor Swift|1989|Pop|231|02/07/2026 23:49
 C150|Too Late|The Weeknd|After Hours|Pop|239|02/07/2026 23:49
 C188|Final Caja Negra|Soda Stereo|Signos|Rock|317|02/07/2026 23:49
+C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|219|03/07/2026 00:39
+C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|219|03/07/2026 00:42

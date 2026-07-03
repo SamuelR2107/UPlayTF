@@ -9,6 +9,7 @@ namespace UPlayTF {
 	using namespace System::ComponentModel;
 	using namespace System::Data;
 	using namespace System::Drawing;
+	using namespace System::Text;
 	using namespace System::Windows::Forms;
 
 	/// <summary>
@@ -107,6 +108,8 @@ namespace UPlayTF {
 			this->progresoActual = 0;
 			this->duracionActual = 0;
 			this->reproduciendo = false;
+			this->reproduccionRealActiva = false;
+			this->procesandoFinCancionReal = false;
 			this->actualizandoPlaylistUI = false;
 			this->modoOrdenCatalogoActual = 0;
 			this->modoOrdenPlaylistActual = 0;
@@ -138,6 +141,8 @@ namespace UPlayTF {
 
 		!MainForm()
 		{
+			detenerAudioReal();
+
 			if (this->gestor != nullptr)
 			{
 				delete this->gestor;
@@ -314,6 +319,8 @@ namespace UPlayTF {
 		int progresoActual;
 		int duracionActual;
 		bool reproduciendo;
+		bool reproduccionRealActiva;
+		bool procesandoFinCancionReal;
 		bool actualizandoPlaylistUI;
 		int modoOrdenCatalogoActual;
 		int modoOrdenPlaylistActual;
@@ -336,6 +343,14 @@ namespace UPlayTF {
 		System::String^ obtenerTextoPlayPausa(bool estaReproduciendo);
 		System::String^ obtenerTextoSiguiente();
 		System::String^ obtenerTextoFavorito(bool esFavorita);
+		System::String^ obtenerRutaAudioCancion(const ::Cancion& cancion);
+		bool reproducirAudioReal(System::String^ rutaAudio, const ::Cancion& cancion);
+		void detenerAudioReal();
+		void actualizarProgresoAudioReal();
+		int obtenerDuracionAudioRealSegundos();
+		int obtenerPosicionAudioRealSegundos();
+		System::String^ consultarEstadoAudioReal();
+		bool ejecutarComandoMci(System::String^ comando, System::Text::StringBuilder^ respuesta);
 		void actualizarTiempoReproductor();
 		void actualizarBotonActivo(System::Windows::Forms::Button^ botonActivo);
 		void actualizarEstadoReproductor();

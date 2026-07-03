@@ -1,12 +1,20 @@
 ﻿#include "MainForm.h"
 
 #include <msclr/marshal_cppstd.h>
+#include <vcclr.h>
+#include <vector>
+#include <Windows.h>
+#include <mmsystem.h>
+
+#pragma comment(lib, "winmm.lib")
 
 namespace UPlayTF {
 
 	using namespace System;
 	using namespace System::Drawing;
+	using namespace System::Globalization;
 	using namespace System::IO;
+	using namespace System::Text;
 	using namespace System::Windows::Forms;
 
 	namespace
@@ -21,6 +29,47 @@ namespace UPlayTF {
 			String^ resultado = texto->Trim()->ToLowerInvariant();
 			resultado = resultado->Replace(L"'", String::Empty);
 			return resultado;
+		}
+
+		String^ normalizarClaveAudio(String^ texto)
+		{
+			if (String::IsNullOrWhiteSpace(texto))
+			{
+				return String::Empty;
+			}
+
+			String^ sinTildes = texto->Trim()->Normalize(NormalizationForm::FormD);
+			System::Text::StringBuilder^ resultado = gcnew System::Text::StringBuilder();
+			bool ultimoGuionBajo = false;
+
+			for each (wchar_t caracter in sinTildes)
+			{
+				UnicodeCategory categoria = CharUnicodeInfo::GetUnicodeCategory(caracter);
+				if (categoria == UnicodeCategory::NonSpacingMark)
+				{
+					continue;
+				}
+
+				wchar_t actual = Char::ToLowerInvariant(caracter);
+				if (Char::IsLetterOrDigit(actual))
+				{
+					resultado->Append(actual);
+					ultimoGuionBajo = false;
+					continue;
+				}
+
+				if (Char::IsWhiteSpace(actual) || actual == L'-' || actual == L'_')
+				{
+					if (!ultimoGuionBajo && resultado->Length > 0)
+					{
+						resultado->Append(L'_');
+						ultimoGuionBajo = true;
+					}
+				}
+			}
+
+			String^ valor = resultado->ToString()->Trim(L'_');
+			return String::IsNullOrWhiteSpace(valor) ? String::Empty : valor;
 		}
 
 		String^ resolverRutaAssetVisual(String^ nombreArchivo)
@@ -422,6 +471,213 @@ namespace UPlayTF {
 	String^ MainForm::obtenerTextoFavorito(bool esFavorita)
 	{
 		return esFavorita ? L"\u2665" : L"\u2661";
+	}
+
+	String^ MainForm::obtenerRutaAudioCancion(const ::Cancion& cancion)
+	{
+		String^ rutaRegistrada = convertirAStringClr(cancion.getRutaAudio());
+		if (!String::IsNullOrWhiteSpace(rutaRegistrada))
+		{
+			String^ rutaDirecta = rutaRegistrada;
+			if (!Path::IsPathRooted(rutaDirecta))
+			{
+				rutaDirecta = resolverRutaAssetVisual(Path::Combine(L"Audio", rutaRegistrada));
+			}
+
+			if (!String::IsNullOrWhiteSpace(rutaDirecta) && File::Exists(rutaDirecta))
+			{
+				return rutaDirecta;
+			}
+		}
+
+		String^ nombreArchivo = normalizarClaveAudio(convertirAStringClr(cancion.getArtista()))
+			+ L"_"
+			+ normalizarClaveAudio(convertirAStringClr(cancion.getTitulo()))
+			+ L".mp3";
+
+		if (String::IsNullOrWhiteSpace(nombreArchivo))
+		{
+			return String::Empty;
+		}
+
+		String^ ruta = resolverRutaAssetVisual(Path::Combine(L"Audio", nombreArchivo));
+		return String::IsNullOrWhiteSpace(ruta) ? String::Empty : ruta;
+	}
+
+	bool MainForm::ejecutarComandoMci(String^ comando, StringBuilder^ respuesta)
+	{
+		try
+		{
+			pin_ptr<const wchar_t> comandoFijado = PtrToStringChars(comando);
+			if (respuesta == nullptr)
+			{
+				return mciSendStringW(comandoFijado, nullptr, 0, nullptr) == 0;
+			}
+
+			const int longitud = Math::Max(32, respuesta->Capacity + 1);
+			std::vector<wchar_t> buffer(static_cast<size_t>(longitud), L'\0');
+			const bool exito = mciSendStringW(comandoFijado, buffer.data(), static_cast<UINT>(buffer.size()), nullptr) == 0;
+			respuesta->Clear();
+			if (exito)
+			{
+				respuesta->Append(gcnew String(buffer.data()));
+			}
+			return exito;
+		}
+		catch (Exception^)
+		{
+			return false;
+		}
+	}
+
+	void MainForm::detenerAudioReal()
+	{
+		ejecutarComandoMci(L"stop uplay_audio_real", nullptr);
+		ejecutarComandoMci(L"close uplay_audio_real", nullptr);
+		this->reproduccionRealActiva = false;
+		this->procesandoFinCancionReal = false;
+	}
+
+	int MainForm::obtenerDuracionAudioRealSegundos()
+	{
+		if (!this->reproduccionRealActiva)
+		{
+			return 0;
+		}
+
+		StringBuilder^ respuesta = gcnew StringBuilder(64);
+		if (!ejecutarComandoMci(L"status uplay_audio_real length", respuesta))
+		{
+			return 0;
+		}
+
+		int milisegundos = 0;
+		if (!Int32::TryParse(respuesta->ToString()->Trim(), milisegundos) || milisegundos <= 0)
+		{
+			return 0;
+		}
+
+		return Math::Max(1, (milisegundos + 999) / 1000);
+	}
+
+	int MainForm::obtenerPosicionAudioRealSegundos()
+	{
+		if (!this->reproduccionRealActiva)
+		{
+			return 0;
+		}
+
+		StringBuilder^ respuesta = gcnew StringBuilder(64);
+		if (!ejecutarComandoMci(L"status uplay_audio_real position", respuesta))
+		{
+			return 0;
+		}
+
+		int milisegundos = 0;
+		if (!Int32::TryParse(respuesta->ToString()->Trim(), milisegundos) || milisegundos < 0)
+		{
+			return 0;
+		}
+
+		return milisegundos / 1000;
+	}
+
+	String^ MainForm::consultarEstadoAudioReal()
+	{
+		if (!this->reproduccionRealActiva)
+		{
+			return String::Empty;
+		}
+
+		StringBuilder^ respuesta = gcnew StringBuilder(64);
+		if (!ejecutarComandoMci(L"status uplay_audio_real mode", respuesta))
+		{
+			return String::Empty;
+		}
+
+		return respuesta->ToString()->Trim()->ToLowerInvariant();
+	}
+
+	void MainForm::actualizarProgresoAudioReal()
+	{
+		if (!this->reproduccionRealActiva)
+		{
+			return;
+		}
+
+		const int duracionReal = obtenerDuracionAudioRealSegundos();
+		if (duracionReal > 0)
+		{
+			this->duracionActual = duracionReal;
+		}
+
+		this->progresoActual = obtenerPosicionAudioRealSegundos();
+		if (this->progresoActual < 0)
+		{
+			this->progresoActual = 0;
+		}
+		if (this->duracionActual > 0 && this->progresoActual > this->duracionActual)
+		{
+			this->progresoActual = this->duracionActual;
+		}
+
+		if (this->progressBarReproduccion != nullptr)
+		{
+			this->progressBarReproduccion->Minimum = 0;
+			this->progressBarReproduccion->Maximum = Math::Max(1, this->duracionActual);
+			this->progressBarReproduccion->Value = Math::Max(0, Math::Min(this->progresoActual, this->progressBarReproduccion->Maximum));
+		}
+	}
+
+	bool MainForm::reproducirAudioReal(String^ rutaAudio, const ::Cancion& cancion)
+	{
+		if (String::IsNullOrWhiteSpace(rutaAudio) || !File::Exists(rutaAudio))
+		{
+			return false;
+		}
+
+		detenerAudioReal();
+
+		String^ rutaSegura = rutaAudio->Replace(L"\"", String::Empty);
+		if (!ejecutarComandoMci(L"open \"" + rutaSegura + L"\" type mpegvideo alias uplay_audio_real", nullptr))
+		{
+			detenerAudioReal();
+			return false;
+		}
+
+		if (!ejecutarComandoMci(L"set uplay_audio_real time format milliseconds", nullptr))
+		{
+			detenerAudioReal();
+			return false;
+		}
+
+		if (!ejecutarComandoMci(L"play uplay_audio_real", nullptr))
+		{
+			detenerAudioReal();
+			return false;
+		}
+
+		this->reproduccionRealActiva = true;
+		this->procesandoFinCancionReal = false;
+		this->duracionActual = obtenerDuracionAudioRealSegundos();
+		if (this->duracionActual <= 0)
+		{
+			this->duracionActual = cancion.getDuracionSegundos();
+		}
+		if (this->duracionActual <= 0)
+		{
+			this->duracionActual = 1;
+		}
+
+		this->progresoActual = 0;
+		if (this->progressBarReproduccion != nullptr)
+		{
+			this->progressBarReproduccion->Minimum = 0;
+			this->progressBarReproduccion->Maximum = Math::Max(1, this->duracionActual);
+			this->progressBarReproduccion->Value = 0;
+		}
+
+		return true;
 	}
 
 	void MainForm::actualizarTiempoReproductor()
@@ -1191,16 +1447,25 @@ namespace UPlayTF {
 		}
 
 		const Cancion cancionActual = this->gestor->obtenerCancionActual();
-		this->duracionActual = cancionActual.getDuracionSegundos();
-		if (this->duracionActual <= 0)
+		this->timerReproduccion->Stop();
+		this->procesandoFinCancionReal = false;
+		String^ rutaAudio = obtenerRutaAudioCancion(cancionActual);
+		const bool usandoAudioReal = reproducirAudioReal(rutaAudio, cancionActual);
+		if (!usandoAudioReal)
 		{
-			this->duracionActual = 1;
+			detenerAudioReal();
+			this->duracionActual = cancionActual.getDuracionSegundos();
+			if (this->duracionActual <= 0)
+			{
+				this->duracionActual = 1;
+			}
+
+			this->progresoActual = 0;
+			this->progressBarReproduccion->Minimum = 0;
+			this->progressBarReproduccion->Maximum = this->duracionActual;
+			this->progressBarReproduccion->Value = 0;
 		}
 
-		this->progresoActual = 0;
-		this->progressBarReproduccion->Minimum = 0;
-		this->progressBarReproduccion->Maximum = this->duracionActual;
-		this->progressBarReproduccion->Value = 0;
 		this->reproduciendo = true;
 		this->buttonPlayPause->Text = obtenerTextoPlayPausa(true);
 		this->timerReproduccion->Start();
@@ -1211,6 +1476,10 @@ namespace UPlayTF {
 	{
 		this->reproduciendo = false;
 		this->timerReproduccion->Stop();
+		if (this->reproduccionRealActiva)
+		{
+			ejecutarComandoMci(L"pause uplay_audio_real", nullptr);
+		}
 		this->buttonPlayPause->Text = obtenerTextoPlayPausa(false);
 	}
 
@@ -1221,13 +1490,30 @@ namespace UPlayTF {
 			return;
 		}
 
+		const Cancion cancionActual = this->gestor->obtenerCancionActual();
+		bool reinicioAudioReal = false;
+		if (!this->reproduccionRealActiva)
+		{
+			String^ rutaAudio = obtenerRutaAudioCancion(cancionActual);
+			if (!String::IsNullOrWhiteSpace(rutaAudio) && File::Exists(rutaAudio))
+			{
+				reinicioAudioReal = reproducirAudioReal(rutaAudio, cancionActual);
+			}
+		}
+
 		if (this->progresoActual >= this->duracionActual && this->duracionActual > 0)
 		{
 			this->progresoActual = 0;
 			this->progressBarReproduccion->Value = 0;
 		}
 
+		if (this->reproduccionRealActiva && !reinicioAudioReal)
+		{
+			ejecutarComandoMci(L"resume uplay_audio_real", nullptr);
+		}
+
 		this->reproduciendo = true;
+		this->procesandoFinCancionReal = false;
 		this->timerReproduccion->Start();
 		this->buttonPlayPause->Text = obtenerTextoPlayPausa(true);
 	}
@@ -1236,6 +1522,10 @@ namespace UPlayTF {
 	{
 		this->reproduciendo = false;
 		this->timerReproduccion->Stop();
+		if (this->reproduccionRealActiva)
+		{
+			detenerAudioReal();
+		}
 		this->buttonPlayPause->Text = obtenerTextoPlayPausa(false);
 		if (this->duracionActual > 0)
 		{
@@ -5591,7 +5881,36 @@ namespace UPlayTF {
 
 	System::Void MainForm::timerReproduccion_Tick(System::Object^ sender, System::EventArgs^ e)
 	{
-		if (!this->reproduciendo || this->duracionActual <= 0)
+		if (!this->reproduciendo)
+		{
+			return;
+		}
+
+		if (this->reproduccionRealActiva)
+		{
+			actualizarProgresoAudioReal();
+			actualizarTiempoReproductor();
+
+			String^ estadoAudio = consultarEstadoAudioReal();
+			const bool finalizado = (!String::IsNullOrWhiteSpace(estadoAudio) && estadoAudio == L"stopped")
+				|| (this->duracionActual > 0 && this->progresoActual >= Math::Max(0, this->duracionActual - 1));
+			if (finalizado && !this->procesandoFinCancionReal)
+			{
+				this->procesandoFinCancionReal = true;
+				this->reproduciendo = false;
+				this->timerReproduccion->Stop();
+
+				if (reproducirSiguienteDisponible(false))
+				{
+					return;
+				}
+
+				detenerReproduccion();
+			}
+			return;
+		}
+
+		if (this->duracionActual <= 0)
 		{
 			return;
 		}
@@ -5638,6 +5957,7 @@ namespace UPlayTF {
 	System::Void MainForm::MainForm_FormClosing(System::Object^ sender, System::Windows::Forms::FormClosingEventArgs^ e)
 	{
 		ocultarToast();
+		detenerAudioReal();
 
 		if (this->gestor != nullptr)
 		{
