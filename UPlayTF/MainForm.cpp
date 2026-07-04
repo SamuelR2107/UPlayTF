@@ -172,8 +172,7 @@ namespace UPlayTF {
 				this->buttonPlaylists,
 				this->buttonFavoritos,
 				this->buttonRanking,
-				this->buttonRecomendaciones,
-				this->buttonConfiguracion
+				this->buttonRecomendaciones
 		};
 
 		for each (Button ^ boton in botones)

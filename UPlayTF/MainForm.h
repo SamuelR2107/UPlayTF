@@ -618,10 +618,8 @@ namespace UPlayTF {
 				static_cast<System::Int32>(static_cast<System::Byte>(10)));
 			this->panelSidebar->Controls->Add(this->panelDivisionSidebar);
 			this->panelSidebar->Controls->Add(this->labelUsuario);
-			this->panelSidebar->Controls->Add(this->panelSeparadorConfiguracion);
 			this->panelSidebar->Controls->Add(this->pictureBoxMarca);
 			this->panelSidebar->Controls->Add(this->labelMarca);
-			this->panelSidebar->Controls->Add(this->buttonConfiguracion);
 			this->panelSidebar->Controls->Add(this->buttonRecomendaciones);
 			this->panelSidebar->Controls->Add(this->buttonRanking);
 			this->panelSidebar->Controls->Add(this->buttonFavoritos);
@@ -672,16 +670,18 @@ namespace UPlayTF {
 			// 
 			// labelUsuario
 			// 
-			this->labelUsuario->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left);
-			this->labelUsuario->AutoSize = true;
+			this->labelUsuario->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left | System::Windows::Forms::AnchorStyles::Right);
+			this->labelUsuario->AutoSize = false;
+			this->labelUsuario->Font = (gcnew System::Drawing::Font(L"Segoe UI Semibold", 11));
 			this->labelUsuario->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(180)),
 				static_cast<System::Int32>(static_cast<System::Byte>(188)),
 				static_cast<System::Int32>(static_cast<System::Byte>(188)));
-			this->labelUsuario->Location = System::Drawing::Point(24, 748);
+			this->labelUsuario->Location = System::Drawing::Point(24, 703);
 			this->labelUsuario->Name = L"labelUsuario";
-			this->labelUsuario->Size = System::Drawing::Size(110, 20);
+			this->labelUsuario->Size = System::Drawing::Size(192, 24);
 			this->labelUsuario->TabIndex = 10;
 			this->labelUsuario->Text = L"Edson Mendiolaza";
+			this->labelUsuario->TextAlign = System::Drawing::ContentAlignment::MiddleCenter;
 			// 
 			// labelMarca
 			// 
@@ -728,11 +728,6 @@ namespace UPlayTF {
 			// buttonRecomendaciones
 			// 
 			this->buttonRecomendaciones->Location = System::Drawing::Point(16, 490);
-			// 
-			// buttonConfiguracion
-			// 
-			this->buttonConfiguracion->Anchor = static_cast<System::Windows::Forms::AnchorStyles>(System::Windows::Forms::AnchorStyles::Bottom | System::Windows::Forms::AnchorStyles::Left | System::Windows::Forms::AnchorStyles::Right);
-			this->buttonConfiguracion->Location = System::Drawing::Point(16, 682);
 			// 
 			// panelContenido
 			// 
