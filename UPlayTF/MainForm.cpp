@@ -504,6 +504,101 @@ namespace UPlayTF {
 		return String::IsNullOrWhiteSpace(ruta) ? String::Empty : ruta;
 	}
 
+	int MainForm::obtenerDuracionMp3Segundos(String^ rutaAudio)
+	{
+		if (String::IsNullOrWhiteSpace(rutaAudio) || !File::Exists(rutaAudio))
+		{
+			return 0;
+		}
+
+		String^ rutaSegura = rutaAudio->Replace(L"\"", String::Empty);
+		String^ aliasTemporal = L"uplay_audio_scan";
+		ejecutarComandoMci(L"close " + aliasTemporal, nullptr);
+
+		if (!ejecutarComandoMci(L"open \"" + rutaSegura + L"\" type mpegvideo alias " + aliasTemporal, nullptr))
+		{
+			ejecutarComandoMci(L"close " + aliasTemporal, nullptr);
+			return 0;
+		}
+
+		ejecutarComandoMci(L"set " + aliasTemporal + L" time format milliseconds", nullptr);
+
+		StringBuilder^ respuesta = gcnew StringBuilder(64);
+		if (!ejecutarComandoMci(L"status " + aliasTemporal + L" length", respuesta))
+		{
+			ejecutarComandoMci(L"close " + aliasTemporal, nullptr);
+			return 0;
+		}
+
+		ejecutarComandoMci(L"close " + aliasTemporal, nullptr);
+
+		int milisegundos = 0;
+		if (!Int32::TryParse(respuesta->ToString()->Trim(), milisegundos) || milisegundos <= 0)
+		{
+			return 0;
+		}
+
+		return Math::Max(1, (milisegundos + 999) / 1000);
+	}
+
+	void MainForm::sincronizarDuracionCancionEnColecciones(const ::Cancion& cancionActualizada)
+	{
+		if (this->gestor == nullptr || cancionActualizada.getCodigo().empty())
+		{
+			return;
+		}
+
+		ListaSimple<::Cancion>& favoritos = this->gestor->obtenerFavoritos();
+		for (int indice = 0; indice < favoritos.contar(); ++indice)
+		{
+			::Cancion* favorita = favoritos.obtenerPorPosicion(indice);
+			if (favorita != nullptr && favorita->getCodigo() == cancionActualizada.getCodigo())
+			{
+				favorita->setDuracionSegundos(cancionActualizada.getDuracionSegundos());
+			}
+		}
+
+		ListaSimple<::Playlist>& playlists = this->gestor->obtenerPlaylists();
+		for (int indicePlaylist = 0; indicePlaylist < playlists.contar(); ++indicePlaylist)
+		{
+			::Playlist* playlist = playlists.obtenerPorPosicion(indicePlaylist);
+			if (playlist == nullptr)
+			{
+				continue;
+			}
+
+			playlist->actualizarCancion(cancionActualizada);
+		}
+	}
+
+	void MainForm::sincronizarDuracionesConMP3()
+	{
+		if (this->gestor == nullptr)
+		{
+			return;
+		}
+
+		ListaSimple<::Cancion>& canciones = this->gestor->obtenerCanciones();
+		for (int indice = 0; indice < canciones.contar(); ++indice)
+		{
+			::Cancion* cancion = canciones.obtenerPorPosicion(indice);
+			if (cancion == nullptr)
+			{
+				continue;
+			}
+
+			String^ rutaAudio = obtenerRutaAudioCancion(*cancion);
+			const int duracionReal = obtenerDuracionMp3Segundos(rutaAudio);
+			if (duracionReal <= 0)
+			{
+				continue;
+			}
+
+			cancion->setDuracionSegundos(duracionReal);
+			sincronizarDuracionCancionEnColecciones(*cancion);
+		}
+	}
+
 	bool MainForm::ejecutarComandoMci(String^ comando, StringBuilder^ respuesta)
 	{
 		try
@@ -605,12 +700,6 @@ namespace UPlayTF {
 			return;
 		}
 
-		const int duracionReal = obtenerDuracionAudioRealSegundos();
-		if (duracionReal > 0)
-		{
-			this->duracionActual = duracionReal;
-		}
-
 		this->progresoActual = obtenerPosicionAudioRealSegundos();
 		if (this->progresoActual < 0)
 		{
@@ -659,10 +748,10 @@ namespace UPlayTF {
 
 		this->reproduccionRealActiva = true;
 		this->procesandoFinCancionReal = false;
-		this->duracionActual = obtenerDuracionAudioRealSegundos();
+		this->duracionActual = cancion.getDuracionSegundos();
 		if (this->duracionActual <= 0)
 		{
-			this->duracionActual = cancion.getDuracionSegundos();
+			this->duracionActual = obtenerDuracionAudioRealSegundos();
 		}
 		if (this->duracionActual <= 0)
 		{
@@ -2982,8 +3071,7 @@ namespace UPlayTF {
 	{
 		if (this->buttonOrdenTituloCatalogo == nullptr
 			|| this->buttonOrdenArtistaCatalogo == nullptr
-			|| this->buttonOrdenReproduccionesCatalogo == nullptr
-			|| this->buttonRestaurarCatalogo == nullptr)
+			|| this->buttonOrdenReproduccionesCatalogo == nullptr)
 		{
 			return;
 		}
@@ -3015,11 +3103,11 @@ namespace UPlayTF {
 			estilizarBotonSecundario(this->buttonOrdenReproduccionesCatalogo);
 		}
 
-		if (this->modoOrdenCatalogoActual == 0)
+		if (this->buttonRestaurarCatalogo != nullptr && this->modoOrdenCatalogoActual == 0)
 		{
 			estilizarBotonPrincipal(this->buttonRestaurarCatalogo);
 		}
-		else
+		else if (this->buttonRestaurarCatalogo != nullptr)
 		{
 			estilizarBotonSecundario(this->buttonRestaurarCatalogo);
 		}
@@ -3482,14 +3570,46 @@ namespace UPlayTF {
 
 		if (filtro.empty())
 		{
-			ListaSimple<::Cancion>& canciones = this->gestor->obtenerCanciones();
-			poblarTablaCanciones(this->dataGridViewCancionesDisponiblesPlaylist, canciones);
+			this->dataGridViewCancionesDisponiblesPlaylist->Rows->Clear();
+			actualizarEstadoAgregarCancionesPlaylist(L"Escribe al menos 3 caracteres para buscar.", false);
+			return;
 		}
-		else
+
+		ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesHash(filtro);
+		poblarTablaCanciones(this->dataGridViewCancionesDisponiblesPlaylist, resultados);
+
+		if (resultados.contar() == 0)
 		{
-			ListaSimple<::Cancion> resultados = this->gestor->buscarCancionesPorTexto(filtro);
-			poblarTablaCanciones(this->dataGridViewCancionesDisponiblesPlaylist, resultados);
+			actualizarEstadoAgregarCancionesPlaylist(L"No se encontraron resultados para: " + convertirAStringClr(filtro), false);
+			return;
 		}
+
+		actualizarEstadoAgregarCancionesPlaylist(
+			L"Resultados encontrados: " + System::Convert::ToString(resultados.contar()),
+			true);
+	}
+
+	void MainForm::ejecutarBusquedaCancionesPlaylist(const std::string& filtro)
+	{
+		if (this->dataGridViewCancionesDisponiblesPlaylist == nullptr)
+		{
+			return;
+		}
+
+		if (filtro.empty())
+		{
+			cargarCancionesDisponiblesPlaylistEnTabla(std::string());
+			return;
+		}
+
+		if (filtro.length() < 3)
+		{
+			this->dataGridViewCancionesDisponiblesPlaylist->Rows->Clear();
+			actualizarEstadoAgregarCancionesPlaylist(L"Escribe al menos 3 caracteres para buscar.", false);
+			return;
+		}
+
+		cargarCancionesDisponiblesPlaylistEnTabla(filtro);
 	}
 
 	void MainForm::reproducirCancionSeleccionada(DataGridView^ tabla)
@@ -3887,6 +4007,16 @@ namespace UPlayTF {
 
 	void MainForm::limpiarPanelContenido()
 	{
+		if (this->timerBusquedaAutomatica != nullptr)
+		{
+			this->timerBusquedaAutomatica->Stop();
+		}
+
+		if (this->timerBusquedaPlaylistAutomatica != nullptr)
+		{
+			this->timerBusquedaPlaylistAutomatica->Stop();
+		}
+
 		reiniciarControlesDinamicos();
 		this->panelContenido->SuspendLayout();
 		this->panelContenido->Controls->Clear();
@@ -4476,15 +4606,12 @@ namespace UPlayTF {
 		this->buttonOrdenReproduccionesCatalogo = crearBotonAccion(L"Mas reproducidas", gcnew System::EventHandler(this, &MainForm::buttonOrdenReproduccionesCatalogo_Click), false);
 		this->buttonOrdenReproduccionesCatalogo->Location = System::Drawing::Point(350, 10);
 		this->buttonOrdenReproduccionesCatalogo->Size = System::Drawing::Size(164, 34);
-		this->buttonRestaurarCatalogo = crearBotonAccion(L"Restaurar", gcnew System::EventHandler(this, &MainForm::buttonRestaurarCatalogo_Click), false);
-		this->buttonRestaurarCatalogo->Location = System::Drawing::Point(530, 10);
-		this->buttonRestaurarCatalogo->Size = System::Drawing::Size(118, 34);
+		this->buttonRestaurarCatalogo = nullptr;
 
 		panelOrden->Controls->Add(this->labelOrdenCatalogo);
 		panelOrden->Controls->Add(this->buttonOrdenTituloCatalogo);
 		panelOrden->Controls->Add(this->buttonOrdenArtistaCatalogo);
 		panelOrden->Controls->Add(this->buttonOrdenReproduccionesCatalogo);
-		panelOrden->Controls->Add(this->buttonRestaurarCatalogo);
 
 		Panel^ panelAcciones = gcnew Panel();
 		panelAcciones->Dock = DockStyle::Bottom;
@@ -4961,34 +5088,68 @@ namespace UPlayTF {
 
 		TableLayoutPanel^ layoutFiltro = gcnew TableLayoutPanel();
 		layoutFiltro->Dock = DockStyle::Fill;
-		layoutFiltro->ColumnCount = 4;
+		layoutFiltro->ColumnCount = 2;
 		layoutFiltro->RowCount = 1;
 		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
-		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 118));
-		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 118));
-		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 168));
+		layoutFiltro->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 184));
 		layoutFiltro->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
 
+		Panel^ panelBuscador = gcnew Panel();
+		panelBuscador->BackColor = Color::FromArgb(24, 32, 32);
+		panelBuscador->BorderStyle = BorderStyle::FixedSingle;
+		panelBuscador->Dock = DockStyle::Fill;
+		panelBuscador->Height = 38;
+		panelBuscador->Margin = System::Windows::Forms::Padding(0, 0, 14, 0);
+
+		TableLayoutPanel^ layoutBuscador = gcnew TableLayoutPanel();
+		layoutBuscador->Dock = DockStyle::Fill;
+		layoutBuscador->ColumnCount = 2;
+		layoutBuscador->RowCount = 1;
+		layoutBuscador->Padding = System::Windows::Forms::Padding(10, 4, 8, 4);
+		layoutBuscador->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Percent, 100.0f));
+		layoutBuscador->ColumnStyles->Add(gcnew ColumnStyle(SizeType::Absolute, 26));
+		layoutBuscador->RowStyles->Add(gcnew RowStyle(SizeType::Percent, 100.0f));
+
 		this->textBoxFiltroCancionesPlaylist = crearCajaTextoBase();
+		this->textBoxFiltroCancionesPlaylist->BackColor = Color::FromArgb(24, 32, 32);
+		this->textBoxFiltroCancionesPlaylist->BorderStyle = BorderStyle::None;
 		this->textBoxFiltroCancionesPlaylist->Dock = DockStyle::Fill;
-		this->textBoxFiltroCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 2, 14, 0);
+		this->textBoxFiltroCancionesPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 10.5f);
+		this->textBoxFiltroCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 1, 4, 0);
+		this->textBoxFiltroCancionesPlaylist->Multiline = false;
+		this->textBoxFiltroCancionesPlaylist->TextChanged += gcnew System::EventHandler(this, &MainForm::textBoxFiltroCancionesPlaylist_TextChanged);
 
-		this->buttonFiltrarCancionesPlaylist = crearBotonAccion(L"Buscar", gcnew System::EventHandler(this, &MainForm::buttonFiltrarCancionesPlaylist_Click), true);
-		this->buttonFiltrarCancionesPlaylist->Dock = DockStyle::Fill;
-		this->buttonFiltrarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 10, 0);
+		this->buttonFiltrarCancionesPlaylist = nullptr;
 
-		this->buttonLimpiarCancionesPlaylist = crearBotonAccion(L"Limpiar", gcnew System::EventHandler(this, &MainForm::buttonLimpiarCancionesPlaylist_Click), false);
+		this->buttonLimpiarCancionesPlaylist = gcnew Button();
+		this->buttonLimpiarCancionesPlaylist->BackColor = Color::FromArgb(24, 32, 32);
+		this->buttonLimpiarCancionesPlaylist->Cursor = Cursors::Hand;
+		this->buttonLimpiarCancionesPlaylist->FlatAppearance->BorderSize = 0;
+		this->buttonLimpiarCancionesPlaylist->FlatAppearance->MouseDownBackColor = Color::FromArgb(32, 42, 42);
+		this->buttonLimpiarCancionesPlaylist->FlatAppearance->MouseOverBackColor = Color::FromArgb(36, 48, 48);
+		this->buttonLimpiarCancionesPlaylist->FlatStyle = FlatStyle::Flat;
+		this->buttonLimpiarCancionesPlaylist->Font = gcnew Drawing::Font(L"Segoe UI Semibold", 9.0f);
+		this->buttonLimpiarCancionesPlaylist->ForeColor = Color::FromArgb(198, 206, 206);
 		this->buttonLimpiarCancionesPlaylist->Dock = DockStyle::Fill;
-		this->buttonLimpiarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0, 0, 10, 0);
+		this->buttonLimpiarCancionesPlaylist->Margin = System::Windows::Forms::Padding(0);
+		this->buttonLimpiarCancionesPlaylist->Padding = System::Windows::Forms::Padding(0);
+		this->buttonLimpiarCancionesPlaylist->TabStop = false;
+		this->buttonLimpiarCancionesPlaylist->Text = L"X";
+		this->buttonLimpiarCancionesPlaylist->TextAlign = ContentAlignment::MiddleCenter;
+		this->buttonLimpiarCancionesPlaylist->UseVisualStyleBackColor = false;
+		this->buttonLimpiarCancionesPlaylist->Visible = false;
+		this->buttonLimpiarCancionesPlaylist->Click += gcnew System::EventHandler(this, &MainForm::buttonLimpiarCancionesPlaylist_Click);
 
 		this->buttonVolverPlaylists = crearBotonAccion(L"Volver a playlists", gcnew System::EventHandler(this, &MainForm::buttonVolverPlaylists_Click), false);
 		this->buttonVolverPlaylists->Dock = DockStyle::Fill;
 		this->buttonVolverPlaylists->Margin = System::Windows::Forms::Padding(0);
 
-		layoutFiltro->Controls->Add(this->textBoxFiltroCancionesPlaylist, 0, 0);
-		layoutFiltro->Controls->Add(this->buttonFiltrarCancionesPlaylist, 1, 0);
-		layoutFiltro->Controls->Add(this->buttonLimpiarCancionesPlaylist, 2, 0);
-		layoutFiltro->Controls->Add(this->buttonVolverPlaylists, 3, 0);
+		layoutBuscador->Controls->Add(this->textBoxFiltroCancionesPlaylist, 0, 0);
+		layoutBuscador->Controls->Add(this->buttonLimpiarCancionesPlaylist, 1, 0);
+		panelBuscador->Controls->Add(layoutBuscador);
+
+		layoutFiltro->Controls->Add(panelBuscador, 0, 0);
+		layoutFiltro->Controls->Add(this->buttonVolverPlaylists, 1, 0);
 		panelFiltro->Controls->Add(layoutFiltro);
 
 		Panel^ panelTabla = gcnew Panel();
@@ -5012,7 +5173,7 @@ namespace UPlayTF {
 		this->labelEstadoAgregarCancionesPlaylist->Size = System::Drawing::Size(560, 28);
 		this->labelEstadoAgregarCancionesPlaylist->Font = gcnew Drawing::Font(L"Segoe UI", 9.5f);
 		this->labelEstadoAgregarCancionesPlaylist->ForeColor = Color::FromArgb(180, 188, 188);
-		this->labelEstadoAgregarCancionesPlaylist->Text = L"Selecciona una cancion para agregar.";
+		this->labelEstadoAgregarCancionesPlaylist->Text = L"Escribe al menos 3 caracteres para buscar.";
 		panelAgregarAccion->Controls->Add(this->labelEstadoAgregarCancionesPlaylist);
 
 		this->dataGridViewCancionesDisponiblesPlaylist = gcnew DataGridView();
@@ -5646,17 +5807,80 @@ namespace UPlayTF {
 
 	System::Void MainForm::buttonFiltrarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
 	{
-		cargarCancionesDisponiblesPlaylistEnTabla(obtenerTextoSeguro(this->textBoxFiltroCancionesPlaylist));
+		if (this->timerBusquedaPlaylistAutomatica != nullptr)
+		{
+			this->timerBusquedaPlaylistAutomatica->Stop();
+		}
+
+		ejecutarBusquedaCancionesPlaylist(obtenerTextoSeguro(this->textBoxFiltroCancionesPlaylist));
 	}
 
 	System::Void MainForm::buttonLimpiarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
 	{
+		if (this->timerBusquedaPlaylistAutomatica != nullptr)
+		{
+			this->timerBusquedaPlaylistAutomatica->Stop();
+		}
+
 		if (this->textBoxFiltroCancionesPlaylist != nullptr)
 		{
 			this->textBoxFiltroCancionesPlaylist->Text = String::Empty;
+			this->textBoxFiltroCancionesPlaylist->Focus();
 		}
 
 		cargarCancionesDisponiblesPlaylistEnTabla(std::string());
+	}
+
+	System::Void MainForm::textBoxFiltroCancionesPlaylist_TextChanged(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->buttonLimpiarCancionesPlaylist == nullptr || this->textBoxFiltroCancionesPlaylist == nullptr)
+		{
+			return;
+		}
+
+		this->buttonLimpiarCancionesPlaylist->Visible = !String::IsNullOrWhiteSpace(this->textBoxFiltroCancionesPlaylist->Text);
+
+		if (this->timerBusquedaPlaylistAutomatica != nullptr)
+		{
+			this->timerBusquedaPlaylistAutomatica->Stop();
+		}
+
+		const std::string filtro = obtenerTextoSeguro(this->textBoxFiltroCancionesPlaylist);
+		if (filtro.empty())
+		{
+			cargarCancionesDisponiblesPlaylistEnTabla(std::string());
+			return;
+		}
+
+		if (filtro.length() < 3)
+		{
+			if (this->dataGridViewCancionesDisponiblesPlaylist != nullptr)
+			{
+				this->dataGridViewCancionesDisponiblesPlaylist->Rows->Clear();
+			}
+
+			actualizarEstadoAgregarCancionesPlaylist(L"Escribe al menos 3 caracteres para buscar.", false);
+			return;
+		}
+
+		if (this->timerBusquedaPlaylistAutomatica != nullptr)
+		{
+			this->timerBusquedaPlaylistAutomatica->Start();
+		}
+		else
+		{
+			cargarCancionesDisponiblesPlaylistEnTabla(filtro);
+		}
+	}
+
+	System::Void MainForm::timerBusquedaPlaylistAutomatica_Tick(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->timerBusquedaPlaylistAutomatica != nullptr)
+		{
+			this->timerBusquedaPlaylistAutomatica->Stop();
+		}
+
+		ejecutarBusquedaCancionesPlaylist(obtenerTextoSeguro(this->textBoxFiltroCancionesPlaylist));
 	}
 
 	System::Void MainForm::buttonAbrirAgregarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e)
@@ -5961,6 +6185,7 @@ namespace UPlayTF {
 
 		if (this->gestor != nullptr)
 		{
+			System::Diagnostics::Debug::WriteLine(L"[Playlists] Guardando playlists por cierre de ventana");
 			this->gestor->guardarDatosEnArchivos();
 		}
 	}

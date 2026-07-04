@@ -105,10 +105,11 @@ private:
 	void asegurarArbolesActualizados();
 	void asegurarCarpetaData();
 	string obtenerRutaData(const string& nombreArchivo) const;
+	string obtenerRutaPlaylistsUsuario() const;
 	void guardarEstadoCanciones();
 	void cargarEstadoCanciones();
 	void guardarPlaylists();
-	void cargarPlaylists();
+	bool cargarPlaylists();
 	void guardarHistorial();
 	void cargarHistorial();
 	static bool textosIguales(const string& textoA, const string& textoB);

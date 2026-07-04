@@ -42,6 +42,7 @@ namespace UPlayTF {
 			this->labelEstadoBusqueda = nullptr;
 			this->dataGridViewBuscar = nullptr;
 			this->timerBusquedaAutomatica = nullptr;
+			this->timerBusquedaPlaylistAutomatica = nullptr;
 			this->panelToast = nullptr;
 			this->labelToast = nullptr;
 			this->buttonCerrarToast = nullptr;
@@ -245,6 +246,7 @@ namespace UPlayTF {
 		System::Windows::Forms::Label^ labelEstadoBusqueda;
 		System::Windows::Forms::DataGridView^ dataGridViewBuscar;
 		System::Windows::Forms::Timer^ timerBusquedaAutomatica;
+		System::Windows::Forms::Timer^ timerBusquedaPlaylistAutomatica;
 
 		System::Windows::Forms::Label^ labelResumenBibliotecaCompacto;
 		System::Windows::Forms::Button^ buttonReproducirSiguienteBiblioteca;
@@ -344,6 +346,9 @@ namespace UPlayTF {
 		System::String^ obtenerTextoSiguiente();
 		System::String^ obtenerTextoFavorito(bool esFavorita);
 		System::String^ obtenerRutaAudioCancion(const ::Cancion& cancion);
+		int obtenerDuracionMp3Segundos(System::String^ rutaAudio);
+		void sincronizarDuracionesConMP3();
+		void sincronizarDuracionCancionEnColecciones(const ::Cancion& cancionActualizada);
 		bool reproducirAudioReal(System::String^ rutaAudio, const ::Cancion& cancion);
 		void detenerAudioReal();
 		void actualizarProgresoAudioReal();
@@ -421,6 +426,7 @@ namespace UPlayTF {
 		void actualizarLayoutCardsPlaylists();
 		void cargarCancionesPlaylistEnTabla(const std::string& codigoPlaylist);
 		void cargarCancionesDisponiblesPlaylistEnTabla(const std::string& filtro);
+		void ejecutarBusquedaCancionesPlaylist(const std::string& filtro);
 		System::Windows::Forms::Panel^ crearTarjetaPlaylist(::Playlist* playlist);
 		System::String^ construirResumenPlaylist(::Playlist* playlist);
 		System::String^ obtenerRutaPortadaPlaylist(::Playlist* playlist);
@@ -505,6 +511,8 @@ namespace UPlayTF {
 		System::Void buttonCrearPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonFiltrarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void textBoxFiltroCancionesPlaylist_TextChanged(System::Object^ sender, System::EventArgs^ e);
+		System::Void timerBusquedaPlaylistAutomatica_Tick(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonAbrirAgregarCancionesPlaylist_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void comboBoxOrdenPlaylist_SelectedIndexChanged(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonVolverPlaylists_Click(System::Object^ sender, System::EventArgs^ e);
@@ -584,6 +592,7 @@ namespace UPlayTF {
 			this->labelDetalleReproductor = (gcnew System::Windows::Forms::Label());
 			this->timerReproduccion = (gcnew System::Windows::Forms::Timer(this->components));
 			this->timerBusquedaAutomatica = (gcnew System::Windows::Forms::Timer(this->components));
+			this->timerBusquedaPlaylistAutomatica = (gcnew System::Windows::Forms::Timer(this->components));
 			this->panelToast = (gcnew System::Windows::Forms::Panel());
 			this->labelToast = (gcnew System::Windows::Forms::Label());
 			this->buttonCerrarToast = (gcnew System::Windows::Forms::Button());
@@ -940,6 +949,8 @@ namespace UPlayTF {
 			// 
 			this->timerBusquedaAutomatica->Interval = 300;
 			this->timerBusquedaAutomatica->Tick += gcnew System::EventHandler(this, &MainForm::timerBusquedaAutomatica_Tick);
+			this->timerBusquedaPlaylistAutomatica->Interval = 300;
+			this->timerBusquedaPlaylistAutomatica->Tick += gcnew System::EventHandler(this, &MainForm::timerBusquedaPlaylistAutomatica_Tick);
 			// 
 			// panelToast
 			// 

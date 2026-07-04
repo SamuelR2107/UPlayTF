@@ -131,19 +131,19 @@ C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 00:02
 C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 00:02
 C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
 C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 00:03
-C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 00:03
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|29/06/2026 00:03
 C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 00:03
 C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
 C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 00:03
-C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 00:03
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|29/06/2026 00:03
 C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 00:03
 C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
 C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 00:03
-C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 00:03
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|29/06/2026 00:03
 C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 00:03
 C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
 C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 00:03
-C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 00:03
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|29/06/2026 00:03
 C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 00:03
 C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 00:03
 C026|Cool|Dua Lipa|Future Nostalgia|Pop|209|29/06/2026 00:12
@@ -204,7 +204,7 @@ C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|29/06/2026 01:10
 C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|29/06/2026 01:30
 C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 12:17
 C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|207|29/06/2026 12:17
-C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|29/06/2026 12:17
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|29/06/2026 12:17
 C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|213|29/06/2026 12:20
 C066|PLN|Alvaro Diaz|Sayonara|Urbano|176|29/06/2026 12:20
 C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|29/06/2026 12:24
@@ -215,7 +215,7 @@ C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|29/06/2026 13:23
 C079|Reina|Mora|Estrella|Urbano|221|29/06/2026 13:23
 C080|Fantasias|Mora|Estrella|Urbano|206|29/06/2026 13:23
 C085|Playa Del Ingles|Quevedo|Donde Quiero Estar|Urbano|230|29/06/2026 13:23
-C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|219|29/06/2026 13:23
+C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|242|29/06/2026 13:23
 C018|Shake It Off|Taylor Swift|1989|Pop|219|29/06/2026 13:26
 C110|Midnight Memories|One Direction|Midnight Memories|Pop|176|29/06/2026 13:30
 C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|29/06/2026 13:33
@@ -322,7 +322,7 @@ C252|Cositas|Mora|Estrella|Urbano|204|02/07/2026 23:42
 C253|Faltas Tu|Mora|Estrella|Urbano|221|02/07/2026 23:42
 C251|Modelito|Mora|Estrella|Urbano|196|02/07/2026 23:42
 C251|Modelito|Mora|Estrella|Urbano|196|02/07/2026 23:42
-C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|02/07/2026 23:42
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|02/07/2026 23:42
 C026|Cool|Dua Lipa|Future Nostalgia|Pop|209|02/07/2026 23:42
 C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|232|02/07/2026 23:42
 C069|MDF|Alvaro Diaz|Omakase|Urbano|181|02/07/2026 23:42
@@ -415,7 +415,7 @@ C084|Vista Al Mar|Quevedo|Donde Quiero Estar|Urbano|181|02/07/2026 23:49
 C021|Dont Start Now|Dua Lipa|Future Nostalgia|Pop|183|02/07/2026 23:49
 C166|Daydreaming|Harry Styles|Harry's House|Pop|187|02/07/2026 23:49
 C156|Faith|The Weeknd|After Hours|Pop|283|02/07/2026 23:49
-C064|Kawa|Alvaro Diaz|Sayonara|Urbano|199|02/07/2026 23:49
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|02/07/2026 23:49
 C024|Love Again|Dua Lipa|Future Nostalgia|Pop|258|02/07/2026 23:49
 C004|Save Your Tears|The Weeknd|After Hours|Pop|215|02/07/2026 23:49
 C223|Fearless|Louis Tomlinson|Walls|Pop Rock|222|02/07/2026 23:49
@@ -427,5 +427,47 @@ C120|All You Had To Do Was Stay|Taylor Swift|1989|Pop|193|02/07/2026 23:49
 C016|Style|Taylor Swift|1989|Pop|231|02/07/2026 23:49
 C150|Too Late|The Weeknd|After Hours|Pop|239|02/07/2026 23:49
 C188|Final Caja Negra|Soda Stereo|Signos|Rock|317|02/07/2026 23:49
-C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|219|03/07/2026 00:39
-C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|219|03/07/2026 00:42
+C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|242|03/07/2026 00:39
+C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|242|03/07/2026 00:42
+C015|Blank Space|Taylor Swift|1989|Pop|231|03/07/2026 00:45
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|03/07/2026 00:45
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|03/07/2026 00:46
+C088|Lisboa|Quevedo|Donde Quiero Estar|Urbano|207|03/07/2026 00:48
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|03/07/2026 22:28
+C143|I Dont Know Why|Imagine Dragons|Evolve|Pop Rock|190|03/07/2026 22:33
+C196|Neverita|Bad Bunny|Un Verano Sin Ti|Urbano|174|03/07/2026 22:36
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|03/07/2026 22:39
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|03/07/2026 22:42
+C005|As It Was|Harry Styles|Harry's House|Pop|167|03/07/2026 22:43
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|258|03/07/2026 22:44
+C005|As It Was|Harry Styles|Harry's House|Pop|167|03/07/2026 22:45
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|03/07/2026 22:45
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|146|03/07/2026 22:48
+C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|242|03/07/2026 22:50
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|03/07/2026 22:51
+C005|As It Was|Harry Styles|Harry's House|Pop|167|03/07/2026 22:51
+C005|As It Was|Harry Styles|Harry's House|Pop|167|03/07/2026 22:53
+C020|Clean|Taylor Swift|1989|Pop|271|03/07/2026 22:56
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|267|03/07/2026 22:58
+C011|Signos|Soda Stereo|Signos|Rock|305|03/07/2026 22:58
+C003|Blinding Lights|The Weeknd|After Hours|Pop|200|03/07/2026 22:58
+C005|As It Was|Harry Styles|Harry's House|Pop|167|03/07/2026 22:58
+C005|As It Was|Harry Styles|Harry's House|Pop|167|03/07/2026 22:58
+C018|Shake It Off|Taylor Swift|1989|Pop|219|03/07/2026 22:58
+C015|Blank Space|Taylor Swift|1989|Pop|231|03/07/2026 22:59
+C037|Happier|Ed Sheeran|Divide|Pop|207|03/07/2026 23:02
+C164|Matilda|Harry Styles|Harry's House|Pop|245|03/07/2026 23:02
+C201|Hibiki|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|205|03/07/2026 23:02
+C178|Good Company|Queen|A Night at the Opera|Rock|204|03/07/2026 23:02
+C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|232|03/07/2026 23:02
+C189|Moscow Mule|Bad Bunny|Un Verano Sin Ti|Urbano|246|03/07/2026 23:02
+C066|PLN|Alvaro Diaz|Sayonara|Urbano|176|03/07/2026 23:02
+C080|Fantasias|Mora|Estrella|Urbano|206|03/07/2026 23:02
+C205|Vou 787|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|214|03/07/2026 23:02
+C250|Como Has Estau?|Mora|Estrella|Urbano|213|03/07/2026 23:03
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|223|03/07/2026 23:03
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|03/07/2026 23:03
+C044|Next To Me|Imagine Dragons|Evolve|Pop Rock|230|03/07/2026 23:03
+C224|Defenceless|Louis Tomlinson|Walls|Pop Rock|223|03/07/2026 23:03
+C044|Next To Me|Imagine Dragons|Evolve|Pop Rock|230|03/07/2026 23:03
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|228|03/07/2026 23:03

@@ -10,11 +10,14 @@
 #include <sys/stat.h>
 #include <unordered_map>
 #include <vector>
+#include <windows.h>
 
 using namespace std;
 
 namespace
 {
+	const string FORMATO_PLAYLISTS_USUARIO = "UPLAY_PLAYLISTS_V1";
+
 	string normalizarTexto(const string& texto)
 	{
 		string resultado = texto;
@@ -99,6 +102,145 @@ namespace
 	{
 		ifstream archivo(ruta);
 		return archivo.good();
+	}
+
+	string obtenerDirectorioEjecutable()
+	{
+		char rutaBuffer[MAX_PATH] = {};
+		DWORD longitud = GetModuleFileNameA(nullptr, rutaBuffer, MAX_PATH);
+		if (longitud == 0)
+		{
+			return ".";
+		}
+
+		string ruta(rutaBuffer, longitud);
+		size_t posicionSeparador = ruta.find_last_of("\\/");
+		if (posicionSeparador == string::npos)
+		{
+			return ".";
+		}
+
+		return ruta.substr(0, posicionSeparador);
+	}
+
+	string combinarRuta(const string& base, const string& segmento)
+	{
+		if (base.empty())
+		{
+			return segmento;
+		}
+
+		char ultimo = base[base.length() - 1];
+		if (ultimo == '\\' || ultimo == '/')
+		{
+			return base + segmento;
+		}
+
+		return base + "\\" + segmento;
+	}
+
+	string obtenerDirectorioPadre(const string& ruta)
+	{
+		size_t posicionSeparador = ruta.find_last_of("\\/");
+		if (posicionSeparador == string::npos)
+		{
+			return ruta;
+		}
+
+		return ruta.substr(0, posicionSeparador);
+	}
+
+	long long obtenerMarcaArchivo(const string& ruta)
+	{
+		struct _stat informacion {};
+		if (_stat(ruta.c_str(), &informacion) != 0)
+		{
+			return -1;
+		}
+
+		return static_cast<long long>(informacion.st_mtime);
+	}
+
+	string resolverCarpetaDataBase()
+	{
+		string cursor = obtenerDirectorioEjecutable();
+		for (int nivel = 0; nivel < 6 && !cursor.empty(); ++nivel)
+		{
+			const string proyectoDirecto = combinarRuta(cursor, "UPlayTF.vcxproj");
+			const string carpetaProyecto = combinarRuta(cursor, "UPlayTF");
+			const string proyectoAnidado = combinarRuta(carpetaProyecto, "UPlayTF.vcxproj");
+
+			if (archivoExiste(proyectoDirecto))
+			{
+				return combinarRuta(cursor, "data");
+			}
+
+			if (archivoExiste(proyectoAnidado))
+			{
+				return combinarRuta(carpetaProyecto, "data");
+			}
+
+			const string padre = obtenerDirectorioPadre(cursor);
+			if (padre == cursor)
+			{
+				break;
+			}
+
+			cursor = padre;
+		}
+
+		return combinarRuta(obtenerDirectorioEjecutable(), "data");
+	}
+
+	string obtenerRutaDataLegacyEjecutable(const string& nombreArchivo)
+	{
+		return combinarRuta(combinarRuta(obtenerDirectorioEjecutable(), "data"), nombreArchivo);
+	}
+
+	string obtenerRutaDataLegacyRelativa(const string& nombreArchivo)
+	{
+		return combinarRuta("data", nombreArchivo);
+	}
+
+	string resolverRutaDatosExistente(const string& rutaPrincipal, const string& nombreArchivo)
+	{
+		if (archivoExiste(rutaPrincipal))
+		{
+			return rutaPrincipal;
+		}
+
+		vector<string> candidatas;
+		const string rutaLegacyEjecutable = obtenerRutaDataLegacyEjecutable(nombreArchivo);
+		if (find(candidatas.begin(), candidatas.end(), rutaLegacyEjecutable) == candidatas.end())
+		{
+			candidatas.push_back(rutaLegacyEjecutable);
+		}
+
+		const string rutaLegacyRelativa = obtenerRutaDataLegacyRelativa(nombreArchivo);
+		if (find(candidatas.begin(), candidatas.end(), rutaLegacyRelativa) == candidatas.end())
+		{
+			candidatas.push_back(rutaLegacyRelativa);
+		}
+
+		string mejorRuta = rutaPrincipal;
+		long long mejorMarca = -1;
+
+		for (size_t indice = 0; indice < candidatas.size(); ++indice)
+		{
+			const long long marca = obtenerMarcaArchivo(candidatas[indice]);
+			if (marca > mejorMarca)
+			{
+				mejorMarca = marca;
+				mejorRuta = candidatas[indice];
+			}
+		}
+
+		return mejorRuta;
+	}
+
+	void trazaDebug(const string& mensaje)
+	{
+		System::Diagnostics::Debug::WriteLine(gcnew System::String(mensaje.c_str()));
 	}
 
 	vector<string> dividirTexto(const string& texto, char separador)
@@ -758,16 +900,28 @@ void GestorMusical::asegurarArbolesActualizados()
 
 void GestorMusical::asegurarCarpetaData()
 {
+	const string rutaData = obtenerRutaData("");
 	struct _stat informacion {};
-	if (_stat("data", &informacion) != 0)
+	if (_stat(rutaData.c_str(), &informacion) != 0)
 	{
-		_mkdir("data");
+		_mkdir(rutaData.c_str());
 	}
 }
 
 string GestorMusical::obtenerRutaData(const string& nombreArchivo) const
 {
-	return "data/" + nombreArchivo;
+	string rutaBase = obtenerDirectorioEjecutable() + "\\data";
+	if (nombreArchivo.empty())
+	{
+		return rutaBase;
+	}
+
+	return rutaBase + "\\" + nombreArchivo;
+}
+
+string GestorMusical::obtenerRutaPlaylistsUsuario() const
+{
+	return obtenerRutaData("playlists_usuario.txt");
 }
 
 void GestorMusical::guardarEstadoCanciones()
@@ -838,12 +992,19 @@ void GestorMusical::cargarEstadoCanciones()
 void GestorMusical::guardarPlaylists()
 {
 	asegurarCarpetaData();
-	ofstream archivo(obtenerRutaData("playlists_usuario.txt"));
+	const string rutaArchivo = obtenerRutaPlaylistsUsuario();
+	trazaDebug("[Playlists] Guardando playlists en: " + rutaArchivo);
+
+	ofstream archivo(rutaArchivo);
 	if (!archivo.is_open())
 	{
+		trazaDebug("[Playlists] No se pudo abrir el archivo para guardar playlists.");
 		return;
 	}
 
+	archivo << FORMATO_PLAYLISTS_USUARIO << '\n';
+	int cantidadPlaylistsGuardadas = 0;
+	int cantidadCancionesGuardadas = 0;
 	for (int indicePlaylist = 0; indicePlaylist < playlists.contar(); ++indicePlaylist)
 	{
 		Playlist* playlist = playlists.obtenerPorPosicion(indicePlaylist);
@@ -858,6 +1019,8 @@ void GestorMusical::guardarPlaylists()
 			<< playlist->getNombre() << "|"
 			<< playlist->getDescripcion()
 			<< '\n';
+		++cantidadPlaylistsGuardadas;
+		trazaDebug("[Playlists] Guardando playlist: " + playlist->getNombre());
 
 		ListaDoble<Cancion>& cancionesPlaylist = playlist->obtenerCanciones();
 		for (int indiceCancion = 0; indiceCancion < cancionesPlaylist.contar(); ++indiceCancion)
@@ -866,22 +1029,40 @@ void GestorMusical::guardarPlaylists()
 			if (cancion != nullptr)
 			{
 				archivo << "CANCION|" << playlist->getCodigo() << "|" << cancion->getCodigo() << '\n';
+				++cantidadCancionesGuardadas;
 			}
 		}
 
 		archivo << "ENDPLAYLIST" << '\n';
 	}
+
+	archivo.flush();
+	trazaDebug("[Playlists] Archivo guardado. Existe: " + string(archivoExiste(rutaArchivo) ? "si" : "no"));
+	trazaDebug("[Playlists] Playlists guardadas: " + to_string(cantidadPlaylistsGuardadas)
+		+ " | Canciones guardadas: " + to_string(cantidadCancionesGuardadas));
 }
 
-void GestorMusical::cargarPlaylists()
+bool GestorMusical::cargarPlaylists()
 {
-	ifstream archivo(obtenerRutaData("playlists_usuario.txt"));
+	const string rutaPrincipal = obtenerRutaPlaylistsUsuario();
+	const string rutaArchivo = resolverRutaDatosExistente(rutaPrincipal, "playlists_usuario.txt");
+	trazaDebug("[Playlists] Cargando playlists desde: " + rutaArchivo);
+	trazaDebug("[Playlists] Ruta principal de playlists: " + rutaPrincipal);
+	trazaDebug("[Playlists] Archivo encontrado al cargar: " + string(archivoExiste(rutaArchivo) ? "si" : "no"));
+	trazaDebug("[Playlists] Total playlists en memoria antes de cargar: " + to_string(playlists.contar()));
+
+	ifstream archivo(rutaArchivo);
 	if (!archivo.is_open())
 	{
-		return;
+		trazaDebug("[Playlists] No existe archivo de playlists. Se conservan playlists actuales.");
+		return false;
 	}
 
-	playlists.limpiar();
+	ListaSimple<Playlist> playlistsCargadas;
+	int cantidadPlaylistsCargadas = 0;
+	int cantidadCancionesCargadas = 0;
+	bool formatoValido = false;
+	bool contieneContenidoValido = false;
 
 	string linea;
 	Playlist* playlistActual = nullptr;
@@ -898,25 +1079,64 @@ void GestorMusical::cargarPlaylists()
 			continue;
 		}
 
-		if (campos[0] == "PLAYLIST" && campos.size() >= 4)
+		if (campos[0] == FORMATO_PLAYLISTS_USUARIO)
 		{
-			playlists.agregarFinal(Playlist(campos[1], campos[2], campos[3]));
-			playlistActual = playlists.obtenerPorPosicion(playlists.contar() - 1);
+			formatoValido = true;
+			continue;
+		}
+
+		if (campos[0] == "PLAYLIST" && campos.size() >= 3)
+		{
+			contieneContenidoValido = true;
+			const string codigoPlaylist = campos[1];
+			const string nombrePlaylist = campos[2];
+			const string descripcionPlaylist = campos.size() >= 4 ? campos[3] : "";
+			playlistActual = nullptr;
+			for (int indicePlaylist = 0; indicePlaylist < playlistsCargadas.contar(); ++indicePlaylist)
+			{
+				Playlist* existente = playlistsCargadas.obtenerPorPosicion(indicePlaylist);
+				if (existente != nullptr
+					&& (textosIguales(existente->getCodigo(), codigoPlaylist) || textosIguales(existente->getNombre(), nombrePlaylist)))
+				{
+					playlistActual = existente;
+					break;
+				}
+			}
+
+			if (playlistActual == nullptr)
+			{
+				playlistsCargadas.agregarFinal(Playlist(codigoPlaylist, nombrePlaylist, descripcionPlaylist));
+				playlistActual = playlistsCargadas.obtenerPorPosicion(playlistsCargadas.contar() - 1);
+				++cantidadPlaylistsCargadas;
+				trazaDebug("[Playlists] Playlist cargada: " + nombrePlaylist);
+			}
 			continue;
 		}
 
 		if (campos[0] == "CANCION" && campos.size() >= 3)
 		{
+			contieneContenidoValido = true;
 			Playlist* playlistDestino = playlistActual;
 			if (playlistDestino == nullptr || !textosIguales(playlistDestino->getCodigo(), campos[1]))
 			{
-				playlistDestino = buscarPlaylistPorCodigoInterno(campos[1]);
+				for (int indicePlaylist = 0; indicePlaylist < playlistsCargadas.contar(); ++indicePlaylist)
+				{
+					Playlist* existente = playlistsCargadas.obtenerPorPosicion(indicePlaylist);
+					if (existente != nullptr && textosIguales(existente->getCodigo(), campos[1]))
+					{
+						playlistDestino = existente;
+						break;
+					}
+				}
 			}
 
 			Cancion* cancion = buscarCancionPorCodigoInterno(campos[2]);
 			if (playlistDestino != nullptr && cancion != nullptr)
 			{
-				playlistDestino->agregarCancion(*cancion);
+				if (playlistDestino->agregarCancion(*cancion))
+				{
+					++cantidadCancionesCargadas;
+				}
 			}
 			continue;
 		}
@@ -927,7 +1147,32 @@ void GestorMusical::cargarPlaylists()
 		}
 	}
 
-	sincronizarPlaylistsConCanciones();
+	if (formatoValido)
+	{
+		playlists = playlistsCargadas;
+		sincronizarPlaylistsConCanciones();
+		trazaDebug("[Playlists] Playlists cargadas: " + to_string(cantidadPlaylistsCargadas)
+			+ " | Canciones cargadas: " + to_string(cantidadCancionesCargadas));
+
+		if (!textosIguales(rutaArchivo, rutaPrincipal))
+		{
+			trazaDebug("[Playlists] Migrando playlists al archivo principal: " + rutaPrincipal);
+			guardarPlaylists();
+		}
+		return true;
+	}
+
+	if (contieneContenidoValido && cantidadPlaylistsCargadas > 0)
+	{
+		playlists = playlistsCargadas;
+		sincronizarPlaylistsConCanciones();
+		trazaDebug("[Playlists] Archivo legado cargado sin encabezado. Se migra al nuevo formato.");
+		guardarPlaylists();
+		return true;
+	}
+
+	trazaDebug("[Playlists] Archivo sin playlists validas. Se conservan playlists actuales.");
+	return false;
 }
 
 void GestorMusical::guardarHistorial()
@@ -1105,7 +1350,7 @@ void GestorMusical::cargarDatosIniciales()
 	agregarCancionDemo("C061", "Echale La Culpa Al Rock And Roll", "Amen", "Libre", "Rock", 216, 2004, 11);
 	agregarCancionDemo("C062", "Te Quiero", "Amen", "Libre", "Rock", 226, 2004, 29);
 	agregarCancionDemo("C063", "Te Vi En Mis Pesadillas", "Alvaro Diaz", "Sayonara", "Urbano", 207, 2024, 63);
-	agregarCancionDemo("C064", "Kawa", "Alvaro Diaz", "Sayonara", "Urbano", 199, 2024, 54);
+	agregarCancionDemo("C064", "Kawa", "Alvaro Diaz", "Sayonara", "Urbano", 146, 2024, 54);
 	agregarCancionDemo("C065", "Gatitas Sandungueras Vol 1", "Alvaro Diaz", "Sayonara", "Urbano", 213, 2024, 49);
 	agregarCancionDemo("C066", "PLN", "Alvaro Diaz", "Sayonara", "Urbano", 176, 2024, 28);
 	agregarCancionDemo("C067", "Fatal Fantassy", "Alvaro Diaz", "Sayonara", "Urbano", 225, 2024, 34);
@@ -1114,7 +1359,7 @@ void GestorMusical::cargarDatosIniciales()
 	agregarCancionDemo("C070", "SELEDA", "Alvaro Diaz", "Omakase", "Urbano", 203, 2023, 17);
 	agregarCancionDemo("C071", "BIMEL", "Alvaro Diaz", "Omakase", "Urbano", 188, 2023, 12);
 	agregarCancionDemo("C072", "Pienso En Ti", "Alvaro Diaz", "Omakase", "Urbano", 226, 2023, 25);
-	agregarCancionDemo("C073", "Perdiste El Emmy", "Alvaro Diaz", "Omakase", "Urbano", 219, 2023, 18);
+	agregarCancionDemo("C073", "Perdiste El Emmy", "Alvaro Diaz", "Omakase", "Urbano", 242, 2023, 18);
 	agregarCancionDemo("C074", "Treinel", "Alvaro Diaz", "Omakase", "Urbano", 204, 2023, 9);
 	agregarCancionDemo("C075", "Media Luna", "Mora", "Estrella", "Urbano", 201, 2023, 67);
 	agregarCancionDemo("C076", "Pasajero", "Mora", "Estrella", "Urbano", 214, 2023, 39);
@@ -1297,10 +1542,28 @@ void GestorMusical::cargarDatosIniciales()
 	agregarCancionDemo("C253", "Faltas Tu", "Mora", "Estrella", "Urbano", 221, 2023, 6);
 
 	actualizarFavoritosInternos();
-	cargarPlaylistsIniciales();
-	sincronizarPlaylistsConCanciones();
 	reconstruirIndiceBusquedaRapida();
-	cargarDatosDesdeArchivos();
+	asegurarCarpetaData();
+	cargarEstadoCanciones();
+
+	const bool playlistsCargadasDesdeArchivo = cargarPlaylists();
+	if (!playlistsCargadasDesdeArchivo)
+	{
+		trazaDebug("[Playlists] No hay archivo valido. Se crean playlists iniciales por defecto.");
+		cargarPlaylistsIniciales();
+		sincronizarPlaylistsConCanciones();
+		guardarPlaylists();
+	}
+
+	cargarHistorial();
+	actualizarFavoritosInternos();
+	sincronizarPlaylistsConCanciones();
+	rankingListo = false;
+	rankingDesactualizado = true;
+	arbolReproduccionesListo = false;
+	arbolReproduccionesDesactualizado = true;
+	grafoListo = false;
+	recomendacionesDesactualizadas = true;
 	guardadoAutomaticoHabilitado = true;
 }
 
@@ -2298,8 +2561,11 @@ bool GestorMusical::crearPlaylist(const string& nombre, const string& descripcio
 	agregarPlaylistDemo(nombre, descripcion);
 	grafoListo = false;
 	recomendacionesDesactualizadas = true;
+	trazaDebug("[Playlists] Playlist creada: " + nombre);
+	trazaDebug("[Playlists] Total playlists en memoria despues de crear: " + to_string(playlists.contar()));
 	if (guardadoAutomaticoHabilitado)
 	{
+		trazaDebug("[Playlists] Guardando playlists despues de crear...");
 		guardarPlaylists();
 	}
 	return true;
@@ -2350,8 +2616,11 @@ bool GestorMusical::eliminarPlaylist(const string& codigoPlaylist)
 	playlists = playlistsRestantes;
 	grafoListo = false;
 	recomendacionesDesactualizadas = true;
+	trazaDebug("[Playlists] Playlist eliminada: " + codigoPlaylist);
+	trazaDebug("[Playlists] Total playlists en memoria despues de eliminar: " + to_string(playlists.contar()));
 	if (guardadoAutomaticoHabilitado)
 	{
+		trazaDebug("[Playlists] Guardando playlists despues de eliminar...");
 		guardarPlaylists();
 	}
 	return true;
@@ -2371,8 +2640,10 @@ bool GestorMusical::agregarCancionAPlaylist(const string& codigoPlaylist, const 
 	{
 		grafoListo = false;
 		recomendacionesDesactualizadas = true;
+		trazaDebug("[Playlists] Cancion agregada a playlist real: " + codigoPlaylist + " <- " + codigoCancion);
 		if (guardadoAutomaticoHabilitado)
 		{
+			trazaDebug("[Playlists] Guardando playlists despues de agregar cancion...");
 			guardarPlaylists();
 		}
 	}
@@ -2393,8 +2664,10 @@ bool GestorMusical::quitarCancionDePlaylist(const string& codigoPlaylist, const 
 	{
 		grafoListo = false;
 		recomendacionesDesactualizadas = true;
+		trazaDebug("[Playlists] Cancion quitada de playlist real: " + codigoPlaylist + " -> " + codigoCancion);
 		if (guardadoAutomaticoHabilitado)
 		{
+			trazaDebug("[Playlists] Guardando playlists despues de quitar cancion...");
 			guardarPlaylists();
 		}
 	}
