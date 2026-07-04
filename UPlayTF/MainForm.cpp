@@ -541,6 +541,23 @@ namespace UPlayTF {
 		return Math::Max(1, (milisegundos + 999) / 1000);
 	}
 
+	void MainForm::aplicarVolumenAudioReal()
+	{
+		if (!this->reproduccionRealActiva)
+		{
+			return;
+		}
+
+		const int volumenSeguro = Math::Max(0, Math::Min(100, this->volumenActual));
+		const int volumenMci = volumenSeguro * 10;
+		System::String^ comando = L"setaudio uplay_audio_real volume to " + Convert::ToString(volumenMci);
+		if (!ejecutarComandoMci(comando, nullptr))
+		{
+			System::Diagnostics::Debug::WriteLine(
+				L"[Audio] No se pudo aplicar volumen MCI: " + Convert::ToString(volumenMci));
+		}
+	}
+
 	void MainForm::sincronizarDuracionCancionEnColecciones(const ::Cancion& cancionActualizada)
 	{
 		if (this->gestor == nullptr || cancionActualizada.getCodigo().empty())
@@ -747,6 +764,7 @@ namespace UPlayTF {
 		}
 
 		this->reproduccionRealActiva = true;
+		aplicarVolumenAudioReal();
 		this->procesandoFinCancionReal = false;
 		this->duracionActual = cancion.getDuracionSegundos();
 		if (this->duracionActual <= 0)
@@ -5578,6 +5596,20 @@ namespace UPlayTF {
 		if (this->gestor->alternarFavoritoPorCodigo(cancionActual.getCodigo()))
 		{
 			sincronizarFavoritoVisualPorCodigo(cancionActual.getCodigo());
+		}
+	}
+
+	System::Void MainForm::trackBarVolumenReproductor_Scroll(System::Object^ sender, System::EventArgs^ e)
+	{
+		if (this->trackBarVolumenReproductor == nullptr)
+		{
+			return;
+		}
+
+		this->volumenActual = Math::Max(0, Math::Min(100, this->trackBarVolumenReproductor->Value));
+		if (this->reproduccionRealActiva)
+		{
+			aplicarVolumenAudioReal();
 		}
 	}
 

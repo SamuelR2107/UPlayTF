@@ -112,6 +112,7 @@ namespace UPlayTF {
 			this->reproduccionRealActiva = false;
 			this->procesandoFinCancionReal = false;
 			this->actualizandoPlaylistUI = false;
+			this->volumenActual = 80;
 			this->modoOrdenCatalogoActual = 0;
 			this->modoOrdenPlaylistActual = 0;
 			this->rachaArtistaSugeridoInterno = 0;
@@ -120,6 +121,7 @@ namespace UPlayTF {
 			this->cacheRecomendacionesDescubrimientoValida = false;
 
 			InitializeComponent();
+			this->trackBarVolumenReproductor->Value = this->volumenActual;
 			inicializarGestor();
 			configurarEstiloBase();
 			actualizarEstadoReproductor();
@@ -209,12 +211,14 @@ namespace UPlayTF {
 		System::Windows::Forms::Label^ labelDetalleReproductor;
 		System::Windows::Forms::Label^ labelTiempoActualReproductor;
 		System::Windows::Forms::Label^ labelDuracionTotalReproductor;
+		System::Windows::Forms::Label^ labelVolumenReproductor;
 		System::Windows::Forms::Label^ labelColaReproductor;
 		System::Windows::Forms::Button^ buttonAnterior;
 		System::Windows::Forms::Button^ buttonPlayPause;
 		System::Windows::Forms::Button^ buttonSiguiente;
 		System::Windows::Forms::Button^ buttonFavoritoReproductor;
 		System::Windows::Forms::ProgressBar^ progressBarReproduccion;
+		System::Windows::Forms::TrackBar^ trackBarVolumenReproductor;
 		System::Windows::Forms::Timer^ timerReproduccion;
 		System::Windows::Forms::Panel^ panelToast;
 		System::Windows::Forms::Label^ labelToast;
@@ -320,6 +324,7 @@ namespace UPlayTF {
 		int modoRecomendacionesActual;
 		int progresoActual;
 		int duracionActual;
+		int volumenActual;
 		bool reproduciendo;
 		bool reproduccionRealActiva;
 		bool procesandoFinCancionReal;
@@ -348,6 +353,7 @@ namespace UPlayTF {
 		System::String^ obtenerRutaAudioCancion(const ::Cancion& cancion);
 		int obtenerDuracionMp3Segundos(System::String^ rutaAudio);
 		void sincronizarDuracionesConMP3();
+		void aplicarVolumenAudioReal();
 		void sincronizarDuracionCancionEnColecciones(const ::Cancion& cancionActualizada);
 		bool reproducirAudioReal(System::String^ rutaAudio, const ::Cancion& cancion);
 		void detenerAudioReal();
@@ -489,6 +495,7 @@ namespace UPlayTF {
 		System::Void buttonPlayPause_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonSiguiente_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonFavoritoReproductor_Click(System::Object^ sender, System::EventArgs^ e);
+		System::Void trackBarVolumenReproductor_Scroll(System::Object^ sender, System::EventArgs^ e);
 
 		System::Void buttonBuscarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
 		System::Void buttonLimpiarCatalogo_Click(System::Object^ sender, System::EventArgs^ e);
@@ -583,8 +590,10 @@ namespace UPlayTF {
 			this->labelColaReproductor = (gcnew System::Windows::Forms::Label());
 			this->buttonFavoritoReproductor = (gcnew System::Windows::Forms::Button());
 			this->labelDuracionTotalReproductor = (gcnew System::Windows::Forms::Label());
+			this->labelVolumenReproductor = (gcnew System::Windows::Forms::Label());
 			this->labelTiempoActualReproductor = (gcnew System::Windows::Forms::Label());
 			this->progressBarReproduccion = (gcnew System::Windows::Forms::ProgressBar());
+			this->trackBarVolumenReproductor = (gcnew System::Windows::Forms::TrackBar());
 			this->buttonSiguiente = (gcnew System::Windows::Forms::Button());
 			this->buttonPlayPause = (gcnew System::Windows::Forms::Button());
 			this->buttonAnterior = (gcnew System::Windows::Forms::Button());
@@ -747,7 +756,9 @@ namespace UPlayTF {
 			this->panelReproductor->Controls->Add(this->labelColaReproductor);
 			this->panelReproductor->Controls->Add(this->buttonFavoritoReproductor);
 			this->panelReproductor->Controls->Add(this->labelDuracionTotalReproductor);
+			this->panelReproductor->Controls->Add(this->labelVolumenReproductor);
 			this->panelReproductor->Controls->Add(this->labelTiempoActualReproductor);
+			this->panelReproductor->Controls->Add(this->trackBarVolumenReproductor);
 			this->panelReproductor->Controls->Add(this->progressBarReproduccion);
 			this->panelReproductor->Controls->Add(this->buttonSiguiente);
 			this->panelReproductor->Controls->Add(this->buttonPlayPause);
@@ -757,7 +768,7 @@ namespace UPlayTF {
 			this->panelReproductor->Dock = System::Windows::Forms::DockStyle::Bottom;
 			this->panelReproductor->Location = System::Drawing::Point(240, 708);
 			this->panelReproductor->Name = L"panelReproductor";
-			this->panelReproductor->Size = System::Drawing::Size(1160, 96);
+			this->panelReproductor->Size = System::Drawing::Size(1160, 108);
 			this->panelReproductor->TabIndex = 2;
 			// 
 			// pictureBoxPortadaReproductor
@@ -824,6 +835,19 @@ namespace UPlayTF {
 			this->labelDuracionTotalReproductor->Text = L"00:00";
 			this->labelDuracionTotalReproductor->TextAlign = System::Drawing::ContentAlignment::MiddleLeft;
 			// 
+			// labelVolumenReproductor
+			// 
+			this->labelVolumenReproductor->Font = (gcnew System::Drawing::Font(L"Segoe UI", 9.0F, System::Drawing::FontStyle::Bold));
+			this->labelVolumenReproductor->ForeColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(182)),
+				static_cast<System::Int32>(static_cast<System::Byte>(190)),
+				static_cast<System::Int32>(static_cast<System::Byte>(190)));
+			this->labelVolumenReproductor->Location = System::Drawing::Point(390, 49);
+			this->labelVolumenReproductor->Name = L"labelVolumenReproductor";
+			this->labelVolumenReproductor->Size = System::Drawing::Size(48, 20);
+			this->labelVolumenReproductor->TabIndex = 10;
+			this->labelVolumenReproductor->Text = L"Vol";
+			this->labelVolumenReproductor->TextAlign = System::Drawing::ContentAlignment::MiddleRight;
+			// 
 			// labelTiempoActualReproductor
 			// 
 			this->labelTiempoActualReproductor->Font = (gcnew System::Drawing::Font(L"Segoe UI", 9.5F));
@@ -849,6 +873,22 @@ namespace UPlayTF {
 			this->progressBarReproduccion->Style = System::Windows::Forms::ProgressBarStyle::Continuous;
 			this->progressBarReproduccion->TabIndex = 3;
 			this->progressBarReproduccion->Value = 0;
+			// 
+			// trackBarVolumenReproductor
+			// 
+			this->trackBarVolumenReproductor->AutoSize = false;
+			this->trackBarVolumenReproductor->BackColor = System::Drawing::Color::FromArgb(static_cast<System::Int32>(static_cast<System::Byte>(24)),
+				static_cast<System::Int32>(static_cast<System::Byte>(32)),
+				static_cast<System::Int32>(static_cast<System::Byte>(32)));
+			this->trackBarVolumenReproductor->LargeChange = 10;
+			this->trackBarVolumenReproductor->Location = System::Drawing::Point(452, 46);
+			this->trackBarVolumenReproductor->Maximum = 100;
+			this->trackBarVolumenReproductor->Name = L"trackBarVolumenReproductor";
+			this->trackBarVolumenReproductor->Size = System::Drawing::Size(188, 26);
+			this->trackBarVolumenReproductor->TabIndex = 4;
+			this->trackBarVolumenReproductor->TickStyle = System::Windows::Forms::TickStyle::None;
+			this->trackBarVolumenReproductor->Value = 80;
+			this->trackBarVolumenReproductor->Scroll += gcnew System::EventHandler(this, &MainForm::trackBarVolumenReproductor_Scroll);
 			// 
 			// buttonSiguiente
 			// 
