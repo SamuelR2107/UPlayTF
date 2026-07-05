@@ -105,7 +105,10 @@ private:
 	void asegurarArbolesActualizados();
 	void asegurarCarpetaData();
 	string obtenerRutaData(const string& nombreArchivo) const;
+	string obtenerRutaCancionesBase() const;
 	string obtenerRutaPlaylistsUsuario() const;
+	bool cargarCancionesDesdeArchivo();
+	void guardarCancionesBaseEnArchivo();
 	void guardarEstadoCanciones();
 	void cargarEstadoCanciones();
 	void guardarPlaylists();

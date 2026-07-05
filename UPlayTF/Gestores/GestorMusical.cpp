@@ -257,6 +257,60 @@ namespace
 		return partes;
 	}
 
+	int convertirDuracionTextoASegundos(const string& texto)
+	{
+		if (texto.empty())
+		{
+			return 0;
+		}
+
+		const vector<string> partes = dividirTexto(texto, ':');
+		try
+		{
+			if (partes.size() == 2)
+			{
+				return stoi(partes[0]) * 60 + stoi(partes[1]);
+			}
+
+			return stoi(texto);
+		}
+		catch (...)
+		{
+			return 0;
+		}
+	}
+
+	bool existeCancionDuplicadaEnLista(
+		const ListaSimple<Cancion>& canciones,
+		const string& codigo,
+		const string& titulo,
+		const string& artista,
+		const string& album)
+	{
+		for (int indice = 0; indice < canciones.contar(); ++indice)
+		{
+			const Cancion* existente = canciones.obtenerPorPosicion(indice);
+			if (existente == nullptr)
+			{
+				continue;
+			}
+
+			if (!codigo.empty() && normalizarTexto(existente->getCodigo()) == normalizarTexto(codigo))
+			{
+				return true;
+			}
+
+			if (normalizarTexto(existente->getTitulo()) == normalizarTexto(titulo)
+				&& normalizarTexto(existente->getArtista()) == normalizarTexto(artista)
+				&& normalizarTexto(existente->getAlbum()) == normalizarTexto(album))
+			{
+				return true;
+			}
+		}
+
+		return false;
+	}
+
 	struct SemillaRecomendacion
 	{
 		string codigo;
@@ -919,9 +973,155 @@ string GestorMusical::obtenerRutaData(const string& nombreArchivo) const
 	return rutaBase + "\\" + nombreArchivo;
 }
 
+string GestorMusical::obtenerRutaCancionesBase() const
+{
+	return obtenerRutaData("canciones.txt");
+}
+
 string GestorMusical::obtenerRutaPlaylistsUsuario() const
 {
 	return obtenerRutaData("playlists_usuario.txt");
+}
+
+bool GestorMusical::cargarCancionesDesdeArchivo()
+{
+	const string rutaPrincipal = obtenerRutaCancionesBase();
+	const string rutaArchivo = resolverRutaDatosExistente(rutaPrincipal, "canciones.txt");
+	trazaDebug("[Catalogo] Cargando canciones desde: " + rutaArchivo);
+	trazaDebug("[Catalogo] Ruta principal de canciones: " + rutaPrincipal);
+	trazaDebug("[Catalogo] Archivo encontrado al cargar: " + string(archivoExiste(rutaArchivo) ? "si" : "no"));
+
+	ifstream archivo(rutaArchivo);
+	if (!archivo.is_open())
+	{
+		trazaDebug("[Catalogo] No existe canciones.txt. Se usara dataset interno de respaldo.");
+		return false;
+	}
+
+	canciones.limpiar();
+	int cantidadCargadas = 0;
+	int cantidadDuplicados = 0;
+	int cantidadInvalidas = 0;
+	string linea;
+
+	while (getline(archivo, linea))
+	{
+		if (linea.empty())
+		{
+			continue;
+		}
+
+		const vector<string> campos = dividirTexto(linea, '|');
+		if (campos.size() < 6)
+		{
+			++cantidadInvalidas;
+			trazaDebug("[Catalogo] Linea invalida ignorada: " + linea);
+			continue;
+		}
+
+		const string codigo = campos[0];
+		const string titulo = campos[1];
+		const string artista = campos[2];
+		const string album = campos[3];
+		const string genero = campos[4];
+		const int duracionSegundos = convertirDuracionTextoASegundos(campos[5]);
+		int anio = 0;
+
+		if (campos.size() >= 7)
+		{
+			try
+			{
+				anio = stoi(campos[6]);
+			}
+			catch (...)
+			{
+				anio = 0;
+			}
+		}
+
+		if (codigo.empty() || titulo.empty() || artista.empty() || album.empty() || genero.empty() || duracionSegundos <= 0)
+		{
+			++cantidadInvalidas;
+			trazaDebug("[Catalogo] Linea mal formada ignorada: " + linea);
+			continue;
+		}
+
+		if (existeCancionDuplicadaEnLista(canciones, codigo, titulo, artista, album))
+		{
+			++cantidadDuplicados;
+			continue;
+		}
+
+		canciones.agregarFinal(Cancion(
+			codigo,
+			titulo,
+			artista,
+			album,
+			genero,
+			duracionSegundos,
+			anio,
+			0,
+			"Assets/logo_uplay.png",
+			"",
+			false));
+		++cantidadCargadas;
+	}
+
+	trazaDebug("[Catalogo] Canciones cargadas desde TXT: " + to_string(cantidadCargadas));
+	trazaDebug("[Catalogo] Duplicados ignorados: " + to_string(cantidadDuplicados));
+	trazaDebug("[Catalogo] Lineas invalidas ignoradas: " + to_string(cantidadInvalidas));
+
+	if (cantidadCargadas <= 0)
+	{
+		canciones.limpiar();
+		trazaDebug("[Catalogo] canciones.txt no tiene contenido valido. Se usara dataset interno de respaldo.");
+		return false;
+	}
+
+	if (!textosIguales(rutaArchivo, rutaPrincipal))
+	{
+		trazaDebug("[Catalogo] Migrando canciones al archivo principal: " + rutaPrincipal);
+		guardarCancionesBaseEnArchivo();
+	}
+
+	return true;
+}
+
+void GestorMusical::guardarCancionesBaseEnArchivo()
+{
+	asegurarCarpetaData();
+	const string rutaArchivo = obtenerRutaCancionesBase();
+	ofstream archivo(rutaArchivo);
+	if (!archivo.is_open())
+	{
+		trazaDebug("[Catalogo] No se pudo crear canciones.txt en: " + rutaArchivo);
+		return;
+	}
+
+	int cantidadGuardadas = 0;
+	for (int indice = 0; indice < canciones.contar(); ++indice)
+	{
+		Cancion* cancion = canciones.obtenerPorPosicion(indice);
+		if (cancion == nullptr)
+		{
+			continue;
+		}
+
+		archivo
+			<< cancion->getCodigo() << "|"
+			<< cancion->getTitulo() << "|"
+			<< cancion->getArtista() << "|"
+			<< cancion->getAlbum() << "|"
+			<< cancion->getGenero() << "|"
+			<< cancion->convertirDuracionTexto() << "|"
+			<< cancion->getAnio()
+			<< '\n';
+		++cantidadGuardadas;
+	}
+
+	archivo.flush();
+	trazaDebug("[Catalogo] canciones.txt guardado en: " + rutaArchivo);
+	trazaDebug("[Catalogo] Total canciones exportadas: " + to_string(cantidadGuardadas));
 }
 
 void GestorMusical::guardarEstadoCanciones()
@@ -1286,6 +1486,12 @@ void GestorMusical::cargarDatosIniciales()
 	recomendacionesDesactualizadas = false;
 	guardadoAutomaticoHabilitado = false;
 	usuarioActivo = PerfilUsuario("USR001", "Samuel Rodriguez", "Samuel Rodriguez");
+	asegurarCarpetaData();
+
+	const bool cancionesCargadasDesdeArchivo = cargarCancionesDesdeArchivo();
+	if (!cancionesCargadasDesdeArchivo)
+	{
+		trazaDebug("[Catalogo] Se cargara el dataset interno de respaldo y se exportara a canciones.txt.");
 
 	agregarCancionDemo("C001", "Sayonara", "Alvaro Diaz", "Sayonara", "Urbano", 176, 2024, 18);
 	agregarCancionDemo("C002", "Monaco", "Bad Bunny", "Nadie Sabe Lo Que Va A Pasar Manana", "Urbano", 267, 2023, 24);
@@ -1540,10 +1746,12 @@ void GestorMusical::cargarDatosIniciales()
 	agregarCancionDemo("C251", "Modelito", "Mora", "Estrella", "Urbano", 196, 2023, 6);
 	agregarCancionDemo("C252", "Cositas", "Mora", "Estrella", "Urbano", 204, 2023, 5);
 	agregarCancionDemo("C253", "Faltas Tu", "Mora", "Estrella", "Urbano", 221, 2023, 6);
+		guardarCancionesBaseEnArchivo();
+		trazaDebug("[Catalogo] canciones.txt creado por primera vez desde el dataset interno.");
+	}
 
 	actualizarFavoritosInternos();
 	reconstruirIndiceBusquedaRapida();
-	asegurarCarpetaData();
 	cargarEstadoCanciones();
 
 	const bool playlistsCargadasDesdeArchivo = cargarPlaylists();

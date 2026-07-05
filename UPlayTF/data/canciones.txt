@@ -1,0 +1,253 @@
+C001|Sayonara|Alvaro Diaz|Sayonara|Urbano|02:56|2024
+C002|Monaco|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|04:27|2023
+C003|Blinding Lights|The Weeknd|After Hours|Pop|03:20|2020
+C004|Save Your Tears|The Weeknd|After Hours|Pop|03:35|2020
+C005|As It Was|Harry Styles|Harry's House|Pop|02:47|2022
+C006|Bohemian Rhapsody|Queen|A Night at the Opera|Rock|05:54|1975
+C007|De Musica Ligera|Soda Stereo|Cancion Animal|Rock|03:32|1990
+C008|Tragos Amargos|Ramon Ayala|Antologia|Regional|03:43|2005
+C009|Levitating|Dua Lipa|Future Nostalgia|Pop|03:23|2020
+C010|Shape of You|Ed Sheeran|Divide|Pop|03:53|2017
+C011|Signos|Soda Stereo|Signos|Rock|05:05|1986
+C012|Ojitos Lindos|Bad Bunny|Un Verano Sin Ti|Urbano|04:18|2022
+C013|Viva La Vida|Coldplay|Viva La Vida|Pop|04:02|2008
+C014|Hotel California|Eagles|Hotel California|Rock|06:30|1976
+C015|Blank Space|Taylor Swift|1989|Pop|03:51|2014
+C016|Style|Taylor Swift|1989|Pop|03:51|2014
+C017|Out Of The Woods|Taylor Swift|1989|Pop|03:55|2014
+C018|Shake It Off|Taylor Swift|1989|Pop|03:39|2014
+C019|Wildest Dreams|Taylor Swift|1989|Pop|03:40|2014
+C020|Clean|Taylor Swift|1989|Pop|04:31|2014
+C021|Dont Start Now|Dua Lipa|Future Nostalgia|Pop|03:03|2020
+C022|Physical|Dua Lipa|Future Nostalgia|Pop|03:13|2020
+C023|Break My Heart|Dua Lipa|Future Nostalgia|Pop|03:42|2020
+C024|Love Again|Dua Lipa|Future Nostalgia|Pop|04:18|2020
+C025|Hallucinate|Dua Lipa|Future Nostalgia|Pop|03:28|2020
+C026|Cool|Dua Lipa|Future Nostalgia|Pop|03:29|2020
+C027|brutal|Olivia Rodrigo|SOUR|Pop Rock|02:23|2021
+C028|traitor|Olivia Rodrigo|SOUR|Pop Rock|03:49|2021
+C029|drivers license|Olivia Rodrigo|SOUR|Pop Rock|04:02|2021
+C030|deja vu|Olivia Rodrigo|SOUR|Pop Rock|03:35|2021
+C031|good 4 u|Olivia Rodrigo|SOUR|Pop Rock|02:58|2021
+C032|favorite crime|Olivia Rodrigo|SOUR|Pop Rock|02:32|2021
+C033|Castle On The Hill|Ed Sheeran|Divide|Pop|04:21|2017
+C034|Dive|Ed Sheeran|Divide|Pop|03:58|2017
+C035|Perfect|Ed Sheeran|Divide|Pop|04:23|2017
+C036|Galway Girl|Ed Sheeran|Divide|Pop|02:50|2017
+C037|Happier|Ed Sheeran|Divide|Pop|03:27|2017
+C038|New Man|Ed Sheeran|Divide|Pop|03:09|2017
+C039|Whatever It Takes|Imagine Dragons|Evolve|Pop Rock|03:21|2017
+C040|Believer|Imagine Dragons|Evolve|Pop Rock|03:24|2017
+C041|Walking The Wire|Imagine Dragons|Evolve|Pop Rock|03:52|2017
+C042|Thunder|Imagine Dragons|Evolve|Pop Rock|03:07|2017
+C043|Rise Up|Imagine Dragons|Evolve|Pop Rock|03:52|2017
+C044|Next To Me|Imagine Dragons|Evolve|Pop Rock|03:50|2018
+C045|Sin Sobresaltos|Soda Stereo|Signos|Rock|04:08|1986
+C046|El Rito|Soda Stereo|Signos|Rock|04:16|1986
+C047|Profugos|Soda Stereo|Signos|Rock|05:07|1986
+C048|No Existes|Soda Stereo|Signos|Rock|03:42|1986
+C049|Persiana Americana|Soda Stereo|Signos|Rock|04:53|1986
+C050|En Camino|Soda Stereo|Signos|Rock|03:55|1986
+C051|Mejor No Hablemos De Amor|Enanitos Verdes|Big Bang|Rock|03:34|1994
+C052|Lamento Boliviano|Enanitos Verdes|Big Bang|Rock|03:44|1994
+C053|Celdas|Enanitos Verdes|Big Bang|Rock|04:01|1994
+C054|Yo Pagaria|Enanitos Verdes|Big Bang|Rock|03:53|1994
+C055|Piel De Nopal|Enanitos Verdes|Big Bang|Rock|03:35|1994
+C056|Mi Primer Dia Sin Ti|Enanitos Verdes|Big Bang|Rock|03:32|1994
+C057|Libre|Amen|Libre|Rock|04:04|2004
+C058|Se Que Tu No Estas Solo|Amen|Libre|Rock|04:28|2004
+C059|Fumar El Amor|Amen|Libre|Rock|03:57|2004
+C060|Lento|Amen|Libre|Rock|04:15|2004
+C061|Echale La Culpa Al Rock And Roll|Amen|Libre|Rock|03:36|2004
+C062|Te Quiero|Amen|Libre|Rock|03:46|2004
+C063|Te Vi En Mis Pesadillas|Alvaro Diaz|Sayonara|Urbano|03:27|2024
+C064|Kawa|Alvaro Diaz|Sayonara|Urbano|02:26|2024
+C065|Gatitas Sandungueras Vol 1|Alvaro Diaz|Sayonara|Urbano|03:33|2024
+C066|PLN|Alvaro Diaz|Sayonara|Urbano|02:56|2024
+C067|Fatal Fantassy|Alvaro Diaz|Sayonara|Urbano|03:45|2024
+C068|SICHEF|Alvaro Diaz|Omakase|Urbano|03:14|2023
+C069|MDF|Alvaro Diaz|Omakase|Urbano|03:01|2023
+C070|SELEDA|Alvaro Diaz|Omakase|Urbano|03:23|2023
+C071|BIMEL|Alvaro Diaz|Omakase|Urbano|03:08|2023
+C072|Pienso En Ti|Alvaro Diaz|Omakase|Urbano|03:46|2023
+C073|Perdiste El Emmy|Alvaro Diaz|Omakase|Urbano|04:02|2023
+C074|Treinel|Alvaro Diaz|Omakase|Urbano|03:24|2023
+C075|Media Luna|Mora|Estrella|Urbano|03:21|2023
+C076|Pasajero|Mora|Estrella|Urbano|03:34|2023
+C077|Polvora|Mora|Estrella|Urbano|03:22|2023
+C078|Donde Se Aprende A Querer|Mora|Estrella|Urbano|03:53|2023
+C079|Reina|Mora|Estrella|Urbano|03:41|2023
+C080|Fantasias|Mora|Estrella|Urbano|03:26|2023
+C081|El Chacal|Mora|Estrella|Urbano|03:10|2023
+C082|Ahora Que|Quevedo|Donde Quiero Estar|Urbano|03:19|2023
+C083|Yankee|Quevedo|Donde Quiero Estar|Urbano|03:21|2023
+C084|Vista Al Mar|Quevedo|Donde Quiero Estar|Urbano|03:01|2023
+C085|Playa Del Ingles|Quevedo|Donde Quiero Estar|Urbano|03:50|2023
+C086|Sin Senal|Quevedo|Donde Quiero Estar|Urbano|03:34|2023
+C087|Dame|Quevedo|Donde Quiero Estar|Urbano|03:08|2023
+C088|Lisboa|Quevedo|Donde Quiero Estar|Urbano|03:27|2023
+C089|Otras Se Pierden|Morat|Balas Perdidas|Pop Latino|03:43|2018
+C090|Acuerdate De Mi|Morat|Balas Perdidas|Pop Latino|03:31|2018
+C091|Besos En Guerra|Morat|Balas Perdidas|Pop Latino|03:48|2018
+C092|Cuando El Amor Se Escapa|Morat|Balas Perdidas|Pop Latino|03:33|2018
+C093|No Se Va|Morat|Balas Perdidas|Pop Latino|03:47|2018
+C094|Mi Vida Entera|Morat|Balas Perdidas|Pop Latino|03:37|2018
+C095|Mi Nuevo Vicio|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:16|2016
+C096|En Un Solo Dia|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:32|2016
+C097|Aprender A Quererte|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:44|2016
+C098|Yo Mas Te Adoro|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:34|2016
+C099|Di Que No Te Vas|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:32|2016
+C100|Como Te Atreves|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:43|2016
+C101|Llamada Perdida|Morat|Si Ayer Fuera Hoy|Pop Latino|03:16|2022
+C102|Segundos Platos|Morat|Si Ayer Fuera Hoy|Pop Latino|03:34|2022
+C103|Salir Con Vida|Morat|Si Ayer Fuera Hoy|Pop Latino|03:39|2022
+C104|Debi Suponerlo|Morat|Si Ayer Fuera Hoy|Pop Latino|03:27|2022
+C105|506|Morat|Si Ayer Fuera Hoy|Pop Latino|03:24|2022
+C106|Santa Fe|Morat|Si Ayer Fuera Hoy|Pop Latino|03:41|2022
+C107|Best Song Ever|One Direction|Midnight Memories|Pop|03:20|2013
+C108|Story Of My Life|One Direction|Midnight Memories|Pop|04:05|2013
+C109|Diana|One Direction|Midnight Memories|Pop|03:04|2013
+C110|Midnight Memories|One Direction|Midnight Memories|Pop|02:56|2013
+C111|You And I|One Direction|Midnight Memories|Pop|03:58|2013
+C112|Strong|One Direction|Midnight Memories|Pop|03:08|2013
+C113|Kill My Mind|Louis Tomlinson|Walls|Pop Rock|03:20|2020
+C114|Dont Let It Break Your Heart|Louis Tomlinson|Walls|Pop Rock|03:34|2020
+C115|Two Of Us|Louis Tomlinson|Walls|Pop Rock|03:39|2020
+C116|We Made It|Louis Tomlinson|Walls|Pop Rock|03:21|2020
+C117|Too Young|Louis Tomlinson|Walls|Pop Rock|03:13|2020
+C118|Walls|Louis Tomlinson|Walls|Pop Rock|03:39|2020
+C119|Welcome To New York|Taylor Swift|1989|Pop|03:32|2014
+C120|All You Had To Do Was Stay|Taylor Swift|1989|Pop|03:13|2014
+C121|I Wish You Would|Taylor Swift|1989|Pop|03:27|2014
+C122|Bad Blood|Taylor Swift|1989|Pop|03:31|2014
+C123|How You Get The Girl|Taylor Swift|1989|Pop|04:07|2014
+C124|This Love|Taylor Swift|1989|Pop|04:10|2014
+C125|I Know Places|Taylor Swift|1989|Pop|03:15|2014
+C126|Future Nostalgia|Dua Lipa|Future Nostalgia|Pop|03:04|2020
+C127|Pretty Please|Dua Lipa|Future Nostalgia|Pop|03:14|2020
+C128|Good in Bed|Dua Lipa|Future Nostalgia|Pop|03:39|2020
+C129|Boys Will Be Boys|Dua Lipa|Future Nostalgia|Pop|02:46|2020
+C130|Were Good|Dua Lipa|Future Nostalgia|Pop|02:45|2021
+C131|Fever|Dua Lipa|Future Nostalgia|Pop|02:36|2020
+C132|1 step forward, 3 steps back|Olivia Rodrigo|SOUR|Pop Rock|02:43|2021
+C133|enough for you|Olivia Rodrigo|SOUR|Pop Rock|03:22|2021
+C134|happier|Olivia Rodrigo|SOUR|Pop Rock|02:56|2021
+C135|jealousy, jealousy|Olivia Rodrigo|SOUR|Pop Rock|02:53|2021
+C136|hope ur ok|Olivia Rodrigo|SOUR|Pop Rock|03:30|2021
+C137|Eraser|Ed Sheeran|Divide|Pop|03:47|2017
+C138|Hearts Dont Break Around Here|Ed Sheeran|Divide|Pop|04:08|2017
+C139|What Do I Know?|Ed Sheeran|Divide|Pop|03:57|2017
+C140|How Would You Feel|Ed Sheeran|Divide|Pop|04:41|2017
+C141|Supermarket Flowers|Ed Sheeran|Divide|Pop|03:41|2017
+C142|Save Myself|Ed Sheeran|Divide|Pop|04:07|2017
+C143|I Dont Know Why|Imagine Dragons|Evolve|Pop Rock|03:10|2017
+C144|Ill Make It Up To You|Imagine Dragons|Evolve|Pop Rock|04:22|2017
+C145|Yesterday|Imagine Dragons|Evolve|Pop Rock|03:25|2017
+C146|Mouth Of The River|Imagine Dragons|Evolve|Pop Rock|03:41|2017
+C147|Start Over|Imagine Dragons|Evolve|Pop Rock|03:06|2017
+C148|Dancing In The Dark|Imagine Dragons|Evolve|Pop Rock|03:53|2017
+C149|Alone Again|The Weeknd|After Hours|Pop|04:10|2020
+C150|Too Late|The Weeknd|After Hours|Pop|03:59|2020
+C151|Hardest To Love|The Weeknd|After Hours|Pop|03:31|2020
+C152|Scared To Live|The Weeknd|After Hours|Pop|03:11|2020
+C153|Snowchild|The Weeknd|After Hours|Pop|04:07|2020
+C154|Escape From LA|The Weeknd|After Hours|Pop|05:56|2020
+C155|Heartless|The Weeknd|After Hours|Pop|03:18|2020
+C156|Faith|The Weeknd|After Hours|Pop|04:43|2020
+C157|In Your Eyes|The Weeknd|After Hours|Pop|03:58|2020
+C158|After Hours|The Weeknd|After Hours|Pop|06:01|2020
+C159|Music For A Sushi Restaurant|Harry Styles|Harry's House|Pop|03:14|2022
+C160|Late Night Talking|Harry Styles|Harry's House|Pop|02:58|2022
+C161|Grapejuice|Harry Styles|Harry's House|Pop|03:11|2022
+C162|Daylight|Harry Styles|Harry's House|Pop|02:45|2022
+C163|Little Freak|Harry Styles|Harry's House|Pop|03:22|2022
+C164|Matilda|Harry Styles|Harry's House|Pop|04:05|2022
+C165|Cinema|Harry Styles|Harry's House|Pop|04:04|2022
+C166|Daydreaming|Harry Styles|Harry's House|Pop|03:07|2022
+C167|Keep Driving|Harry Styles|Harry's House|Pop|02:20|2022
+C168|Satellite|Harry Styles|Harry's House|Pop|03:39|2022
+C169|Death On Two Legs|Queen|A Night at the Opera|Rock|03:43|1975
+C170|Lazing On A Sunday Afternoon|Queen|A Night at the Opera|Rock|01:08|1975
+C171|Im In Love With My Car|Queen|A Night at the Opera|Rock|03:05|1975
+C172|Youre My Best Friend|Queen|A Night at the Opera|Rock|02:51|1975
+C173|39|Queen|A Night at the Opera|Rock|03:30|1975
+C174|Sweet Lady|Queen|A Night at the Opera|Rock|04:01|1975
+C175|Seaside Rendezvous|Queen|A Night at the Opera|Rock|02:14|1975
+C176|The Prophets Song|Queen|A Night at the Opera|Rock|08:14|1975
+C177|Love Of My Life|Queen|A Night at the Opera|Rock|03:39|1975
+C178|Good Company|Queen|A Night at the Opera|Rock|03:24|1975
+C179|En El Septimo Dia|Soda Stereo|Cancion Animal|Rock|02:53|1990
+C180|Un Millon De Anos Luz|Soda Stereo|Cancion Animal|Rock|03:01|1990
+C181|Cancion Animal|Soda Stereo|Cancion Animal|Rock|04:10|1990
+C182|1990|Soda Stereo|Cancion Animal|Rock|03:32|1990
+C183|Sueles Dejarme Solo|Soda Stereo|Cancion Animal|Rock|03:39|1990
+C184|Hombre Al Agua|Soda Stereo|Cancion Animal|Rock|04:01|1990
+C185|Entre Canibales|Soda Stereo|Cancion Animal|Rock|04:36|1990
+C186|Te Para Tres|Soda Stereo|Cancion Animal|Rock|06:32|1990
+C187|Cae El Sol|Soda Stereo|Cancion Animal|Rock|03:52|1990
+C188|Final Caja Negra|Soda Stereo|Signos|Rock|05:17|1986
+C189|Moscow Mule|Bad Bunny|Un Verano Sin Ti|Urbano|04:06|2022
+C190|Despues De La Playa|Bad Bunny|Un Verano Sin Ti|Urbano|03:50|2022
+C191|Me Porto Bonito|Bad Bunny|Un Verano Sin Ti|Urbano|02:58|2022
+C192|Titi Me Pregunto|Bad Bunny|Un Verano Sin Ti|Urbano|04:03|2022
+C193|Un Ratito|Bad Bunny|Un Verano Sin Ti|Urbano|02:56|2022
+C194|Yo No Soy Celoso|Bad Bunny|Un Verano Sin Ti|Urbano|03:31|2022
+C195|Tarot|Bad Bunny|Un Verano Sin Ti|Urbano|03:57|2022
+C196|Neverita|Bad Bunny|Un Verano Sin Ti|Urbano|02:54|2022
+C197|La Corriente|Bad Bunny|Un Verano Sin Ti|Urbano|03:18|2022
+C198|Efecto|Bad Bunny|Un Verano Sin Ti|Urbano|03:33|2022
+C199|Nadie Sabe|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:48|2023
+C200|Fina|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:37|2023
+C201|Hibiki|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:25|2023
+C202|Mr. October|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:51|2023
+C203|Mercedes Carota|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:10|2023
+C204|Cybertruck|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:21|2023
+C205|Vou 787|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:34|2023
+C206|Seda|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:40|2023
+C207|Gracias Por Nada|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:21|2023
+C208|Baby Nueva|Bad Bunny|Nadie Sabe Lo Que Va A Pasar Manana|Urbano|03:43|2023
+C209|New Kid In Town|Eagles|Hotel California|Rock|05:05|1976
+C210|Life In The Fast Lane|Eagles|Hotel California|Rock|04:46|1976
+C211|Wasted Time|Eagles|Hotel California|Rock|04:55|1976
+C212|Victim Of Love|Eagles|Hotel California|Rock|04:09|1976
+C213|Pretty Maids All In A Row|Eagles|Hotel California|Rock|04:00|1976
+C214|Try And Love Again|Eagles|Hotel California|Rock|05:21|1976
+C215|The Last Resort|Eagles|Hotel California|Rock|07:28|1976
+C216|Dont Forget Where You Belong|One Direction|Midnight Memories|Pop|04:01|2013
+C217|Happily|One Direction|Midnight Memories|Pop|02:56|2013
+C218|Right Now|One Direction|Midnight Memories|Pop|03:21|2013
+C219|Little Black Dress|One Direction|Midnight Memories|Pop|03:07|2013
+C220|Through The Dark|One Direction|Midnight Memories|Pop|03:55|2013
+C221|Habit|Louis Tomlinson|Walls|Pop Rock|03:51|2020
+C222|Always You|Louis Tomlinson|Walls|Pop Rock|03:10|2020
+C223|Fearless|Louis Tomlinson|Walls|Pop Rock|03:42|2020
+C224|Defenceless|Louis Tomlinson|Walls|Pop Rock|03:43|2020
+C225|Only The Brave|Louis Tomlinson|Walls|Pop Rock|01:44|2020
+C226|Cuando Nadie Ve|Morat|Balas Perdidas|Pop Latino|03:24|2018
+C227|Punto Y Aparte|Morat|Balas Perdidas|Pop Latino|03:28|2018
+C228|Mi Suerte|Morat|Balas Perdidas|Pop Latino|03:18|2018
+C229|El Embrujo|Morat|Balas Perdidas|Pop Latino|03:39|2018
+C230|Primeras Veces|Morat|Balas Perdidas|Pop Latino|03:27|2018
+C231|Yo No Merezco Volver|Morat|Balas Perdidas|Pop Latino|03:34|2018
+C232|Maldita Costumbre|Morat|Balas Perdidas|Pop Latino|03:31|2018
+C233|Algunas Horas|Morat|Balas Perdidas|Pop Latino|03:17|2018
+C234|Amor Con Hielo|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:31|2016
+C235|Cuanto Me Duele|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:25|2016
+C236|Una Vez Mas|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:34|2016
+C237|Mil Tormentas|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:43|2016
+C238|La Ultima Vez|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:36|2016
+C239|Ladrona|Morat|Sobre El Amor Y Sus Efectos Secundarios|Pop Latino|03:30|2016
+C240|Si Ayer Fuera Hoy|Morat|Si Ayer Fuera Hoy|Pop Latino|03:12|2022
+C241|Paris|Morat|Si Ayer Fuera Hoy|Pop Latino|03:31|2022
+C242|Valen Mas|Morat|Si Ayer Fuera Hoy|Pop Latino|03:23|2022
+C243|Las Cometas Siempre Vuelan En Agosto|Morat|Si Ayer Fuera Hoy|Pop Latino|04:11|2022
+C244|Wanda|Quevedo|Donde Quiero Estar|Urbano|03:21|2023
+C245|Luces Azules|Quevedo|Donde Quiero Estar|Urbano|03:16|2023
+C246|Punto G|Quevedo|Donde Quiero Estar|Urbano|03:24|2023
+C247|Yatekomo|Quevedo|Donde Quiero Estar|Urbano|03:09|2023
+C248|Pide|Mora|Estrella|Urbano|03:27|2023
+C249|Un Deseo|Mora|Estrella|Urbano|03:39|2023
+C250|Como Has Estau?|Mora|Estrella|Urbano|03:33|2023
+C251|Modelito|Mora|Estrella|Urbano|03:16|2023
+C252|Cositas|Mora|Estrella|Urbano|03:24|2023
+C253|Faltas Tu|Mora|Estrella|Urbano|03:41|2023
